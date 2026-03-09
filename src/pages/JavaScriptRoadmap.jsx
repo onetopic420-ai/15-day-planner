@@ -740,9 +740,13 @@ export default function JavaScriptRoadmap() {
     return saved ? JSON.parse(saved) : {};
   });
   const [modalProject, setModalProject] = useState(null);
-  const [modalTask, setModalTask] = useState(null); // new state for task details
+  const [modalTask, setModalTask] = useState(null);
   const [fontSize, setFontSize] = useState("text-lg");
-  const [bgTheme, setBgTheme] = useState("light");
+  const [bgTheme, setBgTheme] = useState(() => {
+    // Default to dark, but load from localStorage if available
+    const saved = localStorage.getItem("bgTheme");
+    return saved ? saved : "dark";
+  });
   const [dayGridCols, setDayGridCols] = useState(() => {
     const saved = localStorage.getItem("dayGridCols");
     return saved ? Number(saved) : 1;
@@ -774,6 +778,9 @@ export default function JavaScriptRoadmap() {
   useEffect(() => {
     localStorage.setItem("innerGridCols", innerGridCols);
   }, [innerGridCols]);
+  useEffect(() => {
+    localStorage.setItem("bgTheme", bgTheme);
+  }, [bgTheme]);
 
   const toggleDayComplete = useCallback(
     (dayNumber) => {
@@ -866,11 +873,119 @@ export default function JavaScriptRoadmap() {
     [completedCount, totalDays]
   );
 
+  // Theme classes
   const bgClasses = {
     light: "bg-gray-50 text-gray-800",
     dark: "bg-gray-900 text-gray-100",
     sepia: "bg-amber-50 text-gray-800",
   };
+
+  // Helper to get theme‑aware text color classes
+  const getTextColor = useCallback(
+    (type = "base") => {
+      if (bgTheme === "dark") {
+        switch (type) {
+          case "heading":
+            return "text-white";
+          case "subheading":
+            return "text-gray-100";
+          case "base":
+            return "text-gray-200";
+          case "muted":
+            return "text-gray-400";
+          case "accent":
+            return "text-blue-300";
+          case "success":
+            return "text-green-300";
+          case "warning":
+            return "text-yellow-300";
+          default:
+            return "text-gray-200";
+        }
+      } else if (bgTheme === "sepia") {
+        switch (type) {
+          case "heading":
+            return "text-gray-800";
+          case "subheading":
+            return "text-gray-700";
+          case "base":
+            return "text-gray-700";
+          case "muted":
+            return "text-gray-500";
+          case "accent":
+            return "text-blue-600";
+          case "success":
+            return "text-green-600";
+          case "warning":
+            return "text-yellow-600";
+          default:
+            return "text-gray-700";
+        }
+      } else {
+        // light
+        switch (type) {
+          case "heading":
+            return "text-gray-800";
+          case "subheading":
+            return "text-gray-700";
+          case "base":
+            return "text-gray-700";
+          case "muted":
+            return "text-gray-500";
+          case "accent":
+            return "text-blue-600";
+          case "success":
+            return "text-green-600";
+          case "warning":
+            return "text-yellow-600";
+          default:
+            return "text-gray-700";
+        }
+      }
+    },
+    [bgTheme]
+  );
+
+  const getBgColor = useCallback(
+    (type = "card") => {
+      if (bgTheme === "dark") {
+        switch (type) {
+          case "card":
+            return "bg-gray-800";
+          case "cardHover":
+            return "hover:bg-gray-700";
+          case "section":
+            return "bg-gray-800/50";
+          default:
+            return "bg-gray-800";
+        }
+      } else if (bgTheme === "sepia") {
+        switch (type) {
+          case "card":
+            return "bg-amber-100";
+          case "cardHover":
+            return "hover:bg-amber-200";
+          case "section":
+            return "bg-amber-100/50";
+          default:
+            return "bg-amber-100";
+        }
+      } else {
+        // light
+        switch (type) {
+          case "card":
+            return "bg-white";
+          case "cardHover":
+            return "hover:bg-gray-100";
+          case "section":
+            return "bg-gray-50";
+          default:
+            return "bg-white";
+        }
+      }
+    },
+    [bgTheme]
+  );
 
   // Font size helpers
   const getHeadingSize = useCallback(() => {
@@ -892,6 +1007,26 @@ export default function JavaScriptRoadmap() {
     return "text-lg";
   }, [fontSize]);
 
+  // Generate a unique background color for each day card based on theme
+  const getDayBackgroundColor = useCallback(
+    (day) => {
+      const hue = (day * 37) % 360;
+      switch (bgTheme) {
+        case "light":
+          return `hsl(${hue}, 70%, 85%)`;
+        case "dark":
+          // Slightly lighter than before for better readability
+          return `hsl(${hue}, 60%, 30%)`;
+        case "sepia":
+          const warmHue = 30 + ((day * 23) % 40);
+          return `hsl(${warmHue}, 50%, 75%)`;
+        default:
+          return "white";
+      }
+    },
+    [bgTheme]
+  );
+
   return (
     <div
       className={`max-w-7xl mx-auto px-4 py-6 transition-colors duration-300 ${bgClasses[bgTheme]}`}
@@ -899,16 +1034,12 @@ export default function JavaScriptRoadmap() {
       {/* Header & Controls */}
       <div className="mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-          <h2
-            className={`text-4xl font-bold ${
-              bgTheme === "dark" ? "text-white" : "text-gray-800"
-            }`}
-          >
+          <h2 className={`text-4xl font-bold ${getTextColor("heading")}`}>
             📚 10‑Day JavaScript Roadmap
           </h2>
           <div className="flex flex-wrap items-center gap-3">
             {/* Font size controls */}
-            <div className="flex items-center gap-1 bg-white rounded-lg shadow-sm p-1">
+            <div className={`flex items-center gap-1 rounded-lg shadow-sm p-1 ${getBgColor("card")}`}>
               {["text-sm", "text-base", "text-lg"].map((size) => (
                 <button
                   key={size}
@@ -916,7 +1047,7 @@ export default function JavaScriptRoadmap() {
                   className={`px-3 py-1 rounded-md transition ${
                     fontSize === size
                       ? "bg-blue-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : `${getBgColor("cardHover")} ${getTextColor("base")}`
                   }`}
                   title={`${size === "text-sm" ? "Small" : size === "text-base" ? "Medium" : "Large"} text`}
                   aria-pressed={fontSize === size}
@@ -927,8 +1058,8 @@ export default function JavaScriptRoadmap() {
             </div>
 
             {/* Day Grid columns controls */}
-            <div className="flex items-center gap-1 bg-white rounded-lg shadow-sm p-1">
-              <span className="text-xs font-medium px-2 text-gray-500">Days:</span>
+            <div className={`flex items-center gap-1 rounded-lg shadow-sm p-1 ${getBgColor("card")}`}>
+              <span className={`text-xs font-medium px-2 ${getTextColor("muted")}`}>Days:</span>
               {[1, 2, 3, 4].map((cols) => (
                 <button
                   key={cols}
@@ -936,7 +1067,7 @@ export default function JavaScriptRoadmap() {
                   className={`px-3 py-1 rounded-md transition ${
                     dayGridCols === cols
                       ? "bg-blue-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : `${getBgColor("cardHover")} ${getTextColor("base")}`
                   }`}
                   title={`${cols} column${cols > 1 ? "s" : ""} for day cards`}
                   aria-pressed={dayGridCols === cols}
@@ -947,8 +1078,8 @@ export default function JavaScriptRoadmap() {
             </div>
 
             {/* Inner Grid columns controls */}
-            <div className="flex items-center gap-1 bg-white rounded-lg shadow-sm p-1">
-              <span className="text-xs font-medium px-2 text-gray-500">Inside:</span>
+            <div className={`flex items-center gap-1 rounded-lg shadow-sm p-1 ${getBgColor("card")}`}>
+              <span className={`text-xs font-medium px-2 ${getTextColor("muted")}`}>Inside:</span>
               {[1, 2, 3, 4].map((cols) => (
                 <button
                   key={cols}
@@ -956,7 +1087,7 @@ export default function JavaScriptRoadmap() {
                   className={`px-3 py-1 rounded-md transition ${
                     innerGridCols === cols
                       ? "bg-blue-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : `${getBgColor("cardHover")} ${getTextColor("base")}`
                   }`}
                   title={`${cols} column${cols > 1 ? "s" : ""} for tasks & projects`}
                   aria-pressed={innerGridCols === cols}
@@ -967,7 +1098,7 @@ export default function JavaScriptRoadmap() {
             </div>
 
             {/* Theme controls */}
-            <div className="flex items-center gap-1 bg-white rounded-lg shadow-sm p-1">
+            <div className={`flex items-center gap-1 rounded-lg shadow-sm p-1 ${getBgColor("card")}`}>
               {["light", "dark", "sepia"].map((theme) => (
                 <button
                   key={theme}
@@ -975,7 +1106,7 @@ export default function JavaScriptRoadmap() {
                   className={`px-3 py-1 rounded-md transition ${
                     bgTheme === theme
                       ? "bg-blue-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : `${getBgColor("cardHover")} ${getTextColor("base")}`
                   }`}
                   title={`${theme.charAt(0).toUpperCase() + theme.slice(1)} mode`}
                   aria-pressed={bgTheme === theme}
@@ -990,7 +1121,9 @@ export default function JavaScriptRoadmap() {
             {/* Collapse all button */}
             <button
               onClick={collapseAll}
-              className="px-3 py-1 bg-white rounded-lg shadow-sm text-gray-700 hover:bg-gray-100 transition"
+              className={`px-3 py-1 rounded-lg shadow-sm transition ${getBgColor("card")} ${getTextColor(
+                "base"
+              )} ${getBgColor("cardHover")}`}
               title="Collapse all days"
             >
               Collapse all
@@ -998,10 +1131,22 @@ export default function JavaScriptRoadmap() {
           </div>
         </div>
 
-        {/* Instructions */}
-        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-lg">
-          <h3 className="font-semibold text-blue-800 mb-2 text-xl">📖 How to use:</h3>
-          <ul className="list-disc list-inside text-blue-700 space-y-1 text-base md:text-lg">
+        {/* Instructions - now theme aware */}
+        <div
+          className={`border-l-4 p-4 mb-6 rounded-lg ${
+            bgTheme === "dark"
+              ? "bg-blue-900/30 border-blue-400 text-blue-100"
+              : bgTheme === "sepia"
+              ? "bg-amber-200 border-amber-600 text-amber-800"
+              : "bg-blue-50 border-blue-500 text-blue-800"
+          }`}
+        >
+          <h3 className={`font-semibold mb-2 text-xl ${bgTheme === "dark" ? "text-blue-200" : ""}`}>
+            📖 How to use:
+          </h3>
+          <ul className={`list-disc list-inside space-y-1 text-base md:text-lg ${
+            bgTheme === "dark" ? "text-blue-100" : "text-blue-700"
+          }`}>
             <li>Click on a day to see its tasks and 10 practice projects.</li>
             <li>
               <span className="font-bold">Check the box</span> next to each task to mark it as
@@ -1042,17 +1187,9 @@ export default function JavaScriptRoadmap() {
         </div>
 
         {/* Progress Bar */}
-        <div
-          className={`p-4 rounded-lg shadow-sm ${
-            bgTheme === "dark" ? "bg-gray-800" : "bg-white"
-          }`}
-        >
+        <div className={`p-4 rounded-lg shadow-sm ${getBgColor("card")}`}>
           <div className="flex justify-between items-center mb-2">
-            <span
-              className={`text-base font-medium ${
-                bgTheme === "dark" ? "text-gray-300" : "text-gray-700"
-              }`}
-            >
+            <span className={`text-base font-medium ${getTextColor("base")}`}>
               Total Progress: {completedCount}/{totalDays} Days Completed
             </span>
             <span className="text-base font-medium text-blue-600">
@@ -1089,18 +1226,20 @@ export default function JavaScriptRoadmap() {
           const cumulativeUnlocked = areCumulativeUnlocked(day.day);
           const completedCumulativeForDay = completedCumulative[day.day] || [];
 
+          // Unique background color for this card
+          const cardBgColor = getDayBackgroundColor(day.day);
+
           return (
             <div
               key={day.day}
               className={`rounded-xl shadow-lg overflow-hidden transition-all ${
-                bgTheme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white"
-              } ${
                 isCompleted
                   ? "border-l-4 border-green-500"
                   : allTasksDone
                   ? "border-l-4 border-yellow-500"
                   : ""
               } ${isExpanded ? "row-span-2" : ""}`}
+              style={{ backgroundColor: cardBgColor }}
             >
               {/* Day Header */}
               <div className="flex items-center justify-between p-5">
@@ -1112,9 +1251,7 @@ export default function JavaScriptRoadmap() {
                           ? "text-green-600"
                           : allTasksDone
                           ? "text-yellow-600"
-                          : bgTheme === "dark"
-                          ? "text-white"
-                          : "text-gray-800"
+                          : getTextColor("heading")
                       }`}
                     >
                       Day {day.day}: {day.topic}
@@ -1131,22 +1268,20 @@ export default function JavaScriptRoadmap() {
                     )}
                   </div>
                   <div className="flex items-center gap-4 mt-2 flex-wrap">
-                    <p
-                      className={`${getSmallTextSize()} text-gray-600 flex items-center gap-1`}
-                    >
+                    <p className={`${getSmallTextSize()} ${getTextColor("muted")} flex items-center gap-1`}>
                       <span>⏱️</span> {day.time}
                     </p>
-                    <p className={`${getSmallTextSize()} text-gray-500`}>
+                    <p className={`${getSmallTextSize()} ${getTextColor("muted")}`}>
                       Tasks: {dayCompletedTasks.length}/{day.tasks.length}
                     </p>
                     {deadline && (
                       <p
                         className={`${getSmallTextSize()} flex items-center gap-1 ${
                           daysRemaining < 0
-                            ? "text-red-500"
+                            ? "text-red-400"
                             : daysRemaining === 0
-                            ? "text-orange-500"
-                            : "text-green-500"
+                            ? "text-orange-400"
+                            : "text-green-400"
                         }`}
                       >
                         <CalendarIcon className="w-4 h-4" />
@@ -1173,8 +1308,8 @@ export default function JavaScriptRoadmap() {
                       }}
                       className={`p-2 rounded-full transition ${
                         deadline
-                          ? "text-blue-500 hover:bg-blue-50"
-                          : "text-gray-400 hover:bg-gray-100"
+                          ? "text-blue-400 hover:bg-blue-900/30"
+                          : `${getTextColor("muted")} hover:bg-gray-700`
                       }`}
                       title={deadline ? "Change or remove deadline" : "Set deadline"}
                       aria-label="Set deadline"
@@ -1196,7 +1331,7 @@ export default function JavaScriptRoadmap() {
                     {deadline && (
                       <button
                         onClick={() => removeDeadline(day.day)}
-                        className="absolute -top-1 -right-1 bg-red-100 rounded-full p-0.5 text-red-600 hover:bg-red-200"
+                        className="absolute -top-1 -right-1 bg-red-900/30 rounded-full p-0.5 text-red-400 hover:bg-red-900/50"
                         title="Remove deadline"
                         aria-label="Remove deadline"
                       >
@@ -1210,8 +1345,8 @@ export default function JavaScriptRoadmap() {
                     onClick={() => toggleDayComplete(day.day)}
                     className={`p-2 rounded-full transition ${
                       isCompleted
-                        ? "text-green-600 hover:bg-green-50"
-                        : "text-gray-400 hover:bg-gray-100"
+                        ? "text-green-400 hover:bg-green-900/30"
+                        : `${getTextColor("muted")} hover:bg-gray-700`
                     }`}
                     title={isCompleted ? "Mark day as incomplete" : "Mark day as completed"}
                     aria-label={isCompleted ? "Mark day incomplete" : "Mark day complete"}
@@ -1225,14 +1360,14 @@ export default function JavaScriptRoadmap() {
 
                   {/* Expand/collapse */}
                   <button
-                    className="p-2 hover:bg-gray-100 rounded-full"
+                    className={`p-2 rounded-full transition ${getTextColor("muted")} hover:bg-gray-700`}
                     onClick={() => toggleDay(day.day)}
                     aria-label={isExpanded ? "Collapse day" : "Expand day"}
                   >
                     {isExpanded ? (
-                      <ChevronUpIcon className="w-5 h-5 text-gray-500" />
+                      <ChevronUpIcon className="w-5 h-5" />
                     ) : (
-                      <ChevronDownIcon className="w-5 h-5 text-gray-500" />
+                      <ChevronDownIcon className="w-5 h-5" />
                     )}
                   </button>
                 </div>
@@ -1242,17 +1377,17 @@ export default function JavaScriptRoadmap() {
               {isExpanded && (
                 <div
                   className={`px-5 pb-5 border-t pt-4 ${
-                    bgTheme === "dark" ? "border-gray-700" : ""
+                    bgTheme === "dark" ? "border-gray-700" : bgTheme === "sepia" ? "border-amber-300" : ""
                   }`}
                 >
                   {/* Tasks with checkboxes and info icon */}
-                  <div className="mb-5 p-3 rounded-lg bg-blue-50 bg-opacity-30">
-                    <h4
-                      className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${
-                        bgTheme === "dark" ? "text-white" : "text-gray-800"
-                      }`}
-                    >
-                      <span className="bg-blue-100 text-blue-700 p-1 rounded">📋</span> Tasks
+                  <div className={`mb-5 p-3 rounded-lg ${
+                    bgTheme === "dark" ? "bg-blue-900/20" : bgTheme === "sepia" ? "bg-amber-200/50" : "bg-blue-50"
+                  }`}>
+                    <h4 className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${getTextColor("heading")}`}>
+                      <span className={`p-1 rounded ${
+                        bgTheme === "dark" ? "bg-blue-800 text-blue-200" : "bg-blue-100 text-blue-700"
+                      }`}>📋</span> Tasks
                     </h4>
                     <div
                       style={{
@@ -1270,7 +1405,9 @@ export default function JavaScriptRoadmap() {
                             key={idx}
                             className={`flex items-start gap-2 p-3 rounded-lg transition ${
                               isTaskDone
-                                ? "bg-green-50"
+                                ? bgTheme === "dark"
+                                  ? "bg-green-900/30"
+                                  : "bg-green-50"
                                 : bgTheme === "dark"
                                 ? "hover:bg-gray-700"
                                 : "hover:bg-gray-100"
@@ -1285,9 +1422,7 @@ export default function JavaScriptRoadmap() {
                               className={`text-base ${
                                 isTaskDone
                                   ? "line-through text-green-600"
-                                  : bgTheme === "dark"
-                                  ? "text-gray-200"
-                                  : "text-gray-700"
+                                  : getTextColor("base")
                               }`}
                             >
                               {task.text}
@@ -1300,7 +1435,9 @@ export default function JavaScriptRoadmap() {
                                   description: task.description,
                                 })
                               }
-                              className="ml-auto text-gray-400 hover:text-blue-500 transition"
+                              className={`ml-auto transition ${
+                                bgTheme === "dark" ? "text-gray-400 hover:text-blue-300" : "text-gray-400 hover:text-blue-500"
+                              }`}
                               title="View task details"
                               aria-label="View task details"
                             >
@@ -1313,13 +1450,13 @@ export default function JavaScriptRoadmap() {
                   </div>
 
                   {/* Regular Projects */}
-                  <div className="mb-5 p-3 rounded-lg bg-green-50 bg-opacity-30">
-                    <h4
-                      className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${
-                        bgTheme === "dark" ? "text-white" : "text-gray-800"
-                      }`}
-                    >
-                      <span className="bg-green-100 text-green-700 p-1 rounded">🚀</span> Projects
+                  <div className={`mb-5 p-3 rounded-lg ${
+                    bgTheme === "dark" ? "bg-green-900/20" : bgTheme === "sepia" ? "bg-amber-200/50" : "bg-green-50"
+                  }`}>
+                    <h4 className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${getTextColor("heading")}`}>
+                      <span className={`p-1 rounded ${
+                        bgTheme === "dark" ? "bg-green-800 text-green-200" : "bg-green-100 text-green-700"
+                      }`}>🚀</span> Projects
                     </h4>
                     <div
                       style={{
@@ -1337,16 +1474,14 @@ export default function JavaScriptRoadmap() {
                             key={idx}
                             className={`p-4 rounded-lg border transition shadow-sm ${
                               bgTheme === "dark"
-                                ? "bg-gray-700 border-gray-600 hover:border-blue-500"
+                                ? "bg-gray-800 border-gray-700 hover:border-blue-500"
+                                : bgTheme === "sepia"
+                                ? "bg-amber-100 border-amber-300 hover:border-blue-500"
                                 : "bg-white border-gray-200 hover:border-blue-300"
                             }`}
                           >
                             <div className="flex justify-between items-start">
-                              <div
-                                className={`font-semibold text-base mb-1 ${
-                                  bgTheme === "dark" ? "text-blue-300" : "text-blue-600"
-                                }`}
-                              >
+                              <div className={`font-semibold text-base mb-1 ${getTextColor("accent")}`}>
                                 {idx + 1}. {project}
                               </div>
                               <button
@@ -1357,18 +1492,16 @@ export default function JavaScriptRoadmap() {
                                     description: getProjectDescription(project),
                                   })
                                 }
-                                className="text-gray-500 hover:text-blue-600 transition p-1"
+                                className={`transition p-1 ${
+                                  bgTheme === "dark" ? "text-gray-400 hover:text-blue-300" : "text-gray-500 hover:text-blue-600"
+                                }`}
                                 title="View details"
                                 aria-label="View project details"
                               >
                                 <span className="text-lg">🔍</span>
                               </button>
                             </div>
-                            <p
-                              className={`text-sm ${
-                                bgTheme === "dark" ? "text-gray-300" : "text-gray-600"
-                              } mb-2`}
-                            >
+                            <p className={`text-sm ${getTextColor("muted")} mb-2`}>
                               {getProjectDescription(project).substring(0, 80)}...
                             </p>
                             <div className="flex flex-wrap gap-1 mt-1">
@@ -1377,7 +1510,9 @@ export default function JavaScriptRoadmap() {
                                   key={i}
                                   className={`text-xs px-2 py-1 rounded-full ${
                                     bgTheme === "dark"
-                                      ? "bg-gray-600 text-gray-200"
+                                      ? "bg-gray-700 text-gray-300"
+                                      : bgTheme === "sepia"
+                                      ? "bg-amber-200 text-gray-700"
                                       : "bg-gray-200 text-gray-700"
                                   }`}
                                 >
@@ -1393,16 +1528,15 @@ export default function JavaScriptRoadmap() {
 
                   {/* Cumulative Projects */}
                   {day.cumulativeProjects && day.cumulativeProjects.length > 0 && (
-                    <div className="p-3 rounded-lg bg-purple-50 bg-opacity-30">
-                      <h4
-                        className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${
-                          bgTheme === "dark" ? "text-white" : "text-gray-800"
-                        }`}
-                      >
-                        <span className="bg-purple-100 text-purple-700 p-1 rounded">🏆</span> Bonus
-                        Projects (Cumulative)
+                    <div className={`p-3 rounded-lg ${
+                      bgTheme === "dark" ? "bg-purple-900/20" : bgTheme === "sepia" ? "bg-amber-200/50" : "bg-purple-50"
+                    }`}>
+                      <h4 className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${getTextColor("heading")}`}>
+                        <span className={`p-1 rounded ${
+                          bgTheme === "dark" ? "bg-purple-800 text-purple-200" : "bg-purple-100 text-purple-700"
+                        }`}>🏆</span> Bonus Projects (Cumulative)
                         {!cumulativeUnlocked && (
-                          <span className="ml-2 text-sm text-gray-500 flex items-center gap-1">
+                          <span className={`ml-2 text-sm flex items-center gap-1 ${getTextColor("muted")}`}>
                             🔒 Locked (complete previous days)
                           </span>
                         )}
@@ -1424,7 +1558,9 @@ export default function JavaScriptRoadmap() {
                               key={idx}
                               className={`p-4 rounded-lg border transition shadow-sm ${
                                 bgTheme === "dark"
-                                  ? "bg-gray-700 border-gray-600"
+                                  ? "bg-gray-800 border-gray-700"
+                                  : bgTheme === "sepia"
+                                  ? "bg-amber-100 border-amber-300"
                                   : "bg-white border-gray-200"
                               } ${
                                 cumulativeUnlocked
@@ -1435,11 +1571,9 @@ export default function JavaScriptRoadmap() {
                               }`}
                             >
                               <div className="flex justify-between items-start">
-                                <div
-                                  className={`font-semibold text-base mb-1 ${
-                                    bgTheme === "dark" ? "text-purple-300" : "text-purple-600"
-                                  }`}
-                                >
+                                <div className={`font-semibold text-base mb-1 ${
+                                  bgTheme === "dark" ? "text-purple-300" : "text-purple-600"
+                                }`}>
                                   {idx + 1}. {project}
                                 </div>
                                 <button
@@ -1451,18 +1585,16 @@ export default function JavaScriptRoadmap() {
                                         "This is a cumulative project that combines concepts from previous days. Build it to challenge yourself!",
                                     })
                                   }
-                                  className="text-gray-500 hover:text-purple-600 transition p-1"
+                                  className={`transition p-1 ${
+                                    bgTheme === "dark" ? "text-gray-400 hover:text-purple-300" : "text-gray-500 hover:text-purple-600"
+                                  }`}
                                   title="View details"
                                   aria-label="View project details"
                                 >
                                   <span className="text-lg">🔍</span>
                                 </button>
                               </div>
-                              <p
-                                className={`text-sm ${
-                                  bgTheme === "dark" ? "text-gray-300" : "text-gray-600"
-                                } mb-2`}
-                              >
+                              <p className={`text-sm ${getTextColor("muted")} mb-2`}>
                                 Combines concepts from previous days. Click 🔍 for details.
                               </p>
                               <div className="flex flex-wrap gap-1 mt-1">
@@ -1471,7 +1603,9 @@ export default function JavaScriptRoadmap() {
                                     key={i}
                                     className={`text-xs px-2 py-1 rounded-full ${
                                       bgTheme === "dark"
-                                        ? "bg-gray-600 text-gray-200"
+                                        ? "bg-gray-700 text-gray-300"
+                                        : bgTheme === "sepia"
+                                        ? "bg-amber-200 text-gray-700"
                                         : "bg-gray-200 text-gray-700"
                                     }`}
                                   >
@@ -1488,7 +1622,7 @@ export default function JavaScriptRoadmap() {
                                     label={isDone ? "Completed" : "Mark as done"}
                                   />
                                 ) : (
-                                  <span className="flex items-center gap-1 text-sm text-gray-500">
+                                  <span className={`flex items-center gap-1 text-sm ${getTextColor("muted")}`}>
                                     🔒 Locked
                                   </span>
                                 )}
@@ -1521,40 +1655,32 @@ export default function JavaScriptRoadmap() {
       {/* Modal for project details */}
       {modalProject && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
           onClick={() => setModalProject(null)}
         >
           <div
             className={`max-w-2xl w-full rounded-xl shadow-xl overflow-hidden ${
-              bgTheme === "dark" ? "bg-gray-800" : "bg-white"
+              bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center p-5 border-b">
-              <h3
-                className={`text-2xl font-semibold ${
-                  bgTheme === "dark" ? "text-white" : "text-gray-800"
-                }`}
-              >
+              <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
                 Project Details
               </h3>
               <button
                 onClick={() => setModalProject(null)}
-                className="text-gray-500 hover:text-gray-700"
+                className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}
                 aria-label="Close modal"
               >
                 <XMarkIcon className="w-6 h-6" />
               </button>
             </div>
             <div className="p-5">
-              <p
-                className={`text-lg font-medium mb-2 ${
-                  bgTheme === "dark" ? "text-blue-300" : "text-blue-600"
-                }`}
-              >
+              <p className={`text-lg font-medium mb-2 ${getTextColor("accent")}`}>
                 Day {modalProject.day}: {modalProject.projectName}
               </p>
-              <p className={`text-base ${bgTheme === "dark" ? "text-gray-200" : "text-gray-700"}`}>
+              <p className={`text-base ${getTextColor("base")}`}>
                 {modalProject.description}
               </p>
               <div className="mt-3">
@@ -1565,7 +1691,9 @@ export default function JavaScriptRoadmap() {
                       key={i}
                       className={`text-xs px-2 py-1 rounded-full ${
                         bgTheme === "dark"
-                          ? "bg-gray-600 text-gray-200"
+                          ? "bg-gray-700 text-gray-300"
+                          : bgTheme === "sepia"
+                          ? "bg-amber-200 text-gray-700"
                           : "bg-gray-200 text-gray-700"
                       }`}
                     >
@@ -1578,7 +1706,13 @@ export default function JavaScriptRoadmap() {
             <div className="p-5 border-t flex justify-end">
               <button
                 onClick={() => setModalProject(null)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-lg text-base transition"
+                className={`px-5 py-2 rounded-lg text-base transition ${
+                  bgTheme === "dark"
+                    ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                    : bgTheme === "sepia"
+                    ? "bg-amber-200 text-gray-700 hover:bg-amber-300"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
               >
                 Close
               </button>
@@ -1590,47 +1724,45 @@ export default function JavaScriptRoadmap() {
       {/* Modal for task details */}
       {modalTask && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
           onClick={() => setModalTask(null)}
         >
           <div
             className={`max-w-lg w-full rounded-xl shadow-xl overflow-hidden ${
-              bgTheme === "dark" ? "bg-gray-800" : "bg-white"
+              bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center p-5 border-b">
-              <h3
-                className={`text-2xl font-semibold ${
-                  bgTheme === "dark" ? "text-white" : "text-gray-800"
-                }`}
-              >
+              <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
                 Task Details
               </h3>
               <button
                 onClick={() => setModalTask(null)}
-                className="text-gray-500 hover:text-gray-700"
+                className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}
                 aria-label="Close modal"
               >
                 <XMarkIcon className="w-6 h-6" />
               </button>
             </div>
             <div className="p-5">
-              <p
-                className={`text-lg font-medium mb-2 ${
-                  bgTheme === "dark" ? "text-blue-300" : "text-blue-600"
-                }`}
-              >
+              <p className={`text-lg font-medium mb-2 ${getTextColor("accent")}`}>
                 Day {modalTask.day}: {modalTask.taskName}
               </p>
-              <p className={`text-base ${bgTheme === "dark" ? "text-gray-200" : "text-gray-700"}`}>
+              <p className={`text-base ${getTextColor("base")}`}>
                 {modalTask.description}
               </p>
             </div>
             <div className="p-5 border-t flex justify-end">
               <button
                 onClick={() => setModalTask(null)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-lg text-base transition"
+                className={`px-5 py-2 rounded-lg text-base transition ${
+                  bgTheme === "dark"
+                    ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                    : bgTheme === "sepia"
+                    ? "bg-amber-200 text-gray-700 hover:bg-amber-300"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
               >
                 Close
               </button>
@@ -1650,7 +1782,13 @@ export default function JavaScriptRoadmap() {
                 setCompletedCumulative({});
               }
             }}
-            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg text-base transition"
+            className={`px-6 py-3 rounded-lg text-base transition ${
+              bgTheme === "dark"
+                ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                : bgTheme === "sepia"
+                ? "bg-amber-200 text-gray-700 hover:bg-amber-300"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
           >
             Reset All Progress
           </button>
@@ -1660,7 +1798,13 @@ export default function JavaScriptRoadmap() {
                 setDeadlines({});
               }
             }}
-            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg text-base transition"
+            className={`px-6 py-3 rounded-lg text-base transition ${
+              bgTheme === "dark"
+                ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                : bgTheme === "sepia"
+                ? "bg-amber-200 text-gray-700 hover:bg-amber-300"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
           >
             Clear All Deadlines
           </button>

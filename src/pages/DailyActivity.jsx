@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 
 // ------------------- কাস্টম হুক -------------------
+
 const useLocalStorage = (key, initialValue) => {
   const [storedValue, setStoredValue] = useState(() => {
     try {
@@ -23,22 +24,25 @@ const useLocalStorage = (key, initialValue) => {
   return [storedValue, setStoredValue];
 };
 
+// ফিক্সড: টাইমজোন ইস্যু ছাড়াই আজকের তারিখ বের করা
 const useTodayDate = () => {
   const getToday = () => {
     const today = new Date();
-    // লোকাল টাইমজোন অনুযায়ী YYYY-MM-DD ফরম্যাট
-    return new Date(today.getTime() - (today.getTimezoneOffset() * 60000))
-      .toISOString()
-      .split('T')[0];
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   };
-  const [today, setToday] = useState(getToday());
-  // প্রতি মিনিটে চেক না করে শুধু প্রয়োজন হলে আপডেট করা ভালো, তবে এখানে স্ট্যাটিক
+
+  const [today] = useState(getToday);
   return today;
 };
 
 // ------------------- কনফার্মেশন মডেল -------------------
+
 const ConfirmModal = ({ isOpen, message, onConfirm, onCancel }) => {
   if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6 transform transition-all">
@@ -64,6 +68,7 @@ const ConfirmModal = ({ isOpen, message, onConfirm, onCancel }) => {
 };
 
 // ------------------- স্ক্রোল টু টপ বাটন -------------------
+
 const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -95,6 +100,7 @@ const ScrollToTop = () => {
 };
 
 // ------------------- মেইন কম্পোনেন্ট -------------------
+
 const DailyActivity = () => {
   const today = useTodayDate();
 
@@ -102,10 +108,9 @@ const DailyActivity = () => {
   const [currentEntry, setCurrentEntry] = useState({
     bangla: '',
     english: '',
-    tags: '',      // কমা দ্বারা পৃথক ট্যাগ
+    tags: '',
     date: today,
   });
-
   const [entries, setEntries] = useLocalStorage('dailyActivities', {});
   const [searchTerm, setSearchTerm] = useState('');
   const [showStats, setShowStats] = useState(false);
@@ -114,6 +119,7 @@ const DailyActivity = () => {
     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
   );
   const [modal, setModal] = useState({ isOpen: false, message: '', onConfirm: null });
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   // ডার্ক মোড ইফেক্ট
   useEffect(() => {
@@ -125,45 +131,91 @@ const DailyActivity = () => {
     localStorage.setItem('darkMode', darkMode);
   }, [darkMode]);
 
-  // ফর্ম হ্যান্ডলার
+  // ---------- স্ট্রীক ক্যালকুলেশন ফাংশন ----------
+  const calculateStreak = useCallback((entriesObj) => {
+    const todayStr = today;
+    let currentDate = new Date(todayStr);
+    let streak = 0;
+    while (true) {
+      const dateStr = currentDate.toISOString().split('T')[0];
+      if (entriesObj[dateStr]) {
+        streak++;
+        currentDate.setDate(currentDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }, [today]);
+
+  // ফর্ম হ্যান্ডলার - unsaved changes ট্র্যাক
   const handleChange = useCallback((field, value) => {
     setCurrentEntry(prev => ({ ...prev, [field]: value }));
+    setHasUnsavedChanges(true);
   }, []);
 
-  // সেভ
+  // সেভ - সর্বোচ্চ ৭ দিন রাখা হয়েছে, এবং ডেটা মিউটেশন ছাড়া
   const handleSave = useCallback(() => {
-    const updatedEntry = { ...currentEntry, date: today };
-
+    const updatedEntry = { ...currentEntry };
     if (!updatedEntry.bangla.trim() && !updatedEntry.english.trim()) {
       alert('দয়া করে কিছু লিখুন।');
       return;
     }
 
     setEntries(prev => {
-      const allEntries = { ...prev, [today]: updatedEntry };
-      const dates = Object.keys(allEntries).sort().reverse();
+      // নতুন এন্ট্রি যোগ
+      const newEntries = { ...prev, [updatedEntry.date]: updatedEntry };
+
+      // সর্বোচ্চ ৭ দিন রাখার জন্য পুরোনো ডেটা বাদ দেওয়া
+      const dates = Object.keys(newEntries).sort().reverse();
+      let filteredEntries = newEntries;
       if (dates.length > 7) {
-        const toRemove = dates.slice(7);
-        toRemove.forEach(date => delete allEntries[date]);
+        filteredEntries = {};
+        dates.slice(0, 7).forEach(date => {
+          filteredEntries[date] = newEntries[date];
+        });
       }
-      return allEntries;
+
+      // ---------- স্ট্রীক চেক ও রিওয়ার্ড মেসেজ ----------
+      const streak = calculateStreak(filteredEntries);
+      if (streak >= 7) {
+        alert(`🎉 অভিনন্দন! আপনি টানা ৭ দিন এন্ট্রি করেছেন!`);
+      } else if (streak >= 3) {
+        alert(`🔥 টানা ${streak} দিন! চালিয়ে যান!`);
+      }
+
+      return filteredEntries;
     });
 
+    // ফর্ম খালি করে আবার আজকের জন্য তৈরি
     setCurrentEntry({
       bangla: '',
       english: '',
       tags: '',
       date: today,
     });
-  }, [currentEntry, today, setEntries]);
+    setHasUnsavedChanges(false);
+  }, [currentEntry, today, setEntries, calculateStreak]);
 
-  // লোড এন্ট্রি
+  // লোড এন্ট্রি (এডিট করার জন্য) - unsaved changes চেক
   const loadEntry = useCallback((date) => {
     const entry = entries[date];
     if (entry) {
-      setCurrentEntry({ ...entry, date });
+      if (hasUnsavedChanges) {
+        setModal({
+          isOpen: true,
+          message: 'আপনার করা পরিবর্তনগুলি সংরক্ষিত হয়নি। কি নতুন এন্ট্রি লোড করবেন?',
+          onConfirm: () => {
+            setCurrentEntry({ ...entry, date });
+            setHasUnsavedChanges(false);
+            setModal({ isOpen: false, message: '', onConfirm: null });
+          }
+        });
+      } else {
+        setCurrentEntry({ ...entry, date });
+      }
     }
-  }, [entries]);
+  }, [entries, hasUnsavedChanges]);
 
   // ডিলিট (মডেল সহ)
   const openDeleteModal = useCallback((date, e) => {
@@ -177,21 +229,23 @@ const DailyActivity = () => {
           delete newEntries[date];
           return newEntries;
         });
+        // যদি ডিলিট করা এন্ট্রি বর্তমানে এডিট মোডে থাকে, তাহলে ফর্ম রিসেট
+        if (currentEntry.date === date) {
+          setCurrentEntry({
+            bangla: '',
+            english: '',
+            tags: '',
+            date: today,
+          });
+          setHasUnsavedChanges(false);
+        }
         setModal({ isOpen: false, message: '', onConfirm: null });
       }
     });
-  }, [setEntries]);
+  }, [setEntries, currentEntry.date, today]);
 
   const closeModal = useCallback(() => {
     setModal({ isOpen: false, message: '', onConfirm: null });
-  }, []);
-
-  // কপি
-  const copyEntry = useCallback((entry) => {
-    const tagsText = entry.tags ? `\n🏷️ ট্যাগ: ${entry.tags}` : '';
-    const text = `📅 ${formatDate(entry.date)}\n\n🇧🇩 ${entry.bangla || ''}\n\n🇬🇧 ${entry.english || ''}${tagsText}`;
-    navigator.clipboard.writeText(text);
-    alert('কপি হয়েছে!');
   }, []);
 
   // ফরম্যাট তারিখ
@@ -199,6 +253,22 @@ const DailyActivity = () => {
     const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateStr).toLocaleDateString('bn-BD', options);
   }, []);
+
+  // কপি - ফিক্সড: অতিরিক্ত খালি লাইন বাদ
+  const copyEntry = useCallback((entry) => {
+    const tagsText = entry.tags ? `\n🏷️ ট্যাগ: ${entry.tags}` : '';
+    const banglaPart = entry.bangla ? `🇧🇩 ${entry.bangla}` : '';
+    const englishPart = entry.english ? `🇬🇧 ${entry.english}` : '';
+    const text = [
+      `📅 ${formatDate(entry.date)}`,
+      banglaPart,
+      englishPart,
+      tagsText ? tagsText.substring(1) : ''
+    ].filter(Boolean).join('\n\n');
+
+    navigator.clipboard.writeText(text);
+    alert('কপি হয়েছে!');
+  }, [formatDate]);
 
   // ইতিহাস সাজানো (মেমো)
   const historyEntries = useMemo(() => {
@@ -242,7 +312,7 @@ const DailyActivity = () => {
     URL.revokeObjectURL(url);
   }, [entries, today]);
 
-  // ইম্পোর্ট
+  // ইম্পোর্ট - ফিক্সড: ConfirmModal ব্যবহার করা হয়েছে
   const importData = useCallback((event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -250,11 +320,15 @@ const DailyActivity = () => {
     reader.onload = (e) => {
       try {
         const imported = JSON.parse(e.target.result);
-        // মৌলিক ভ্যালিডেশন (অবজেক্ট কিনা)
         if (typeof imported === 'object' && imported !== null) {
-          if (window.confirm('বর্তমান ডেটা ওভাররাইট হবে। নিশ্চিত?')) {
-            setEntries(imported);
-          }
+          setModal({
+            isOpen: true,
+            message: 'বর্তমান ডেটা ওভাররাইট হবে। নিশ্চিত?',
+            onConfirm: () => {
+              setEntries(imported);
+              setModal({ isOpen: false, message: '', onConfirm: null });
+            }
+          });
         } else {
           alert('ভালো JSON ফাইল নয়।');
         }
@@ -263,7 +337,6 @@ const DailyActivity = () => {
       }
     };
     reader.readAsText(file);
-    // ইনপুট রিসেট
     event.target.value = '';
   }, [setEntries]);
 
@@ -277,6 +350,9 @@ const DailyActivity = () => {
     });
     return Array.from(allTags);
   }, [historyEntries]);
+
+  // ক্লিয়ার সার্চ
+  const clearSearch = () => setSearchTerm('');
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-6 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
@@ -310,7 +386,6 @@ const DailyActivity = () => {
             </span>
           )}
         </div>
-
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center">
@@ -324,7 +399,6 @@ const DailyActivity = () => {
               placeholder="যেমন: কুরআন পড়লাম, জিম করলাম, প্রোজেক্টের কাজ করলাম..."
             />
           </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center">
               <span className="mr-1">🇬🇧</span> English (What you did)
@@ -337,7 +411,6 @@ const DailyActivity = () => {
               placeholder="e.g., Read Quran, Went to gym, Worked on project..."
             />
           </div>
-
           {/* ট্যাগ ইনপুট */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center">
@@ -364,8 +437,12 @@ const DailyActivity = () => {
               </div>
             )}
           </div>
-
           <div className="flex justify-end gap-2">
+            {hasUnsavedChanges && (
+              <span className="text-sm text-orange-600 dark:text-orange-400 self-center">
+                * আনসেভড পরিবর্তন
+              </span>
+            )}
             <button
               onClick={handleSave}
               className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-md transition duration-200 transform hover:scale-105 flex items-center"
@@ -405,6 +482,14 @@ const DailyActivity = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full md:w-64 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-green-500 focus:border-transparent"
           />
+          {searchTerm && (
+            <button
+              onClick={clearSearch}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -432,6 +517,9 @@ const DailyActivity = () => {
               </p>
             </div>
           </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-4">
+            * শুধুমাত্র সর্বশেষ ৭ দিনের এন্ট্রি সংরক্ষিত থাকে। ব্যাকআপ নিতে ভুলবেন না।
+          </p>
         </div>
       )}
 
@@ -441,7 +529,6 @@ const DailyActivity = () => {
           <span className="mr-2">📜</span> ইতিহাস / History
           <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">(সর্বশেষ ৭ দিন)</span>
         </h2>
-
         {filteredEntries.length === 0 ? (
           <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-200 dark:border-gray-700">
             <p className="text-gray-500 dark:text-gray-400 mb-2">😴 কোনো কার্যকলাপ নেই</p>
@@ -459,34 +546,43 @@ const DailyActivity = () => {
                     isToday ? 'border-green-400 dark:border-green-600' : 'border-gray-200 dark:border-gray-700'
                   }`}
                 >
-                  {/* কপি বাটন */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      copyEntry(entry);
-                    }}
-                    className="absolute top-2 right-8 text-gray-400 hover:text-blue-500 transition"
-                    title="কপি"
-                    aria-label="কপি এন্ট্রি"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                    </svg>
-                  </button>
-
-                  {/* ডিলিট বাটন */}
-                  <button
-                    onClick={(e) => openDeleteModal(entry.date, e)}
-                    className="absolute top-2 right-2 text-gray-400 hover:text-red-500 transition"
-                    title="ডিলিট"
-                    aria-label="ডিলিট এন্ট্রি"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-
-                  <div className="pr-6">
+                  {/* অ্যাকশন বাটন */}
+                  <div className="absolute top-2 right-2 flex gap-1">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        loadEntry(entry.date);
+                      }}
+                      className="p-1 text-gray-400 hover:text-blue-500 transition"
+                      title="এডিট"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyEntry(entry);
+                      }}
+                      className="p-1 text-gray-400 hover:text-blue-500 transition"
+                      title="কপি"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={(e) => openDeleteModal(entry.date, e)}
+                      className="p-1 text-gray-400 hover:text-red-500 transition"
+                      title="ডিলিট"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="pr-8">
                     <div className="flex items-center justify-between mb-3">
                       <span className={`text-sm font-medium px-3 py-1 rounded-full ${
                         isToday
@@ -497,7 +593,6 @@ const DailyActivity = () => {
                         {isToday && <span className="ml-1">(আজ)</span>}
                       </span>
                     </div>
-
                     {entry.tags && (
                       <div className="mb-2 flex flex-wrap gap-1">
                         {entry.tags.split(',').map(tag => tag.trim()).filter(Boolean).map(tag => (
@@ -510,7 +605,6 @@ const DailyActivity = () => {
                         ))}
                       </div>
                     )}
-
                     {entry.bangla && (
                       <div className="mb-3">
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center mb-1">
@@ -521,7 +615,6 @@ const DailyActivity = () => {
                         </p>
                       </div>
                     )}
-
                     {entry.english && (
                       <div>
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center mb-1">
@@ -532,7 +625,6 @@ const DailyActivity = () => {
                         </p>
                       </div>
                     )}
-
                     <div className="mt-3 text-xs text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 transition flex items-center">
                       <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />

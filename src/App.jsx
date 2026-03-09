@@ -1,12 +1,15 @@
 import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 import Home from "./pages/Home";
 import JavaScriptRoadmap from "./pages/JavaScriptRoadmap";
 import History from "./pages/History";
 import Quran from "./pages/Quran";
-import Hadith from "./pages/Hadith";
 import DailyActivity from "./pages/DailyActivity";
 import DailyRoutine from "./pages/DailyRoutine";
+import RoadmapGuide from "./pages/RoadmapGuide";
+import LearningRoadmap from "./pages/LearningRoadmap";
+import LifeProgress from "./pages/LifeProgress"; // ✅ renamed from LifeTimer
 import {
   HomeIcon,
   BookOpenIcon,
@@ -14,7 +17,9 @@ import {
   SunIcon,
   MoonIcon,
   ClipboardDocumentCheckIcon,
-  CheckCircleIcon
+  CheckCircleIcon,
+  MapIcon,
+  AcademicCapIcon,
 } from "@heroicons/react/24/outline";
 
 function App() {
@@ -94,14 +99,10 @@ function App() {
     </svg>
   );
 
-  const HadithIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-    </svg>
-  );
-
   return (
     <BrowserRouter>
+      <Toaster position="top-right" reverseOrder={false} />
+
       <div
         className={`min-h-screen transition-colors duration-300 ${
           !customBgColor ? (darkMode ? 'bg-gray-900' : 'bg-gray-50') : ''
@@ -109,7 +110,7 @@ function App() {
         style={mainBgStyle}
       >
         <nav className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10 transition-colors duration-300">
-          <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
             <h1 className="text-xl font-bold text-blue-600 dark:text-blue-400">StudyFlow</h1>
 
             <div className="flex items-center space-x-2">
@@ -129,10 +130,6 @@ function App() {
                 <QuranIcon />
                 <span className="hidden sm:inline">কুরআন</span>
               </NavLink>
-              <NavLink to="/hadith" className={navLinkClass}>
-                <HadithIcon />
-                <span className="hidden sm:inline">হাদিস</span>
-              </NavLink>
               <NavLink to="/activity" className={navLinkClass}>
                 <ClipboardDocumentCheckIcon className="w-5 h-5" />
                 <span className="hidden sm:inline">কার্যকলাপ</span>
@@ -140,6 +137,21 @@ function App() {
               <NavLink to="/routine" className={navLinkClass}>
                 <CheckCircleIcon className="w-5 h-5" />
                 <span className="hidden sm:inline">রুটিন</span>
+              </NavLink>
+              <NavLink to="/roadmap" className={navLinkClass}>
+                <MapIcon className="w-5 h-5" />
+                <span className="hidden sm:inline">রোডম্যাপ</span>
+              </NavLink>
+              <NavLink to="/learning" className={navLinkClass}>
+                <AcademicCapIcon className="w-5 h-5" />
+                <span className="hidden sm:inline">লার্নিং হাব</span>
+              </NavLink>
+              {/* Life Progress link – icon kept as clock */}
+              <NavLink to="/life" className={navLinkClass}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                <span className="hidden sm:inline">লাইফ টাইম</span>
               </NavLink>
 
               <div className="relative">
@@ -205,7 +217,7 @@ function App() {
           </div>
         </nav>
 
-        <main className={`max-w-5xl mx-auto px-4 py-8 animate-fadeIn ${
+        <main className={`max-w-7xl mx-auto px-4 py-8 animate-fadeIn ${
           customBgColor && isDarkBackground(customBgColor) ? 'text-white' : 'text-gray-900'
         }`}>
           <Routes>
@@ -213,9 +225,11 @@ function App() {
             <Route path="/javascript" element={<JavaScriptRoadmap />} />
             <Route path="/history" element={<History />} />
             <Route path="/quran" element={<Quran />} />
-            <Route path="/hadith" element={<Hadith />} />
             <Route path="/activity" element={<DailyActivity />} />
             <Route path="/routine" element={<DailyRoutine />} />
+            <Route path="/roadmap" element={<RoadmapGuide />} />
+            <Route path="/learning" element={<LearningRoadmap />} />
+            <Route path="/life" element={<LifeProgress />} /> {/* ✅ updated component */}
           </Routes>
         </main>
 

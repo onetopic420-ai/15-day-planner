@@ -128,6 +128,25 @@ const saveState = (key, value) => {
   } catch {}
 };
 
+// ---------- localStorage ব্যবহারের হিসাব ----------
+const getLocalStorageUsage = () => {
+  const keys = Object.keys(localStorage);
+  let totalBytes = 0;
+  const details = {};
+
+  keys.forEach((key) => {
+    const value = localStorage.getItem(key) || "";
+    // আন্দাজ করা বাইট সাইজ (UTF-8 বাইট, বাস্তবে এটি একটু কম বেশি হতে পারে)
+    const keyBytes = new Blob([key]).size;
+    const valueBytes = new Blob([value]).size;
+    const bytes = keyBytes + valueBytes;
+    details[key] = bytes;
+    totalBytes += bytes;
+  });
+
+  return { totalBytes, details };
+};
+
 // ---------- কাস্টম টাইমার হুক ----------
 const useTimer = (initialMode, settings, onComplete) => {
   const [mode, setMode] = useState(initialMode);
@@ -445,6 +464,22 @@ export default function Home() {
     }
   }, []);
 
+  // localStorage ব্যবহারের হিসাব
+  const storageUsage = useMemo(() => {
+    return getLocalStorageUsage();
+  }, [tasks, history, stats, settings, darkMode]); // যেকোনো পরিবর্তনে আপডেট হবে
+
+  const formatBytes = (bytes) => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  // স্টোরেজ ডিটেলস টগল করার জন্য স্টেট
+  const [showStorageDetails, setShowStorageDetails] = useState(false);
+
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
@@ -478,33 +513,31 @@ export default function Home() {
         </button>
       </div>
 
-      {/* ---------- মোটিভেশনাল কোট ব্যানার ---------- */}
+      {/* ---------- মোটিভেশনাল কোট ব্যানার (কেন্দ্রীভূত, রিফ্রেশ বাটন নিচে) ---------- */}
       <div className="max-w-7xl mx-auto px-4 mb-4">
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-4 border border-white/50 dark:border-gray-700">
-          {/* উপরের অংশ: ইংরেজি + বাংলা অনুবাদ (পরিবর্তনশীল) */}
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <p className="text-lg font-medium text-gray-800 dark:text-white italic">
-                “{bilingualQuote.english}”
-              </p>
-              <p className="text-base text-gray-700 dark:text-gray-300 mt-1">
-                “{bilingualQuote.bangla}”
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                — {bilingualQuote.author}
-              </p>
-            </div>
+        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-white/50 dark:border-gray-700">
+          {/* উপরের অংশ: দৈনিক দ্বিভাষিক কোট (কেন্দ্রীভূত) */}
+          <div className="flex flex-col items-center text-center">
+            <p className="text-lg font-medium text-gray-800 dark:text-white italic">
+              “{bilingualQuote.english}”
+            </p>
+            <p className="text-base text-gray-700 dark:text-gray-300 mt-2">
+              “{bilingualQuote.bangla}”
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              — {bilingualQuote.author}
+            </p>
             <button
               onClick={refreshBilingualQuote}
-              className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition ml-4 flex-shrink-0"
+              className="mt-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
               aria-label="New quote"
             >
               <ArrowPathIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             </button>
           </div>
 
-          {/* নিচের অংশ: ফিক্সড বাংলা কোট */}
-          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+          {/* নিচের অংশ: ফিক্সড বাংলা কোট (কেন্দ্রীভূত) */}
+          <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
             <p className="text-lg font-medium text-gray-800 dark:text-white">
               “{fixedBanglaQuote.text}”
             </p>
@@ -842,6 +875,39 @@ export default function Home() {
                 {stats.totalTasks}
               </p>
             </div>
+          </div>
+
+          {/* localStorage ব্যবহারের হিসাব - এখন ক্লিক করে বিস্তারিত দেখা যাবে */}
+          <div className="mb-6 p-3 bg-gray-100 dark:bg-gray-700/50 rounded-xl">
+            <div
+              className="flex items-center justify-between cursor-pointer select-none"
+              onClick={() => setShowStorageDetails(!showStorageDetails)}
+            >
+              <h3 className="font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                📦 Storage Usage
+                <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+                  ({showStorageDetails ? "▲" : "▼"} বিস্তারিত)
+                </span>
+              </h3>
+              <span className="text-sm font-mono bg-white dark:bg-gray-800 px-2 py-1 rounded">
+                {formatBytes(storageUsage.totalBytes)}
+              </span>
+            </div>
+            {showStorageDetails && (
+              <div className="mt-3 space-y-1 text-xs border-t border-gray-200 dark:border-gray-600 pt-2">
+                {Object.entries(storageUsage.details).map(([key, bytes]) => (
+                  <div key={key} className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">{key}:</span>
+                    <span className="font-mono text-gray-800 dark:text-gray-200">
+                      {formatBytes(bytes)}
+                    </span>
+                  </div>
+                ))}
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  * আন্দাজ করা মাপ (প্রকৃত মান একটু কম/বেশি হতে পারে)
+                </p>
+              </div>
+            )}
           </div>
 
           {/* গত ৭ দিনের বারচার্ট */}
