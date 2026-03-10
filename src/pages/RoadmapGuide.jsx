@@ -975,8 +975,9 @@ const webDevData = {
   ]
 };
 
-// Web Projects
+// Web Projects (original 4 + 5 new advanced + 3 logic‑building = 12 projects)
 const webProjects = [
+  // Existing projects
   {
     id: 'static-site',
     title: 'Personal Portfolio (Static)',
@@ -1012,6 +1013,72 @@ const webProjects = [
       'django-advanced-models', 'django-channels-advanced', 'django-caching', 'redis'
     ],
     difficulty: 'Advanced',
+    link: '#'
+  },
+  // 5 new advanced projects
+  {
+    id: 'collab-editor',
+    title: 'Real‑time Collaborative Editor',
+    description: 'Build a collaborative document editor (like Google Docs) with operational transforms or CRDTs.',
+    requiredTopics: ['react', 'django-channels-advanced', 'django-caching', 'redis'],
+    difficulty: 'Advanced',
+    link: '#'
+  },
+  {
+    id: 'url-shortener',
+    title: 'URL Shortener',
+    description: 'Create a URL shortening service with custom aliases, click tracking, and analytics.',
+    requiredTopics: ['js', 'react', 'django-rest-advanced', 'django-caching', 'postgresql'],
+    difficulty: 'Intermediate',
+    link: '#'
+  },
+  {
+    id: 'social-dashboard',
+    title: 'Social Media Dashboard',
+    description: 'Build a dashboard that aggregates data from multiple social media APIs and displays charts.',
+    requiredTopics: ['react', 'js', 'django-rest-advanced', 'postman'],
+    difficulty: 'Intermediate',
+    link: '#'
+  },
+  {
+    id: 'video-conferencing',
+    title: 'Video Conferencing App (WebRTC)',
+    description: 'Implement a video chat application using WebRTC and signaling with WebSockets.',
+    requiredTopics: ['react', 'django-channels-advanced', 'django-caching', 'redis', 'js'],
+    difficulty: 'Advanced',
+    link: '#'
+  },
+  {
+    id: 'finance-tracker',
+    title: 'Personal Finance Tracker',
+    description: 'Build an app to track income/expenses, visualise spending, and set budgets.',
+    requiredTopics: ['react', 'django-rest-advanced', 'postgresql'],
+    difficulty: 'Intermediate',
+    link: '#'
+  },
+  // 3 logic‑building projects
+  {
+    id: 'algorithm-visualizer',
+    title: 'Algorithm Visualizer',
+    description: 'Visualise sorting and pathfinding algorithms with step-by-step animations.',
+    requiredTopics: ['react', 'problem-solving', 'js'],
+    difficulty: 'Intermediate',
+    link: '#'
+  },
+  {
+    id: 'sudoku-solver',
+    title: 'Sudoku Solver with Backtracking',
+    description: 'Implement a backtracking algorithm to solve Sudoku puzzles, with a web interface.',
+    requiredTopics: ['react', 'problem-solving', 'js'],
+    difficulty: 'Intermediate',
+    link: '#'
+  },
+  {
+    id: 'pathfinding-visualizer',
+    title: 'Pathfinding Visualizer (A*, Dijkstra)',
+    description: 'Create an interactive grid to visualise A* and Dijkstra pathfinding algorithms.',
+    requiredTopics: ['react', 'problem-solving', 'js'],
+    difficulty: 'Intermediate',
     link: '#'
   }
 ];

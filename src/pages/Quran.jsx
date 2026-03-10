@@ -1,49 +1,49 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 
-// ========== ধ্রুবক (কম্পোনেন্টের বাইরে) ==========
+// ========== Constants (outside component) ==========
 const DAILY_DEEDS = [
-  { id: 1, name: 'সূরা ফাতিহা পাঠ করা', category: 'কুরআন' },
-  { id: 2, name: 'আয়াতুল কুরসি পাঠ করা', category: 'কুরআন' },
-  { id: 3, name: 'সূরা ইখলাস (৩ বার) পাঠ করা', category: 'কুরআন' },
-  { id: 4, name: 'সূরা ফালাক ও নাস (৩ বার) পাঠ করা', category: 'কুরআন' },
-  { id: 5, name: 'সকাল-সন্ধ্যার দুয়া পাঠ করা', category: 'দুয়া' },
-  { id: 6, name: 'ঘুমানোর আগে দুয়া পাঠ করা', category: 'দুয়া' },
-  { id: 7, name: 'বাথরুমে প্রবেশের দুয়া', category: 'দুয়া' },
-  { id: 8, name: 'বাথরুম থেকে বের হওয়ার দুয়া', category: 'দুয়া' },
-  { id: 9, name: 'খাওয়া শুরু ও শেষের দুয়া', category: 'দুয়া' },
-  { id: 10, name: 'নতুন জামা পরার দুয়া', category: 'দুয়া' },
-  { id: 11, name: 'মসজিদে যাওয়ার দুয়া', category: 'দুয়া' },
-  { id: 12, name: 'আযানের জবাব দেওয়া', category: 'দুয়া' },
-  { id: 13, name: 'ইস্তিগফার (আস্তাগফিরুল্লাহ) ১০০ বার', category: 'জিকির' },
-  { id: 14, name: 'সুবহানাল্লাহ ৩৩ বার', category: 'জিকির' },
-  { id: 15, name: 'আলহামদুলিল্লাহ ৩৩ বার', category: 'জিকির' },
-  { id: 16, name: 'আল্লাহু আকবার ৩৪ বার', category: 'জিকির' },
-  { id: 17, name: 'লা ইলাহা ইল্লাল্লাহ ১০০ বার', category: 'জিকির' },
-  { id: 18, name: 'দরুদ শরীফ ১০ বার', category: 'দরুদ' },
-  { id: 19, name: 'সকালে ১০ বার দরুদ', category: 'দরুদ' },
-  { id: 20, name: 'সন্ধ্যায় ১০ বার দরুদ', category: 'দরুদ' },
-  { id: 21, name: 'ফজরের নামাজ জামাতের সাথে পড়া', category: 'নামাজ' },
-  { id: 22, name: 'যোহরের নামাজ জামাতের সাথে পড়া', category: 'নামাজ' },
-  { id: 23, name: 'আসরের নামাজ জামাতের সাথে পড়া', category: 'নামাজ' },
-  { id: 24, name: 'মাগরিবের নামাজ জামাতের সাথে পড়া', category: 'নামাজ' },
-  { id: 25, name: 'ইশার নামাজ জামাতের সাথে পড়া', category: 'নামাজ' },
-  { id: 26, name: 'সুন্নত নামাজ (ফজরের সুন্নত) পড়া', category: 'নামাজ' },
-  { id: 27, name: 'বিতর নামাজ পড়া', category: 'নামাজ' },
-  { id: 28, name: 'তাহাজ্জুদ নামাজ পড়া', category: 'নামাজ' },
-  { id: 29, name: 'দান-সদকা করা', category: 'সদকা' },
-  { id: 30, name: 'মাতা-পিতার জন্য দুয়া করা', category: 'দুয়া' },
+  { id: 1, name: 'Reciting Surah Al-Fatiha', category: 'Quran' },
+  { id: 2, name: 'Reciting Ayatul Kursi', category: 'Quran' },
+  { id: 3, name: 'Reciting Surah Al-Ikhlas (3 times)', category: 'Quran' },
+  { id: 4, name: 'Reciting Surah Al-Falaq and An-Nas (3 times)', category: 'Quran' },
+  { id: 5, name: 'Reciting morning and evening duas', category: 'Dua' },
+  { id: 6, name: 'Reciting dua before sleeping', category: 'Dua' },
+  { id: 7, name: 'Dua for entering the bathroom', category: 'Dua' },
+  { id: 8, name: 'Dua for leaving the bathroom', category: 'Dua' },
+  { id: 9, name: 'Dua for starting and finishing meals', category: 'Dua' },
+  { id: 10, name: 'Dua for wearing new clothes', category: 'Dua' },
+  { id: 11, name: 'Dua for going to the mosque', category: 'Dua' },
+  { id: 12, name: 'Responding to the Adhan', category: 'Dua' },
+  { id: 13, name: 'Istighfar (Astaghfirullah) 100 times', category: 'Dhikr' },
+  { id: 14, name: 'Subhanallah 33 times', category: 'Dhikr' },
+  { id: 15, name: 'Alhamdulillah 33 times', category: 'Dhikr' },
+  { id: 16, name: 'Allahu Akbar 34 times', category: 'Dhikr' },
+  { id: 17, name: 'La ilaha illallah 100 times', category: 'Dhikr' },
+  { id: 18, name: 'Durood Sharif 10 times', category: 'Durood' },
+  { id: 19, name: '10 times Durood in the morning', category: 'Durood' },
+  { id: 20, name: '10 times Durood in the evening', category: 'Durood' },
+  { id: 21, name: 'Praying Fajr prayer in congregation', category: 'Salah' },
+  { id: 22, name: 'Praying Dhuhr prayer in congregation', category: 'Salah' },
+  { id: 23, name: 'Praying Asr prayer in congregation', category: 'Salah' },
+  { id: 24, name: 'Praying Maghrib prayer in congregation', category: 'Salah' },
+  { id: 25, name: 'Praying Isha prayer in congregation', category: 'Salah' },
+  { id: 26, name: 'Praying Sunnah prayer (Sunnah of Fajr)', category: 'Salah' },
+  { id: 27, name: 'Praying Witr prayer', category: 'Salah' },
+  { id: 28, name: 'Praying Tahajjud prayer', category: 'Salah' },
+  { id: 29, name: 'Giving charity', category: 'Charity' },
+  { id: 30, name: 'Making dua for parents', category: 'Dua' },
 ];
 
 const NAMAZ_DUAS = {
-  sana: 'সুবহানাকা আল্লাহুম্মা ওয়া বিহামদিকা ওয়া তাবারাকাসমুকা ওয়া তা\'আলা জাদ্দুকা ওয়া লা ইলাহা গাইরুক।',
-  attahiyat: 'আত্তাহিয়্যাতু লিল্লাহি ওয়াসসালাওয়াতু ওয়াত্তাইয়িবাতু। আসসালামু আলাইকা আইয়ুহান্নাবিয়্যু ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহু। আসসালামু আলাইনা ওয়া আলা ইবাদিল্লাহিস সালিহীন। আশহাদু আল্লা ইলাহা ইল্লাল্লাহু ওয়া আশহাদু আন্না মুহাম্মাদান আবদুহু ওয়া রাসূলুহ।',
-  durood: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদিও ওয়া আলা আলি মুহাম্মাদ, কামা সাল্লাইতা আলা ইবরাহিমা ওয়া আলা আলি ইবরাহিমা ইন্নাকা হামিদুম মাজিদ। আল্লাহুম্মা বারিক আলা মুহাম্মাদিও ওয়া আলা আলি মুহাম্মাদ, কামা বারাকতা আলা ইবরাহিমা ওয়া আলা আলি ইবরাহিমা ইন্নাকা হামিদুম মাজিদ।',
-  rabbana: 'রব্বানা আতিনা ফিদ্দুনিয়া হাসানাতাও ওয়া ফিল আখিরাতি হাসানাতাও ওয়া কিনা আযাবান নার।',
-  qunoot: 'আল্লাহুম্মা ইন্না নাস্তাইনুকা ওয়া নাস্তাগফিরুকা ওয়া নু\'মিনু বিকা ওয়া নাতাওয়াক্কালু আলাইকা ওয়া নুছনি আলাইকাল খাইর। আশকুরুকা ওয়া লা নাকফুরুকা ওয়া নাখলাউ ওয়া নাতরুকু মাই ইয়াফজুরুক। আল্লাহুম্মা ইয়াকা না\'বুদু ওয়া লাকা নুছল্লি ওয়া নাসজুদু ওয়া ইলাইকা নাসআ ওয়া নাহফিদু। নারজু রাহমাতাকা ওয়া নাখশা আজাবাকা ইন্না আজাবাকা বিল কুফফারি মুলহিক।',
+  sana: 'Subhanaka Allahumma wa bihamdika wa tabarakasmuka wa ta\'ala jadduka wa la ilaha ghairuk.',
+  attahiyat: 'Attahiyyatu lillahi wassalawatu wattayyibatu. Assalamu \'alaika ayyuhan nabiyyu wa rahmatullahi wa barakatuhu. Assalamu \'alaina wa \'ala \'ibadillahis salihin. Ashhadu alla ilaha illallah wa ashhadu anna Muhammadan \'abduhu wa rasuluh.',
+  durood: 'Allahumma salli \'ala Muhammadin wa \'ala ali Muhammad, kama sallaita \'ala Ibrahima wa \'ala ali Ibrahima innaka Hamidun Majid. Allahumma barik \'ala Muhammadin wa \'ala ali Muhammad, kama barakta \'ala Ibrahima wa \'ala ali Ibrahima innaka Hamidun Majid.',
+  rabbana: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina \'adhaban-nar.',
+  qunoot: 'Allahumma inna nasta\'inuka wa nastaghfiruka wa nu\'minu bika wa natawakkalu \'alaika wa nuthni \'alaikal khair. Nashkuruka wa la nakfuruka wa nakhla\'u wa natruku man yafjuruk. Allahumma iyyaka na\'budu wa laka nusalli wa nasjudu wa ilaika nas\'a wa nahfid. Narju rahmataka wa nakhsha \'adhabaka inna \'adhabaka bil kuffari mulhiq.',
 };
 
-// ========== হেল্পার ফাংশন (নিরাপদ JSON পার্স) ==========
+// ========== Helper function (safe JSON parse) ==========
 const safeJSONParse = (value, fallback) => {
   try {
     return value ? JSON.parse(value) : fallback;
@@ -52,9 +52,9 @@ const safeJSONParse = (value, fallback) => {
   }
 };
 
-// ========== প্রধান কম্পোনেন্ট ==========
+// ========== Main Component ==========
 const Quran = () => {
-  // ---------- টোস্ট স্টেট ----------
+  // ---------- Toast state ----------
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const toastTimeoutRef = useRef(null);
 
@@ -64,11 +64,11 @@ const Quran = () => {
     toastTimeoutRef.current = setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
   }, []);
 
-  // ---------- ক্লিপবোর্ড কপি (ফলব্যাক সহ) ----------
+  // ---------- Clipboard copy (with fallback) ----------
   const copyToClipboard = async (text, successMessage) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast(successMessage || 'কপি হয়েছে!', 'success');
+      showToast(successMessage || 'Copied!', 'success');
     } catch {
       const textArea = document.createElement('textarea');
       textArea.value = text;
@@ -76,15 +76,15 @@ const Quran = () => {
       textArea.select();
       try {
         document.execCommand('copy');
-        showToast(successMessage || 'কপি হয়েছে!', 'success');
+        showToast(successMessage || 'Copied!', 'success');
       } catch {
-        showToast('কপি করা সম্ভব হয়নি', 'error');
+        showToast('Could not copy', 'error');
       }
       document.body.removeChild(textArea);
     }
   };
 
-  // ---------- কুরআন স্টেট ----------
+  // ---------- Quran state ----------
   const [surahs, setSurahs] = useState([]);
   const [selectedSurah, setSelectedSurah] = useState(null);
   const [ayahs, setAyahs] = useState([]);
@@ -100,21 +100,21 @@ const Quran = () => {
   const [currentPlaying, setCurrentPlaying] = useState(null);
   const [jumpToAyah, setJumpToAyah] = useState('');
 
-  // ---------- Collapsible সেকশনের জন্য স্টেট (প্রথমে হাইড) ----------
-  const [showDeedsSection, setShowDeedsSection] = useState(false); // দৈনিক ৩০ আমল বন্ধ
-  const [showDuaSection, setShowDuaSection] = useState(false);     // নামাজের দোয়া বন্ধ
+  // ---------- Collapsible section state (initially hidden) ----------
+  const [showDeedsSection, setShowDeedsSection] = useState(false); // Daily 30 deeds collapsed
+  const [showDuaSection, setShowDuaSection] = useState(false);     // Salah duas collapsed
 
-  // ---------- দৈনিক আমলের জন্য নোট ----------
+  // ---------- Daily deeds note ----------
   const [deedNote, setDeedNote] = useState(() => {
     return localStorage.getItem('dailyDeedsNote') || '';
   });
 
-  // ---------- সূরা অগ্রগতি নোট ----------
+  // ---------- Surah progress note ----------
   const [surahProgressNote, setSurahProgressNote] = useState(() => {
     return localStorage.getItem('surahProgressNote') || '';
   });
 
-  // নোট সংরক্ষণ
+  // Save notes
   useEffect(() => {
     localStorage.setItem('dailyDeedsNote', deedNote);
   }, [deedNote]);
@@ -123,7 +123,7 @@ const Quran = () => {
     localStorage.setItem('surahProgressNote', surahProgressNote);
   }, [surahProgressNote]);
 
-  // তাফসির মডাল
+  // Tafsir modal
   const [tafsirModal, setTafsirModal] = useState({
     open: false,
     ayahNumber: null,
@@ -132,7 +132,7 @@ const Quran = () => {
     error: false,
   });
 
-  // নোট মডাল
+  // Note modal
   const [noteModal, setNoteModal] = useState({
     open: false,
     ayahNumber: null,
@@ -140,7 +140,7 @@ const Quran = () => {
     initialNote: '',
   });
 
-  // ---------- দৈনিক আমল স্টেট ----------
+  // ---------- Daily deeds state ----------
   const [completedDeeds, setCompletedDeeds] = useState(() => {
     const saved = localStorage.getItem('dailyDeedsProgress');
     if (saved) {
@@ -155,7 +155,7 @@ const Quran = () => {
     }
   });
 
-  // আমল সংরক্ষণ
+  // Save deeds
   useEffect(() => {
     localStorage.setItem('dailyDeedsProgress', JSON.stringify(completedDeeds));
   }, [completedDeeds]);
@@ -165,7 +165,7 @@ const Quran = () => {
   };
 
   const resetDailyDeeds = () => {
-    if (window.confirm('আজকের সব আমল কি রিসেট করবেন? আগের সম্পন্ন করা গুলো আনচেক হবে।')) {
+    if (window.confirm('Reset all today\'s deeds? Previously completed ones will be unchecked.')) {
       const reset = {};
       DAILY_DEEDS.forEach(deed => { reset[deed.id] = false; });
       setCompletedDeeds(reset);
@@ -174,12 +174,12 @@ const Quran = () => {
 
   const completedDeedsCount = Object.values(completedDeeds).filter(Boolean).length;
 
-  // ---------- রেফ ----------
+  // ---------- Refs ----------
   const topRef = useRef(null);
   const audioRef = useRef(null);
-  const currentSurahRef = useRef(null); // লোকালস্টোরেজ রেস কন্ডিশন এড়াতে
+  const currentSurahRef = useRef(null); // to avoid localStorage race conditions
 
-  // ---------- সূরা তালিকা লোড ----------
+  // ---------- Load surah list ----------
   useEffect(() => {
     const fetchSurahs = async () => {
       try {
@@ -187,13 +187,13 @@ const Quran = () => {
         setSurahs(response.data.data);
       } catch (error) {
         console.error('Error fetching surahs:', error);
-        showToast('সূরা তালিকা লোড করতে সমস্যা হয়েছে', 'error');
+        showToast('Failed to load surah list', 'error');
       }
     };
     fetchSurahs();
   }, [showToast]);
 
-  // ---------- সিলেক্টেড সূরার প্রগতি লোড ----------
+  // ---------- Load progress for selected surah ----------
   useEffect(() => {
     if (selectedSurah) {
       currentSurahRef.current = selectedSurah.number;
@@ -208,7 +208,7 @@ const Quran = () => {
     }
   }, [selectedSurah]);
 
-  // প্রগতি সংরক্ষণ (শুধু বর্তমান সূরার জন্য)
+  // Save progress (only for current surah)
   useEffect(() => {
     if (currentSurahRef.current) {
       const key = `quranProgress_${currentSurahRef.current}`;
@@ -233,14 +233,14 @@ const Quran = () => {
     }
   }, [ayahNotes]);
 
-  // ---------- স্ক্রল টু টপ বাটন ----------
+  // ---------- Scroll to top button ----------
   useEffect(() => {
     const handleScroll = () => setShowScrollTop(window.scrollY > 300);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // ---------- অডিও ক্লিনআপ ----------
+  // ---------- Audio cleanup ----------
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -250,7 +250,7 @@ const Quran = () => {
     };
   }, []);
 
-  // ---------- সূরার আয়াত লোড (আরবি + বাংলা) ----------
+  // ---------- Fetch surah ayahs (Arabic + Bengali) ----------
   const fetchSurahDetails = async (surahNumber) => {
     setLoading(true);
     setError(null);
@@ -262,13 +262,13 @@ const Quran = () => {
       const banglaAyahs = banglaRes.data.data.ayahs;
 
       if (arabicAyahs.length !== banglaAyahs.length) {
-        throw new Error('আরবি ও বাংলা আয়াতের সংখ্যা মেলেনি');
+        throw new Error('Mismatch in number of Arabic and Bengali ayahs');
       }
 
       const combined = arabicAyahs.map((ayah, index) => ({
         number: ayah.numberInSurah,
         arabic: ayah.text,
-        bangla: banglaAyahs[index].text || 'অনুবাদ পাওয়া যায়নি',
+        bangla: banglaAyahs[index].text || 'Translation not available',
         juz: ayah.juz,
         page: ayah.page,
         audio: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.number}.mp3`,
@@ -277,14 +277,14 @@ const Quran = () => {
       setAyahs(combined);
     } catch (error) {
       console.error('Error fetching surah details:', error);
-      setError('আয়াত লোড করতে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।');
-      showToast('আয়াত লোড করতে সমস্যা হয়েছে', 'error');
+      setError('Failed to load ayahs. Please try again later.');
+      showToast('Failed to load ayahs', 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  // ---------- সূরা নির্বাচন হ্যান্ডলার ----------
+  // ---------- Surah selection handler ----------
   const handleSurahSelect = (surah) => {
     if (selectedSurah?.number === surah.number) return;
     setSelectedSurah(surah);
@@ -311,7 +311,7 @@ const Quran = () => {
       if (audioRef.current) audioRef.current.pause();
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
-      audio.play().catch(() => showToast('অডিও চালানো সম্ভব হয়নি', 'error'));
+      audio.play().catch(() => showToast('Could not play audio', 'error'));
       setCurrentPlaying(ayahNumber);
 
       audio.onended = () => {
@@ -319,7 +319,7 @@ const Quran = () => {
         audioRef.current = null;
       };
       audio.onerror = () => {
-        showToast('অডিও চালানো সম্ভব হয়নি', 'error');
+        showToast('Could not play audio', 'error');
         setCurrentPlaying(null);
         audioRef.current = null;
       };
@@ -351,33 +351,33 @@ const Quran = () => {
   const saveNote = () => {
     if (noteModal.ayahNumber && noteModal.note.trim()) {
       setAyahNotes(prev => ({ ...prev, [noteModal.ayahNumber]: noteModal.note.trim() }));
-      showToast('নোট সংরক্ষিত হয়েছে');
+      showToast('Note saved');
     } else if (noteModal.ayahNumber && noteModal.note.trim() === '' && noteModal.initialNote) {
       setAyahNotes(prev => {
         const newNotes = { ...prev };
         delete newNotes[noteModal.ayahNumber];
         return newNotes;
       });
-      showToast('নোট সরানো হয়েছে');
+      showToast('Note removed');
     }
     setNoteModal({ open: false, ayahNumber: null, note: '', initialNote: '' });
   };
 
   const closeNoteModal = () => {
-    if (noteModal.note !== noteModal.initialNote && !window.confirm('আপনার লেখা নোট সংরক্ষণ হয়নি। কি তবুও বন্ধ করবেন?')) {
+    if (noteModal.note !== noteModal.initialNote && !window.confirm('Your note is not saved. Do you still want to close?')) {
       return;
     }
     setNoteModal({ open: false, ayahNumber: null, note: '', initialNote: '' });
   };
 
-  const copyAyah = (text, type) => copyToClipboard(text, `${type} কপি হয়েছে!`);
+  const copyAyah = (text, type) => copyToClipboard(text, `${type} copied!`);
 
   const shareAyah = (surahName, ayahNumber, arabic, bangla) => {
-    const shareText = `${surahName} - আয়াত ${ayahNumber}\n\n${arabic}\n\n${bangla}`;
+    const shareText = `${surahName} - Ayah ${ayahNumber}\n\n${arabic}\n\n${bangla}`;
     if (navigator.share) {
-      navigator.share({ title: 'কুরআন আয়াত', text: shareText }).catch(() => {});
+      navigator.share({ title: 'Quran Ayah', text: shareText }).catch(() => {});
     } else {
-      copyToClipboard(shareText, 'আয়াত কপি হয়েছে!');
+      copyToClipboard(shareText, 'Ayah copied!');
     }
   };
 
@@ -386,7 +386,7 @@ const Quran = () => {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     } else {
-      showToast('আয়াত নম্বর সঠিক নয়', 'error');
+      showToast('Invalid ayah number', 'error');
     }
   };
 
@@ -401,26 +401,26 @@ const Quran = () => {
     if (num >= 1 && num <= ayahs.length) {
       scrollToAyah(num);
     } else {
-      showToast(`আয়াত নম্বর ১ থেকে ${ayahs.length} এর মধ্যে হতে হবে`, 'error');
+      showToast(`Ayah number must be between 1 and ${ayahs.length}`, 'error');
     }
   };
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // ---------- ফিল্টার করা সূরা তালিকা ----------
+  // ---------- Filtered surah list ----------
   const filteredSurahs = surahs.filter(surah =>
     surah.englishName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     surah.name.includes(searchTerm) ||
     surah.number.toString().includes(searchTerm)
   );
 
-  // ---------- পারা রেঞ্জ (আয়াত লোড হওয়ার পর) ----------
-  const juzRange = ayahs.length > 0 ? `${ayahs[0].juz} - ${ayahs[ayahs.length - 1].juz}` : '১ - ৩০';
+  // ---------- Juz range (after ayahs load) ----------
+  const juzRange = ayahs.length > 0 ? `${ayahs[0].juz} - ${ayahs[ayahs.length - 1].juz}` : '1 - 30';
 
-  // ---------- রেন্ডার ----------
+  // ---------- Render ----------
   return (
     <div className="space-y-6" ref={topRef}>
-      {/* টোস্ট */}
+      {/* Toast */}
       {toast.show && (
         <div className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg text-white ${
           toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'
@@ -430,39 +430,39 @@ const Quran = () => {
       )}
 
       <h1 className="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white">
-        আল-কুরআন ও দৈনিক আমল
+        Al-Quran & Daily Deeds
       </h1>
 
-      {/* ---------- সূরা অগ্রগতি নোট (নতুন) ---------- */}
+      {/* ---------- Surah Progress Note (new) ---------- */}
       <section className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-purple-200 dark:border-gray-600 mb-8">
         <h2 className="text-2xl font-bold text-center mb-4 text-gray-800 dark:text-white flex items-center justify-center">
-          <span className="mr-2">📋</span> সূরা অগ্রগতি নোট
+          <span className="mr-2">📋</span> Surah Progress Note
         </h2>
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
           <label htmlFor="surahProgressNote" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            আপনি কতগুলি সূরা শেষ করেছেন? এখানে লিখুন (যেমন: ২৫টি সূরা সম্পন্ন)
+            How many Surahs have you completed? Write here (e.g., Completed 25 Surahs)
           </label>
           <textarea
             id="surahProgressNote"
             rows="2"
             value={surahProgressNote}
             onChange={(e) => setSurahProgressNote(e.target.value)}
-            placeholder="যেমন: আমি আজ ৫টি সূরা শেষ করেছি। মোট ৩০টি সূরা সম্পন্ন।"
+            placeholder="E.g., I have completed 5 Surahs today. Total 30 Surahs completed."
             className="w-full p-3 border rounded-lg dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
           />
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-            এই নোট আপনার ব্রাউজারে সংরক্ষিত থাকবে।
+            This note will be saved in your browser.
           </p>
         </div>
       </section>
 
-      {/* ---------- দৈনিক ৩০ আমল (Collapsible - প্রথমে বন্ধ) ---------- */}
+      {/* ---------- Daily 30 Deeds (Collapsible - initially hidden) ---------- */}
       <section className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-emerald-200 dark:border-gray-600 mb-8">
         <h2
           onClick={() => setShowDeedsSection(!showDeedsSection)}
           className="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-white flex items-center justify-center cursor-pointer select-none"
         >
-          <span className="mr-2">📿</span> দৈনিক ৩০ আমল
+          <span className="mr-2">📿</span> Daily 30 Deeds
           <svg
             className={`w-6 h-6 ml-2 transform transition-transform duration-200 ${showDeedsSection ? 'rotate-180' : ''}`}
             fill="none"
@@ -477,7 +477,7 @@ const Quran = () => {
           <>
             <div className="mb-6 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-700 dark:text-gray-300 font-medium">আজকের অগ্রগতি:</span>
+                <span className="text-gray-700 dark:text-gray-300 font-medium">Today's Progress:</span>
                 <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                   {completedDeedsCount} / {DAILY_DEEDS.length}
                 </span>
@@ -485,7 +485,7 @@ const Quran = () => {
                   onClick={resetDailyDeeds}
                   className="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 text-white rounded-full shadow transition"
                 >
-                  ↻ রিসেট
+                  ↻ Reset
                 </button>
               </div>
               <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
@@ -496,17 +496,17 @@ const Quran = () => {
               </div>
             </div>
 
-            {/* দৈনিক আমলের জন্য নোট বক্স */}
+            {/* Daily deeds note box */}
             <div className="mb-4 p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
               <label htmlFor="deedNote" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                আপনার নোট (যেমন: আজ কতটুকু করলাম, বিশেষ মন্তব্য)
+                Your note (e.g., how much I did today, special comments)
               </label>
               <textarea
                 id="deedNote"
                 rows="2"
                 value={deedNote}
                 onChange={(e) => setDeedNote(e.target.value)}
-                placeholder="এখানে লিখুন..."
+                placeholder="Write here..."
                 className="w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition"
               />
             </div>
@@ -536,13 +536,13 @@ const Quran = () => {
         )}
       </section>
 
-      {/* ---------- নামাজের দোয়া (Collapsible - প্রথমে বন্ধ) ---------- */}
+      {/* ---------- Salah Duas (Collapsible - initially hidden) ---------- */}
       <section className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-blue-200 dark:border-gray-600 mb-8">
         <h2
           onClick={() => setShowDuaSection(!showDuaSection)}
           className="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-white flex items-center justify-center cursor-pointer select-none"
         >
-          <span className="mr-2">🕌</span> নামাজের দোয়া
+          <span className="mr-2">🕌</span> Salah Duas
           <svg
             className={`w-6 h-6 ml-2 transform transition-transform duration-200 ${showDuaSection ? 'rotate-180' : ''}`}
             fill="none"
@@ -556,37 +556,37 @@ const Quran = () => {
         {showDuaSection && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">ছানা</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Sana</p>
               <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.sana}</p>
             </div>
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">আত্তাহিয়্যাতু</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Attahiyyat</p>
               <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.attahiyat}</p>
             </div>
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">দরুদ শরীফ</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Durood Sharif</p>
               <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.durood}</p>
             </div>
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">রব্বানা আতিনা</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Rabbana Atina</p>
               <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.rabbana}</p>
             </div>
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 md:col-span-2">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">কুনুত</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Qunoot</p>
               <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.qunoot}</p>
             </div>
           </div>
         )}
       </section>
 
-      {/* কুরআন */}
+      {/* Quran */}
       {!selectedSurah ? (
-        // সূরা তালিকা
+        // Surah list
         <section>
           <div className="mb-6">
             <input
               type="text"
-              placeholder="সূরা খুঁজুন (নাম বা নম্বর)..."
+              placeholder="Search Surah (name or number)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
@@ -608,9 +608,9 @@ const Quran = () => {
                   <p className="text-gray-700 dark:text-gray-300 font-medium">{surah.englishName}</p>
                   <p className="text-sm text-gray-500 dark:text-gray-400 italic">{surah.englishNameTranslation}</p>
                   <div className="flex justify-between items-center mt-3 text-xs text-gray-500 dark:text-gray-400">
-                    <span>আয়াত: {surah.numberOfAyahs}</span>
+                    <span>Ayahs: {surah.numberOfAyahs}</span>
                     <span className={`px-2 py-1 rounded-full ${surah.revelationType === 'Meccan' ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200' : 'bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200'}`}>
-                      {surah.revelationType === 'Meccan' ? 'মাক্কী' : 'মাদানী'}
+                      {surah.revelationType === 'Meccan' ? 'Meccan' : 'Madinan'}
                     </span>
                   </div>
                   {completedCount > 0 && (
@@ -624,9 +624,9 @@ const Quran = () => {
           </div>
         </section>
       ) : (
-        // নির্দিষ্ট সূরার আয়াত
+        // Specific surah ayahs
         <section key={selectedSurah.number}>
-          {/* হেডার */}
+          {/* Header */}
           <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg mb-8 border border-emerald-200 dark:border-gray-600">
             <button
               onClick={() => {
@@ -643,7 +643,7 @@ const Quran = () => {
               <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              সূরা তালিকায় ফিরুন
+              Back to Surah List
             </button>
             <div className="text-center md:text-left">
               <h2 className="text-3xl font-bold mb-2 text-gray-800 dark:text-white">
@@ -651,15 +651,15 @@ const Quran = () => {
               </h2>
               <p className="text-lg text-gray-600 dark:text-gray-300 italic mb-4">{selectedSurah.englishNameTranslation}</p>
               <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">আয়াত: <strong>{selectedSurah.numberOfAyahs}</strong></span>
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">পারা: {juzRange}</span>
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">নাযিল: {selectedSurah.revelationType === 'Meccan' ? 'মাক্কী' : 'মাদানী'}</span>
+                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Ayahs: <strong>{selectedSurah.numberOfAyahs}</strong></span>
+                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Juz: {juzRange}</span>
+                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Revelation: {selectedSurah.revelationType === 'Meccan' ? 'Meccan' : 'Madinan'}</span>
               </div>
               {ayahs.length > 0 && (
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300 mb-1">
-                    <span>অগ্রগতি:</span>
-                    <span>{completedAyahs.length} / {ayahs.length} আয়াত সম্পন্ন</span>
+                    <span>Progress:</span>
+                    <span>{completedAyahs.length} / {ayahs.length} ayahs completed</span>
                   </div>
                   <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
                     <div className="bg-emerald-600 h-2.5 rounded-full" style={{ width: `${(completedAyahs.length / ayahs.length) * 100}%` }}></div>
@@ -671,11 +671,11 @@ const Quran = () => {
               <div className="flex gap-2">
                 <label className="flex items-center space-x-2 cursor-pointer bg-white dark:bg-gray-900 px-4 py-2 rounded-full shadow-sm">
                   <input type="checkbox" checked={showArabic} onChange={(e) => setShowArabic(e.target.checked)} className="rounded text-emerald-600 focus:ring-emerald-500" />
-                  <span className="text-gray-700 dark:text-gray-300">আরবি</span>
+                  <span className="text-gray-700 dark:text-gray-300">Arabic</span>
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer bg-white dark:bg-gray-900 px-4 py-2 rounded-full shadow-sm">
                   <input type="checkbox" checked={showBangla} onChange={(e) => setShowBangla(e.target.checked)} className="rounded text-emerald-600 focus:ring-emerald-500" />
-                  <span className="text-gray-700 dark:text-gray-300">বাংলা</span>
+                  <span className="text-gray-700 dark:text-gray-300">Bengali</span>
                 </label>
               </div>
               <div className="flex gap-2">
@@ -685,10 +685,10 @@ const Quran = () => {
                   pattern="\d*"
                   value={jumpToAyah}
                   onChange={handleJumpChange}
-                  placeholder="আয়াত নং"
+                  placeholder="Ayah No."
                   className="w-20 px-2 py-1 border rounded dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white"
                 />
-                <button onClick={handleJumpClick} className="px-3 py-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50" disabled={!jumpToAyah}>যান</button>
+                <button onClick={handleJumpClick} className="px-3 py-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50" disabled={!jumpToAyah}>Go</button>
               </div>
             </div>
           </div>
@@ -697,14 +697,14 @@ const Quran = () => {
           {loading && !error && (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-600 border-t-transparent mx-auto"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-400">আয়াত লোড হচ্ছে...</p>
+              <p className="mt-4 text-gray-600 dark:text-gray-400">Loading Ayahs...</p>
             </div>
           )}
           {!loading && !error && ayahs.length > 0 && (
             <>
               <div className="mb-4 text-center text-gray-600 dark:text-gray-400">
-                মোট {ayahs.length} টি আয়াত। আপনি সম্পন্ন করেছেন {completedAyahs.length} টি।
-                {bookmarkedAyahs.length > 0 && ` | বুকমার্ক: ${bookmarkedAyahs.length} টি`}
+                Total {ayahs.length} ayahs. You have completed {completedAyahs.length}.
+                {bookmarkedAyahs.length > 0 && ` | Bookmarks: ${bookmarkedAyahs.length}`}
               </div>
               <div className="space-y-4">
                 {ayahs.map((ayah) => (
@@ -730,21 +730,21 @@ const Quran = () => {
                             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm font-semibold">
                               {ayah.number}
                             </span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">পারা {ayah.juz} | পৃষ্ঠা {ayah.page}</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">Juz {ayah.juz} | Page {ayah.page}</span>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <button onClick={() => playAudio(ayah.number, ayah.audio)} className={`text-xs px-2 py-1 rounded-full transition ${currentPlaying === ayah.number ? 'bg-red-500 text-white' : 'bg-purple-100 hover:bg-purple-200 dark:bg-purple-900 dark:hover:bg-purple-800 text-purple-800 dark:text-purple-200'}`}>
-                              {currentPlaying === ayah.number ? 'স্টপ' : 'তেলাওয়াত'}
+                              {currentPlaying === ayah.number ? 'Stop' : 'Recite'}
                             </button>
                             <button onClick={() => toggleBookmark(ayah.number)} className={`text-xs px-2 py-1 rounded-full transition ${bookmarkedAyahs.includes(ayah.number) ? 'bg-yellow-500 text-white' : 'bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-900 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200'}`}>
-                              {bookmarkedAyahs.includes(ayah.number) ? '★ বুকমার্ক' : '☆ বুকমার্ক'}
+                              {bookmarkedAyahs.includes(ayah.number) ? '★ Bookmark' : '☆ Bookmark'}
                             </button>
-                            <button onClick={() => fetchTafsir(selectedSurah.number, ayah.number)} className="text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full transition">তাফসির</button>
+                            <button onClick={() => fetchTafsir(selectedSurah.number, ayah.number)} className="text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full transition">Tafsir</button>
                             <button onClick={() => openNoteModal(ayah.number, ayahNotes[ayah.number] || '')} className={`text-xs px-2 py-1 rounded-full transition ${ayahNotes[ayah.number] ? 'bg-green-500 text-white' : 'bg-green-100 hover:bg-green-200 dark:bg-green-900 dark:hover:bg-green-800 text-green-800 dark:text-green-200'}`}>
-                              {ayahNotes[ayah.number] ? 'নোট 📝' : 'নোট +'}
+                              {ayahNotes[ayah.number] ? 'Note 📝' : 'Note +'}
                             </button>
-                            <button onClick={() => copyAyah(ayah.arabic, 'আরবি')} className="text-xs bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-2 py-1 rounded-full transition" title="আরবি কপি">📋 আরবি</button>
-                            <button onClick={() => shareAyah(selectedSurah.englishName, ayah.number, ayah.arabic, ayah.bangla)} className="text-xs bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900 dark:hover:bg-indigo-800 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded-full transition">↪️ শেয়ার</button>
+                            <button onClick={() => copyAyah(ayah.arabic, 'Arabic')} className="text-xs bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-2 py-1 rounded-full transition" title="Copy Arabic">📋 Arabic</button>
+                            <button onClick={() => shareAyah(selectedSurah.englishName, ayah.number, ayah.arabic, ayah.bangla)} className="text-xs bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900 dark:hover:bg-indigo-800 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded-full transition">↪️ Share</button>
                           </div>
                         </div>
                         {showArabic && <p className="text-2xl md:text-3xl text-right font-arabic leading-loose mb-4 text-gray-800 dark:text-gray-200">{ayah.arabic}</p>}
@@ -752,7 +752,7 @@ const Quran = () => {
                         {showBangla && <p className="text-gray-700 dark:text-gray-300 text-base md:text-lg leading-relaxed">{ayah.bangla}</p>}
                         {ayahNotes[ayah.number] && (
                           <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                            <p className="text-sm text-gray-700 dark:text-gray-300"><span className="font-bold">📝 নোট:</span> {ayahNotes[ayah.number]}</p>
+                            <p className="text-sm text-gray-700 dark:text-gray-300"><span className="font-bold">📝 Note:</span> {ayahNotes[ayah.number]}</p>
                           </div>
                         )}
                       </div>
@@ -762,7 +762,7 @@ const Quran = () => {
               </div>
             </>
           )}
-          {!loading && !error && ayahs.length === 0 && <div className="text-center py-12 text-gray-600 dark:text-gray-400">কোনো আয়াত পাওয়া যায়নি।</div>}
+          {!loading && !error && ayahs.length === 0 && <div className="text-center py-12 text-gray-600 dark:text-gray-400">No ayahs found.</div>}
           <div className="text-center mt-8">
             <button
               onClick={() => {
@@ -776,29 +776,29 @@ const Quran = () => {
               }}
               className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition-colors font-medium"
             >
-              সূরা তালিকায় ফিরুন
+              Back to Surah List
             </button>
           </div>
         </section>
       )}
 
-      {/* তাফসির মডাল */}
+      {/* Tafsir Modal */}
       {tafsirModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={closeTafsirModal} role="dialog" aria-modal="true" aria-labelledby="tafsir-title">
           <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
-              <h3 id="tafsir-title" className="text-xl font-bold text-gray-800 dark:text-white">তাফসির - আয়াত {tafsirModal.ayahNumber}</h3>
-              <button onClick={closeTafsirModal} className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200" aria-label="বন্ধ করুন">
+              <h3 id="tafsir-title" className="text-xl font-bold text-gray-800 dark:text-white">Tafsir - Ayah {tafsirModal.ayahNumber}</h3>
+              <button onClick={closeTafsirModal} className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200" aria-label="Close">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
             {tafsirModal.loading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-12 w-12 border-4 border-emerald-600 border-t-transparent mx-auto"></div>
-                <p className="mt-4 text-gray-600 dark:text-gray-400">তাফসির লোড হচ্ছে...</p>
+                <p className="mt-4 text-gray-600 dark:text-gray-400">Loading Tafsir...</p>
               </div>
             ) : tafsirModal.error ? (
-              <div className="text-center py-8 text-red-600 dark:text-red-400">তাফসির লোড করতে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।</div>
+              <div className="text-center py-8 text-red-600 dark:text-red-400">Failed to load Tafsir. Please try again later.</div>
             ) : (
               <div className="prose dark:prose-invert max-w-none" style={{ whiteSpace: 'pre-wrap' }}>{tafsirModal.tafsirText}</div>
             )}
@@ -806,29 +806,29 @@ const Quran = () => {
         </div>
       )}
 
-      {/* নোট মডাল */}
+      {/* Note Modal */}
       {noteModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={closeNoteModal} role="dialog" aria-modal="true" aria-labelledby="note-title">
           <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 id="note-title" className="text-xl font-bold mb-4 text-gray-800 dark:text-white">আয়াত {noteModal.ayahNumber} - নোট</h3>
+            <h3 id="note-title" className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Ayah {noteModal.ayahNumber} - Note</h3>
             <textarea
               value={noteModal.note}
               onChange={(e) => setNoteModal({ ...noteModal, note: e.target.value })}
-              placeholder="আপনার নোট লিখুন..."
+              placeholder="Write your note..."
               rows="5"
               className="w-full p-3 border rounded-lg dark:bg-gray-900 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition text-gray-900 dark:text-white"
             />
             <div className="flex justify-end gap-2 mt-4">
-              <button onClick={closeNoteModal} className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">বাতিল</button>
-              <button onClick={saveNote} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">সংরক্ষণ</button>
+              <button onClick={closeNoteModal} className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+              <button onClick={saveNote} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Save</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* স্ক্রল টু টপ */}
+      {/* Scroll to Top */}
       {showScrollTop && (
-        <button onClick={scrollToTop} className="fixed bottom-6 right-6 p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-500 z-50" aria-label="উপরে যান">
+        <button onClick={scrollToTop} className="fixed bottom-6 right-6 p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-500 z-50" aria-label="Go to top">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
         </button>
       )}

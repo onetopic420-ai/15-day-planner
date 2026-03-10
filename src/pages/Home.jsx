@@ -96,15 +96,6 @@ const fixedBanglaQuote = {
   author: "অজানা",
 };
 
-// ---------- ডেইলি দ্বিভাষিক কোট সিলেক্টর (তারিখ অনুযায়ী) ----------
-const getDailyBilingualQuote = () => {
-  const dayOfYear = Math.floor(
-    (new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000
-  );
-  const index = dayOfYear % bilingualQuotes.length;
-  return bilingualQuotes[index];
-};
-
 // ---------- ইউনিক আইডি জেনারেটর ----------
 const generateId = () => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -278,7 +269,11 @@ export default function Home() {
   );
 
   // ---------- দ্বিভাষিক কোট (ইংরেজি + বাংলা) ----------
-  const [bilingualQuote, setBilingualQuote] = useState(() => getDailyBilingualQuote());
+  // প্রতিবার রিফ্রেশ/লগইনে র্যান্ডম কোট দেখাবে
+  const [bilingualQuote, setBilingualQuote] = useState(() => {
+    const randomIndex = Math.floor(Math.random() * bilingualQuotes.length);
+    return bilingualQuotes[randomIndex];
+  });
 
   // রিফ্রেশ বাটনের জন্য র্যান্ডম কোট ফাংশন
   const refreshBilingualQuote = () => {
@@ -516,7 +511,7 @@ export default function Home() {
       {/* ---------- মোটিভেশনাল কোট ব্যানার (কেন্দ্রীভূত, রিফ্রেশ বাটন নিচে) ---------- */}
       <div className="max-w-7xl mx-auto px-4 mb-4">
         <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-white/50 dark:border-gray-700">
-          {/* উপরের অংশ: দৈনিক দ্বিভাষিক কোট (কেন্দ্রীভূত) */}
+          {/* উপরের অংশ: দ্বিভাষিক কোট (প্রতি রিফ্রেশে র্যান্ডম) */}
           <div className="flex flex-col items-center text-center">
             <p className="text-lg font-medium text-gray-800 dark:text-white italic">
               “{bilingualQuote.english}”

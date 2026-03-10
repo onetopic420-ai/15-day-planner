@@ -3,17 +3,15 @@ import { useState, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import Home from "./pages/Home";
 import JavaScriptRoadmap from "./pages/JavaScriptRoadmap";
-import History from "./pages/History";
 import Quran from "./pages/Quran";
 import DailyActivity from "./pages/DailyActivity";
 import DailyRoutine from "./pages/DailyRoutine";
 import RoadmapGuide from "./pages/RoadmapGuide";
 import LearningRoadmap from "./pages/LearningRoadmap";
-import LifeProgress from "./pages/LifeProgress"; // ✅ renamed from LifeTimer
+import LifeProgress from "./pages/LifeProgress";
 import {
   HomeIcon,
   BookOpenIcon,
-  ClockIcon,
   SunIcon,
   MoonIcon,
   ClipboardDocumentCheckIcon,
@@ -122,36 +120,31 @@ function App() {
                 <BookOpenIcon className="w-5 h-5" />
                 <span className="hidden sm:inline">JavaScript</span>
               </NavLink>
-              <NavLink to="/history" className={navLinkClass}>
-                <ClockIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">History</span>
-              </NavLink>
               <NavLink to="/quran" className={navLinkClass}>
                 <QuranIcon />
-                <span className="hidden sm:inline">কুরআন</span>
+                <span className="hidden sm:inline">Quran</span>
               </NavLink>
               <NavLink to="/activity" className={navLinkClass}>
                 <ClipboardDocumentCheckIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">কার্যকলাপ</span>
+                <span className="hidden sm:inline">Activity</span>
               </NavLink>
               <NavLink to="/routine" className={navLinkClass}>
                 <CheckCircleIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">রুটিন</span>
+                <span className="hidden sm:inline">Routine</span>
               </NavLink>
               <NavLink to="/roadmap" className={navLinkClass}>
                 <MapIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">রোডম্যাপ</span>
+                <span className="hidden sm:inline">Roadmap</span>
               </NavLink>
               <NavLink to="/learning" className={navLinkClass}>
                 <AcademicCapIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">লার্নিং হাব</span>
+                <span className="hidden sm:inline">Learning Hub</span>
               </NavLink>
-              {/* Life Progress link – icon kept as clock */}
               <NavLink to="/life" className={navLinkClass}>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                 </svg>
-                <span className="hidden sm:inline">লাইফ টাইম</span>
+                <span className="hidden sm:inline">Life Progress</span>
               </NavLink>
 
               <div className="relative">
@@ -167,7 +160,7 @@ function App() {
                 {showColorPicker && (
                   <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 border border-gray-200 dark:border-gray-700 z-20">
                     <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                      ব্যাকগ্রাউন্ড রঙ নির্বাচন করুন
+                      Choose background color
                     </h3>
                     <div className="grid grid-cols-4 gap-2 mb-3">
                       {presetColors.map((preset) => (
@@ -182,7 +175,7 @@ function App() {
                     </div>
                     <div className="mb-3">
                       <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        কাস্টম রঙ
+                        Custom color
                       </label>
                       <input
                         type="color"
@@ -196,7 +189,7 @@ function App() {
                         onClick={clearCustomColor}
                         className="w-full text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                       >
-                        ডিফল্টে রিসেট করুন
+                        Reset to default
                       </button>
                     )}
                   </div>
@@ -223,13 +216,12 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/javascript" element={<JavaScriptRoadmap />} />
-            <Route path="/history" element={<History />} />
             <Route path="/quran" element={<Quran />} />
             <Route path="/activity" element={<DailyActivity />} />
             <Route path="/routine" element={<DailyRoutine />} />
             <Route path="/roadmap" element={<RoadmapGuide />} />
             <Route path="/learning" element={<LearningRoadmap />} />
-            <Route path="/life" element={<LifeProgress />} /> {/* ✅ updated component */}
+            <Route path="/life" element={<LifeProgress />} />
           </Routes>
         </main>
 
@@ -240,7 +232,7 @@ function App() {
                 : 'text-gray-500 border-gray-200')
             : 'text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700'
         }`}>
-          <p>© {new Date().getFullYear()} StudyFlow. শিখুন স্মার্টলি।</p>
+          <p>© {new Date().getFullYear()} StudyFlow. Learn Smartly.</p>
         </footer>
       </div>
     </BrowserRouter>

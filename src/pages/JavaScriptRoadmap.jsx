@@ -12,7 +12,7 @@ import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 // ---------- Helper to generate detailed project descriptions ----------
 const getProjectDescription = (projectName) => {
   const descriptions = {
-    // Day 1
+    // Day 1 (existing)
     "Age calculator (input birth year → age)":
       "Enter your birth year and instantly see your current age. Great practice for handling user input and basic arithmetic.",
     "Temperature converter (Celsius ↔ Fahrenheit)":
@@ -31,8 +31,15 @@ const getProjectDescription = (projectName) => {
       "Convert between two currencies using a fixed exchange rate. Good for practicing multiplication and formatting.",
     "Simple voting eligibility checker":
       "Check if a person is eligible to vote based on age (e.g., 18+). Simple conditional logic.",
+    // New Day 1 projects
+    "Seconds to time converter (input seconds → hours:minutes:seconds)":
+      "Convert a large number of seconds into hours, minutes, and seconds. Practice division, modulus, and string formatting.",
+    "Simple shopping list total (with item prices)":
+      "Build a shopping list where you enter item names and prices, then calculate the total. Use variables and basic arithmetic.",
+    "Age in dog years (human years → dog years)":
+      "Convert human age to dog years (first two years = 10.5 each, after that = 4 each). Fun with conditionals and arithmetic.",
 
-    // Day 2
+    // Day 2 (existing)
     "Even/Odd checker": "Determine if a number is even or odd using the modulus operator.",
     "Leap year detector": "Check if a given year is a leap year according to the Gregorian calendar rules.",
     "Max of three numbers": "Find the largest among three numbers using comparison operators.",
@@ -47,8 +54,15 @@ const getProjectDescription = (projectName) => {
       "Determine the type of triangle given its three sides.",
     "Days in month (using switch)": "Return the number of days in a given month (ignore leap year for simplicity).",
     "Rock‑Paper‑Scissors game logic": "Implement the logic for a Rock‑Paper‑Scissors game against the computer.",
+    // New Day 2 projects
+    "Determine if a number is divisible by both 3 and 5":
+      "Check if a given number is divisible by 3 and 5 simultaneously. Use modulus and logical operators.",
+    "Check if a character is a vowel or consonant":
+      "Given a letter, determine if it's a vowel (a, e, i, o, u) or a consonant. Practice with logical OR and conditionals.",
+    "Simple lottery number generator (random numbers with conditions)":
+      "Generate 6 unique random numbers between 1 and 49 (like a lottery). Combine loops, conditionals, and random numbers.",
 
-    // Day 3
+    // Day 3 (existing)
     "FizzBuzz (1 to 100)":
       "Print numbers 1‑100, replacing multiples of 3 with Fizz, 5 with Buzz, and both with FizzBuzz. Classic interview problem.",
     "Multiplication table generator": "Generate a multiplication table for a given number up to 10 or any range.",
@@ -60,8 +74,15 @@ const getProjectDescription = (projectName) => {
     "Guess the number game": "Guess a randomly generated number with hints (higher/lower).",
     "Simple ATM simulation (withdraw/deposit)": "Simulate basic ATM operations: withdraw, deposit, check balance.",
     "Print a pyramid pattern": "Print a pyramid pattern of stars for a given height using nested loops.",
+    // New Day 3 projects
+    "Find the largest among N numbers (without using array)":
+      "Keep reading numbers until the user enters 0, then output the largest number entered. Practice loops and comparisons.",
+    "Print all prime numbers up to N":
+      "Given N, print all prime numbers from 2 to N. Use nested loops and primality testing.",
+    "Simple calculator with history (store last 5 results)":
+      "Extend the basic calculator to store the last 5 results in an array and display them. Combine loops and arrays.",
 
-    // Day 4
+    // Day 4 (existing)
     "Function to add two numbers": "Create a simple function that returns the sum of two numbers.",
     "Function to check prime number": "Write a function to check if a number is prime.",
     "Function to reverse a string": "Implement a function that reverses a string.",
@@ -72,8 +93,15 @@ const getProjectDescription = (projectName) => {
     "Function to convert minutes to hours:minutes": "Convert minutes into hours and minutes format (e.g., 90 min → 1:30).",
     "Function to calculate GCD": "Calculate the greatest common divisor of two numbers using Euclidean algorithm.",
     "Function to flatten a nested array": "Flatten a nested array into a single-level array (e.g., [1,[2,3]] → [1,2,3]).",
+    // New Day 4 projects
+    "Function to check if a string is a palindrome (case‑insensitive)":
+      "Write a function that returns true if a string is a palindrome, ignoring case and non‑alphanumeric characters.",
+    "Function to calculate the nth Fibonacci number (recursive and iterative)":
+      "Implement both recursive and iterative versions of Fibonacci. Compare performance and understand recursion.",
+    "Function to convert Roman numerals to integers":
+      "Convert a Roman numeral string (e.g., 'XIV') into an integer. Practice string traversal and object lookups.",
 
-    // Day 5
+    // Day 5 (existing)
     "Sum of array elements": "Add all elements of an array using reduce or a loop.",
     "Filter out negative numbers": "Remove all negative numbers from an array using filter.",
     "Convert array of strings to uppercase": "Transform each string in an array to uppercase using map.",
@@ -84,8 +112,15 @@ const getProjectDescription = (projectName) => {
     "Array intersection": "Find common elements between two arrays.",
     "Shopping cart (add/remove items)": "Simulate a shopping cart where you can add and remove items, updating total price.",
     "Todo list (using array methods)": "Manage a todo list with add, delete, and complete operations using array methods.",
+    // New Day 5 projects
+    "Rotate array left by k positions":
+      "Given an array and a number k, rotate the array to the left by k steps. Practice array manipulation and modulo.",
+    "Find the second largest element in array":
+      "Without sorting, find the second largest number in an array. Use a single pass with comparisons.",
+    "Merge two sorted arrays into one sorted array":
+      "Combine two already sorted arrays into a single sorted array efficiently (like the merge step in merge sort).",
 
-    // Day 6
+    // Day 6 (existing)
     "Create a person object with name, age, greet method": "Define an object representing a person with properties and a method that returns a greeting.",
     "Object to represent a book (title, author, year)": "Create an object that stores book information and a method to display it.",
     "Library catalog (array of book objects)": "Maintain a catalog of books using an array of objects, with functions to add, remove, and search.",
@@ -96,8 +131,15 @@ const getProjectDescription = (projectName) => {
     "Nested object access (safe navigation)": "Safely access deeply nested object properties using optional chaining (?.) and nullish coalescing.",
     "Simple inventory management": "Manage inventory items with quantities, including add/remove and low stock alerts.",
     "Student grade tracker (object per student)": "Track grades for multiple students using objects, with average calculation.",
+    // New Day 6 projects
+    "Create a car object with methods to start, stop, accelerate":
+      "Model a car with properties like speed, fuel, and methods to start engine, stop, accelerate, and brake. Real‑life simulation.",
+    "Simple phonebook (add, search, delete contacts using objects)":
+      "Build a phonebook where each contact is an object with name, phone, email. Implement add, search by name, and delete.",
+    "Shopping cart with quantity and price (object per item)":
+      "Enhance the shopping cart: each item is an object with name, price, quantity. Calculate total and apply discounts.",
 
-    // Day 7
+    // Day 7 (existing)
     "Change text of a paragraph on button click": "Update paragraph text when a button is clicked – basic DOM manipulation.",
     "Toggle dark/light mode": "Switch between dark and light themes by changing CSS classes.",
     "Simple form validation (show errors)": "Validate form fields (e.g., email, password) and display error messages.",
@@ -108,8 +150,15 @@ const getProjectDescription = (projectName) => {
     "Character counter for textarea": "Count characters typed in a textarea and show remaining characters (e.g., for a tweet).",
     "Progress bar that fills as you scroll": "Show a progress bar that fills based on scroll position on the page.",
     "Drag & drop simple element": "Make an element draggable within the page using mouse events.",
+    // New Day 7 projects
+    "To‑do list with categories and filter":
+      "Extend the todo list: each item has a category (work, personal). Add filter buttons to show only selected category.",
+    "Simple calculator with memory (M+, M-, MR, MC)":
+      "Build a calculator with memory functions (store, recall, clear). Use JavaScript to manage memory state.",
+    "Color picker (change background color using range inputs)":
+      "Create three sliders for red, green, blue that update the background color of the page in real time.",
 
-    // Day 8
+    // Day 8 (existing)
     "Rewrite old code using template literals": "Refactor traditional string concatenation to template literals for cleaner code.",
     "Swap variables using destructuring": "Swap two variable values using array destructuring (e.g., [a, b] = [b, a]).",
     "Merge two arrays using spread": "Combine two arrays using the spread operator.",
@@ -120,8 +169,15 @@ const getProjectDescription = (projectName) => {
     "Use optional chaining to access nested props": "Safely access nested properties using ?. operator to avoid errors.",
     "Default parameters in functions": "Define functions with default parameter values.",
     "Tagged template example": "Use tagged template literals to process strings (e.g., for escaping HTML).",
+    // New Day 8 projects
+    "Use template literals to generate HTML dynamically":
+      "Build a function that takes data (e.g., a user object) and returns an HTML string using template literals. Combine with DOM.",
+    "Use spread to combine objects (merge config objects)":
+      "Write a function that merges a default configuration object with a user‑provided one using spread syntax.",
+    "Create a promise that resolves after random time and returns a value":
+      "Implement a function that returns a promise which resolves after a random delay (1‑5 seconds) with a random number.",
 
-    // Day 9
+    // Day 9 (existing)
     "Simulate a delay with setTimeout (callback)": "Use setTimeout with a callback to simulate a delay (e.g., show a message after 2 seconds).",
     "Convert callback to promise": "Wrap a callback-based function (like setTimeout) to return a promise.",
     "Fetch data from a public API (JSONPlaceholder)": "Make a fetch request to JSONPlaceholder and display the data (e.g., posts, users).",
@@ -132,8 +188,15 @@ const getProjectDescription = (projectName) => {
     "Build a simple currency converter (using API)": "Convert currencies using an exchange rate API (e.g., exchangerate-api.com).",
     "Create a countdown timer with async/await": "Implement a countdown timer using async/await and a delay function.",
     "Implement a debounce function": "Create a debounce function to limit how often a callback is called (e.g., for search input).",
+    // New Day 9 projects
+    "Fetch and display random user data (randomuser.me API)":
+      "Fetch random user data from randomuser.me and display name, email, and profile picture. Practice API integration.",
+    "Implement a simple image loader with async/await (load images one by one)":
+      "Given an array of image URLs, load each image asynchronously and display them one after another (or in parallel).",
+    "Build a simple news headline ticker using setInterval and API":
+      "Fetch top headlines from a news API and rotate them every few seconds in a ticker. Combine setInterval and fetch.",
 
-    // Day 10
+    // Day 10 (existing)
     "Click counter with event listener": "Count button clicks using an event listener and display the count.",
     "Dropdown menu that closes when clicking outside": "Create a dropdown that closes when you click outside of it.",
     "Todo list with localStorage persistence": "Save and load a todo list from localStorage so it persists after page refresh.",
@@ -144,6 +207,43 @@ const getProjectDescription = (projectName) => {
     "Paint app (draw on canvas with mouse)": "A simple drawing app using the canvas element and mouse events.",
     "Stopwatch with start/pause/reset": "Create a stopwatch with start, pause, and reset buttons using setInterval.",
     "Simple game (catch falling objects)": "A basic game where you catch falling objects using canvas and requestAnimationFrame.",
+    // New Day 10 projects
+    "Drag and drop to upload area (highlight on drag over)":
+      "Create a drag‑and‑drop zone that highlights when files are dragged over and shows the file name after drop.",
+    "Swipe detection on mobile (touch events)":
+      "Detect left/right swipes on a mobile device using touchstart and touchend events. Trigger different actions.",
+    "Double‑click to edit text (like inline edit)":
+      "Make a piece of text editable when double‑clicked: replace it with an input field, then save on blur or Enter.",
+
+    // Day 11: Algorithms & Data Structures (New)
+    "Implement a Stack (with push, pop, peek, isEmpty)":
+      "Create a stack data structure from scratch using arrays or objects. Implement core methods: push (add to top), pop (remove from top), peek (view top), and isEmpty.",
+    "Implement a Queue (with enqueue, dequeue, front)":
+      "Build a queue using arrays. Implement enqueue (add to rear), dequeue (remove from front), and front (view front element).",
+    "Implement a Singly Linked List (insert, delete, search)":
+      "Create a singly linked list with nodes. Implement insert at beginning/end, delete by value, and search for an element.",
+    "Implement Binary Search Tree (insert, search, delete, traversal)":
+      "Build a BST with methods to insert, search, and delete nodes. Also implement in-order, pre-order, and post-order traversal.",
+    "Implement Graph using adjacency list (BFS, DFS)":
+      "Represent a graph using adjacency list. Write functions to add edges and perform breadth-first search (BFS) and depth-first search (DFS).",
+    "Implement Hash Table (with collision handling)":
+      "Create a hash table with separate chaining or linear probing. Implement put, get, and remove methods.",
+    "Bubble Sort implementation":
+      "Write the bubble sort algorithm to sort an array. Understand its O(n²) time complexity.",
+    "Quick Sort implementation":
+      "Implement quick sort using recursion. Choose a pivot and partition the array.",
+    "Merge Sort implementation":
+      "Write merge sort algorithm with divide-and-conquer approach. Implement merge function.",
+    "Binary Search algorithm (recursive & iterative)":
+      "Implement binary search on a sorted array both recursively and iteratively.",
+    "Recursive Fibonacci (with memoization)":
+      "Write a recursive function to compute Fibonacci numbers. Optimize it with memoization to avoid exponential time.",
+    "Backtracking: N-Queens problem solver":
+      "Solve the N-Queens problem using backtracking. Place N queens on an N×N chessboard so they don't attack each other.",
+    "Greedy: Coin change problem":
+      "Given coin denominations and an amount, find the minimum number of coins using a greedy approach (for canonical coin systems).",
+    "Dijkstra's shortest path algorithm":
+      "Implement Dijkstra's algorithm to find the shortest path from a source node to all other nodes in a weighted graph.",
   };
   return (
     descriptions[projectName] ||
@@ -225,6 +325,18 @@ const getProjectRequirements = (projectName) => {
   if (lowerName.includes("currency converter")) requirements.push("API", "async/await");
   if (lowerName.includes("countdown")) requirements.push("timers", "async/await");
 
+  // Additional tags for Day 11 projects
+  if (lowerName.includes("stack") || lowerName.includes("queue") || lowerName.includes("linked list") || lowerName.includes("tree") || lowerName.includes("graph") || lowerName.includes("hash table"))
+    requirements.push("data structures");
+  if (lowerName.includes("binary search")) requirements.push("searching", "recursion");
+  if (lowerName.includes("bubble sort") || lowerName.includes("quick sort") || lowerName.includes("merge sort"))
+    requirements.push("sorting", "algorithms");
+  if (lowerName.includes("dijkstra")) requirements.push("graph", "shortest path");
+  if (lowerName.includes("backtracking") || lowerName.includes("n-queens")) requirements.push("backtracking", "recursion");
+  if (lowerName.includes("greedy") || lowerName.includes("coin change")) requirements.push("greedy algorithms");
+  if (lowerName.includes("memoization")) requirements.push("dynamic programming", "optimization");
+  if (lowerName.includes("bfs") || lowerName.includes("dfs")) requirements.push("graph traversal");
+
   if (requirements.length === 0) {
     if (
       lowerName.includes("calculator") ||
@@ -241,7 +353,128 @@ const getProjectRequirements = (projectName) => {
   return [...new Set(requirements)];
 };
 
-// ---------- 10‑day roadmap data with detailed tasks ----------
+// ---------- Hints and Solutions Data ----------
+const hintsAndSolutions = {
+  // Day 1 projects
+  "Age calculator (input birth year → age)": {
+    hints: [
+      "প্রথমে ইউজারের কাছ থেকে birth year ইনপুট নিন।",
+      "বর্তমান বছর বের করতে `new Date().getFullYear()` ব্যবহার করুন।",
+      "বর্তমান বছর থেকে birth year বিয়োগ করলেই age পাবেন।",
+      "নিশ্চিত করুন ইনপুটটি সংখ্যা কিনা (`isNaN` চেক করুন)।"
+    ],
+    solution: `function calculateAge() {
+  const birthYear = prompt("Enter your birth year:");
+  if (isNaN(birthYear) || birthYear.trim() === "") {
+    alert("Please enter a valid number");
+    return;
+  }
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - Number(birthYear);
+  alert(\`You are \${age} years old.\`);
+}`
+  },
+  "Temperature converter (Celsius ↔ Fahrenheit)": {
+    hints: [
+      "সেলসিয়াস → ফারেনহাইট: `(C × 9/5) + 32`",
+      "ফারেনহাইট → সেলসিয়াস: `(F - 32) × 5/9`",
+      "ইউজারকে জানান কোন কনভার্সন চান।",
+      "ফলাফল দশমিকের পর দুই ঘর পর্যন্ত দেখাতে পারেন (`.toFixed(2)`)।"
+    ],
+    solution: `function convertTemp() {
+  const type = prompt("Convert to (C)elsius or (F)ahrenheit? Enter C or F:");
+  const value = parseFloat(prompt("Enter temperature:"));
+  if (isNaN(value)) {
+    alert("Invalid input");
+    return;
+  }
+  if (type.toUpperCase() === "C") {
+    const celsius = (value - 32) * 5/9;
+    alert(\`\${value}°F = \${celsius.toFixed(2)}°C\`);
+  } else if (type.toUpperCase() === "F") {
+    const fahrenheit = (value * 9/5) + 32;
+    alert(\`\${value}°C = \${fahrenheit.toFixed(2)}°F\`);
+  } else {
+    alert("Invalid choice");
+  }
+}`
+  },
+  // Day 2 projects
+  "Even/Odd checker": {
+    hints: [
+      "সংখ্যাকে ২ দিয়ে ভাগ করে ভাগশেষ বের করুন (`%` অপারেটর)।",
+      "ভাগশেষ ০ হলে জোড়, অন্যথায় বিজোড়।"
+    ],
+    solution: `function checkEvenOdd(num) {
+  if (num % 2 === 0) return "Even";
+  else return "Odd";
+}`
+  },
+  // Day 3 projects
+  "FizzBuzz (1 to 100)": {
+    hints: [
+      '১ থেকে ১০০ পর্যন্ত একটি লুপ চালান।',
+      'প্রতিটি সংখ্যার জন্য চেক করুন: ৩ ও ৫ দিয়ে বিভাজ্য? তাহলে "FizzBuzz" প্রিন্ট।',
+      'শুধু ৩ দিয়ে বিভাজ্য? "Fizz" প্রিন্ট।',
+      'শুধু ৫ দিয়ে বিভাজ্য? "Buzz" প্রিন্ট।',
+      'নতুবা সংখ্যাটি প্রিন্ট করুন।'
+    ],
+    solution: `for (let i = 1; i <= 100; i++) {
+  if (i % 15 === 0) console.log("FizzBuzz");
+  else if (i % 3 === 0) console.log("Fizz");
+  else if (i % 5 === 0) console.log("Buzz");
+  else console.log(i);
+}`
+  },
+  // Day 11 projects (example)
+  "Implement a Stack (with push, pop, peek, isEmpty)": {
+    hints: [
+      "একটি ক্লাস তৈরি করুন যেখানে প্রাইভেট অ্যারে `items` থাকবে।",
+      "`push`: অ্যারের শেষে এলিমেন্ট যোগ করুন।",
+      "`pop`: শেষ এলিমেন্ট সরান এবং রিটার্ন করুন।",
+      "`peek`: শেষ এলিমেন্ট রিটার্ন করুন (সরানো ছাড়া)।",
+      "`isEmpty`: অ্যারের দৈর্ঘ্য ০ কিনা চেক করুন।"
+    ],
+    solution: `class Stack {
+  constructor() {
+    this.items = [];
+  }
+  push(element) {
+    this.items.push(element);
+  }
+  pop() {
+    if (this.isEmpty()) return "Underflow";
+    return this.items.pop();
+  }
+  peek() {
+    if (this.isEmpty()) return "No elements";
+    return this.items[this.items.length - 1];
+  }
+  isEmpty() {
+    return this.items.length === 0;
+  }
+}`
+  },
+  // ... অন্যান্য প্রোজেক্টের জন্য এভাবে এন্ট্রি যোগ করুন
+};
+
+// ডিফল্ট হিন্ট/সলিউশন যদি কোনো প্রোজেক্টের জন্য নির্দিষ্ট না থাকে
+const defaultHints = [
+  "প্রোজেক্টটি ছোট ছোট ধাপে ভাগ করুন।",
+  "প্রথমে বেসিক ফাংশনালিটি ইমপ্লিমেন্ট করুন, তারপর এডভান্স ফিচার যোগ করুন।",
+  "গুগল বা MDN docs এ কী ওয়ার্ড সার্চ করে সাহায্য নিন।"
+];
+const defaultSolution = "// আপনার সমাধান এখানে লিখুন। কোনো সমস্যা হলে নির্দ্বিধায় জিজ্ঞাসা করুন।";
+
+const getProjectHints = (projectName) => {
+  return hintsAndSolutions[projectName]?.hints || defaultHints;
+};
+
+const getProjectSolution = (projectName) => {
+  return hintsAndSolutions[projectName]?.solution || defaultSolution;
+};
+
+// ---------- 10‑day roadmap data with enhanced projects ----------
 const roadmapData = [
   {
     day: 1,
@@ -275,6 +508,9 @@ const roadmapData = [
       "Character counter",
       "Currency converter (fixed rate)",
       "Simple voting eligibility checker",
+      "Seconds to time converter (input seconds → hours:minutes:seconds)",
+      "Simple shopping list total (with item prices)",
+      "Age in dog years (human years → dog years)",
     ],
     cumulativeProjects: [
       "Build a simple profile card using variables (name, age, hobby)",
@@ -314,6 +550,9 @@ const roadmapData = [
       "Triangle type (equilateral, isosceles, scalene)",
       "Days in month (using switch)",
       "Rock‑Paper‑Scissors game logic",
+      "Determine if a number is divisible by both 3 and 5",
+      "Check if a character is a vowel or consonant",
+      "Simple lottery number generator (random numbers with conditions)",
     ],
     cumulativeProjects: [
       "Build a calculator that uses both arithmetic and logical operators (e.g., check if a number is between 1 and 100 and even)",
@@ -358,6 +597,9 @@ const roadmapData = [
       "Guess the number game",
       "Simple ATM simulation (withdraw/deposit)",
       "Print a pyramid pattern",
+      "Find the largest among N numbers (without using array)",
+      "Print all prime numbers up to N",
+      "Simple calculator with history (store last 5 results)",
     ],
     cumulativeProjects: [
       "Combine loops and conditionals to print a FizzBuzz pattern but only for numbers that are prime",
@@ -402,6 +644,9 @@ const roadmapData = [
       "Function to convert minutes to hours:minutes",
       "Function to calculate GCD",
       "Function to flatten a nested array",
+      "Function to check if a string is a palindrome (case‑insensitive)",
+      "Function to calculate the nth Fibonacci number (recursive and iterative)",
+      "Function to convert Roman numerals to integers",
     ],
     cumulativeProjects: [
       "Create a function library (module) for all previous day projects",
@@ -446,6 +691,9 @@ const roadmapData = [
       "Array intersection",
       "Shopping cart (add/remove items)",
       "Todo list (using array methods)",
+      "Rotate array left by k positions",
+      "Find the second largest element in array",
+      "Merge two sorted arrays into one sorted array",
     ],
     cumulativeProjects: [
       "Implement a simple spreadsheet-like sum using reduce",
@@ -490,6 +738,9 @@ const roadmapData = [
       "Nested object access (safe navigation)",
       "Simple inventory management",
       "Student grade tracker (object per student)",
+      "Create a car object with methods to start, stop, accelerate",
+      "Simple phonebook (add, search, delete contacts using objects)",
+      "Shopping cart with quantity and price (object per item)",
     ],
     cumulativeProjects: [
       "Create a nested object representing a company (departments, employees) and write functions to add/remove employees",
@@ -534,6 +785,9 @@ const roadmapData = [
       "Character counter for textarea",
       "Progress bar that fills as you scroll",
       "Drag & drop simple element",
+      "To‑do list with categories and filter",
+      "Simple calculator with memory (M+, M-, MR, MC)",
+      "Color picker (change background color using range inputs)",
     ],
     cumulativeProjects: [
       "Build a todo list with drag-and-drop reordering (using previous array methods and DOM)",
@@ -583,6 +837,9 @@ const roadmapData = [
       "Use optional chaining to access nested props",
       "Default parameters in functions",
       "Tagged template example",
+      "Use template literals to generate HTML dynamically",
+      "Use spread to combine objects (merge config objects)",
+      "Create a promise that resolves after random time and returns a value",
     ],
     cumulativeProjects: [
       "Refactor the todo list from Day 7 to use modules and localStorage",
@@ -632,6 +889,9 @@ const roadmapData = [
       "Build a simple currency converter (using API)",
       "Create a countdown timer with async/await",
       "Implement a debounce function",
+      "Fetch and display random user data (randomuser.me API)",
+      "Implement a simple image loader with async/await (load images one by one)",
+      "Build a simple news headline ticker using setInterval and API",
     ],
     cumulativeProjects: [
       "Create a weather app that fetches data from an API and displays it (use previous DOM skills)",
@@ -681,11 +941,71 @@ const roadmapData = [
       "Paint app (draw on canvas with mouse)",
       "Stopwatch with start/pause/reset",
       "Simple game (catch falling objects)",
+      "Drag and drop to upload area (highlight on drag over)",
+      "Swipe detection on mobile (touch events)",
+      "Double‑click to edit text (like inline edit)",
     ],
     cumulativeProjects: [
       "Build a complete kanban board (like Trello) using all concepts (drag-drop, localStorage, events)",
       "Create a browser-based code editor with syntax highlighting (optional challenge)",
       "Make a multiplayer game using WebSockets (if you're feeling adventurous)",
+    ],
+  },
+  // New Day 11: Algorithms & Data Structures
+  {
+    day: 11,
+    topic: "Algorithms & Data Structures Fundamentals",
+    time: "4 hours",
+    tasks: [
+      {
+        text: "Understand Big O notation and time/space complexity",
+        description: "Learn how to analyze algorithm efficiency using Big O notation. Understand common complexities like O(1), O(n), O(log n), O(n²)."
+      },
+      {
+        text: "Learn common data structures: Stack, Queue, Linked List",
+        description: "Study the theory behind stacks, queues, and linked lists. Understand their operations and use cases."
+      },
+      {
+        text: "Learn tree and graph basics",
+        description: "Get introduced to trees (binary trees, BST) and graphs (directed/undirected, weighted). Learn about traversals: BFS, DFS."
+      },
+      {
+        text: "Learn sorting algorithms: Bubble, Quick, Merge",
+        description: "Understand how bubble sort, quick sort, and merge sort work. Compare their time complexities."
+      },
+      {
+        text: "Learn searching algorithms: Binary Search",
+        description: "Master binary search on sorted arrays. Implement both recursive and iterative versions."
+      },
+      {
+        text: "Introduction to recursion and backtracking",
+        description: "Learn recursion fundamentals and how backtracking can solve constraint satisfaction problems (e.g., N-Queens)."
+      },
+      {
+        text: "Greedy algorithms and dynamic programming basics",
+        description: "Understand greedy strategy and dynamic programming concepts. Practice with coin change and Fibonacci."
+      },
+    ],
+    projects: [
+      "Implement a Stack (with push, pop, peek, isEmpty)",
+      "Implement a Queue (with enqueue, dequeue, front)",
+      "Implement a Singly Linked List (insert, delete, search)",
+      "Implement Binary Search Tree (insert, search, delete, traversal)",
+      "Implement Graph using adjacency list (BFS, DFS)",
+      "Implement Hash Table (with collision handling)",
+      "Bubble Sort implementation",
+      "Quick Sort implementation",
+      "Merge Sort implementation",
+      "Binary Search algorithm (recursive & iterative)",
+      "Recursive Fibonacci (with memoization)",
+      "Backtracking: N-Queens problem solver",
+      "Greedy: Coin change problem",
+      "Dijkstra's shortest path algorithm",
+    ],
+    cumulativeProjects: [
+      "Build a simple pathfinding visualizer (using BFS/DFS on grid)",
+      "Create a file system explorer using tree data structure",
+      "Implement a small search engine with inverted index",
     ],
   },
 ];
@@ -721,6 +1041,82 @@ const Checkbox = ({ checked, onChange, label, disabled = false, className = "" }
   );
 };
 
+// ---------- Debugging Guide Data ----------
+const debugErrors = [
+  {
+    name: "404 Not Found",
+    description: "The server cannot find the requested resource.",
+    cause: "URL is incorrect, file is missing, or the server route is wrong.",
+    solution: "Check the URL path. Ensure the file exists and the server is running. If using an API, verify the endpoint.",
+  },
+  {
+    name: "500 Internal Server Error",
+    description: "The server encountered an unexpected condition.",
+    cause: "Server‑side code error, misconfiguration, or database issue.",
+    solution: "Check server logs. Validate input data. Ensure all required services are running.",
+  },
+  {
+    name: "SyntaxError",
+    description: "Invalid JavaScript syntax – the code cannot be parsed.",
+    cause: "Missing bracket, parenthesis, or comma; using reserved keywords incorrectly.",
+    solution: "Look at the line number in the error. Check for typos, unmatched braces, or missing quotes.",
+  },
+  {
+    name: "ReferenceError",
+    description: "A variable or function that doesn't exist is being used.",
+    cause: "Variable not declared, misspelled name, or trying to access a variable outside its scope.",
+    solution: "Declare the variable with `let`, `const`, or `var`. Check spelling and scope.",
+  },
+  {
+    name: "TypeError",
+    description: "A value is not of the expected type.",
+    cause: "Calling a method on `undefined` or `null`, or using a number as a function.",
+    solution: "Ensure the variable is defined and has the correct type. Use `console.log` to inspect values.",
+  },
+  {
+    name: "undefined is not a function",
+    description: "Trying to invoke something that is not a function.",
+    cause: "Variable holds `undefined` instead of a function; misspelled function name.",
+    solution: "Check if the function is properly defined and imported. Verify the object contains that method.",
+  },
+  {
+    name: "Cannot read property '...' of undefined",
+    description: "Accessing a property of an object that is `undefined`.",
+    cause: "An object or array element is missing or not yet loaded.",
+    solution: "Ensure the object exists before accessing its properties. Use optional chaining (`?.`) or default values.",
+  },
+  {
+    name: "NaN (Not a Number)",
+    description: "A mathematical operation resulted in an invalid number.",
+    cause: "Performing arithmetic with non‑numeric strings, or dividing by zero.",
+    solution: "Validate inputs with `isNaN()` or `Number.isNaN()`. Convert strings to numbers using `Number()` or `parseInt()`.",
+  },
+  {
+    name: "Infinity",
+    description: "A number exceeds the maximum representable value.",
+    cause: "Division by zero, or overflow in a calculation.",
+    solution: "Check for division by zero. Use finite bounds or handle with `isFinite()`.",
+  },
+  {
+    name: "Unhandled Promise Rejection",
+    description: "A promise rejected but no `.catch()` or try/catch was provided.",
+    cause: "Async operation failed and error wasn't caught.",
+    solution: "Add `.catch()` to the promise chain, or wrap `await` in a try/catch block.",
+  },
+  {
+    name: "NetworkError",
+    description: "A network request failed (e.g., fetch, XHR).",
+    cause: "Internet disconnected, server unreachable, CORS issues, or invalid URL.",
+    solution: "Check your network connection. Verify the URL and server status. For CORS, ensure the server sends appropriate headers.",
+  },
+  {
+    name: "CORS Error",
+    description: "Cross‑Origin Resource Sharing blocked the request.",
+    cause: "Trying to fetch from a different domain without proper CORS headers.",
+    solution: "Use a proxy, or the server must include `Access‑Control‑Allow‑Origin` header. For development, consider browser extensions or a local proxy.",
+  },
+];
+
 export default function JavaScriptRoadmap() {
   const [expandedDay, setExpandedDay] = useState(null);
   const [completedDays, setCompletedDays] = useState(() => {
@@ -741,9 +1137,9 @@ export default function JavaScriptRoadmap() {
   });
   const [modalProject, setModalProject] = useState(null);
   const [modalTask, setModalTask] = useState(null);
+  const [showDebugModal, setShowDebugModal] = useState(false);
   const [fontSize, setFontSize] = useState("text-lg");
   const [bgTheme, setBgTheme] = useState(() => {
-    // Default to dark, but load from localStorage if available
     const saved = localStorage.getItem("bgTheme");
     return saved ? saved : "dark";
   });
@@ -755,6 +1151,10 @@ export default function JavaScriptRoadmap() {
     const saved = localStorage.getItem("innerGridCols");
     return saved ? Number(saved) : 2;
   });
+
+  // Hint & Solution modals state
+  const [hintModal, setHintModal] = useState(null); // { projectName, hints, showAll }
+  const [solutionModal, setSolutionModal] = useState(null); // { projectName, solution }
 
   // Refs for date inputs
   const dateInputRefs = useRef({});
@@ -1015,7 +1415,6 @@ export default function JavaScriptRoadmap() {
         case "light":
           return `hsl(${hue}, 70%, 85%)`;
         case "dark":
-          // Slightly lighter than before for better readability
           return `hsl(${hue}, 60%, 30%)`;
         case "sepia":
           const warmHue = 30 + ((day * 23) % 40);
@@ -1118,6 +1517,17 @@ export default function JavaScriptRoadmap() {
               ))}
             </div>
 
+            {/* Debug Guide Button */}
+            <button
+              onClick={() => setShowDebugModal(true)}
+              className={`px-3 py-1 rounded-lg shadow-sm transition ${getBgColor("card")} ${getTextColor(
+                "base"
+              )} ${getBgColor("cardHover")}`}
+              title="Open debugging guide"
+            >
+              🐞 Debug Guide
+            </button>
+
             {/* Collapse all button */}
             <button
               onClick={collapseAll}
@@ -1147,7 +1557,7 @@ export default function JavaScriptRoadmap() {
           <ul className={`list-disc list-inside space-y-1 text-base md:text-lg ${
             bgTheme === "dark" ? "text-blue-100" : "text-blue-700"
           }`}>
-            <li>Click on a day to see its tasks and 10 practice projects.</li>
+            <li>Click on a day to see its tasks and practice projects.</li>
             <li>
               <span className="font-bold">Check the box</span> next to each task to mark it as
               completed.
@@ -1177,6 +1587,13 @@ export default function JavaScriptRoadmap() {
             <li>
               Click the <span className="font-bold">ℹ️</span> icon next to each task to see detailed
               instructions.
+            </li>
+            <li>
+              Click the <span className="font-bold">🐞 Debug Guide</span> button to see common
+              JavaScript errors and how to fix them.
+            </li>
+            <li>
+              <span className="font-bold">New!</span> Each project now has <span className="font-bold">💡 Hint</span> and <span className="font-bold">🔍 Solution</span> buttons to help you when you're stuck.
             </li>
             <li>Your progress and deadlines are saved automatically.</li>
             <li>
@@ -1520,6 +1937,21 @@ export default function JavaScriptRoadmap() {
                                 </span>
                               ))}
                             </div>
+                            {/* Hint & Solution Buttons */}
+                            <div className="flex gap-2 mt-3">
+                              <button
+                                onClick={() => setHintModal({ projectName: project, hints: getProjectHints(project), showAll: false })}
+                                className="text-xs bg-yellow-500 hover:bg-yellow-600 text-white px-2 py-1 rounded transition"
+                              >
+                                💡 Hint
+                              </button>
+                              <button
+                                onClick={() => setSolutionModal({ projectName: project, solution: getProjectSolution(project) })}
+                                className="text-xs bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded transition"
+                              >
+                                🔍 Solution
+                              </button>
+                            </div>
                           </div>
                         );
                       })}
@@ -1651,6 +2083,123 @@ export default function JavaScriptRoadmap() {
           );
         })}
       </div>
+
+      {/* Hint Modal */}
+      {hintModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4" onClick={() => setHintModal(null)}>
+          <div className={`max-w-lg w-full rounded-xl shadow-xl overflow-hidden ${bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"}`} onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center p-5 border-b">
+              <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>💡 Hint: {hintModal.projectName}</h3>
+              <button onClick={() => setHintModal(null)} className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}>
+                <XMarkIcon className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-5">
+              <ol className="list-decimal list-inside space-y-2">
+                {hintModal.hints.map((hint, idx) => (
+                  <li key={idx} className={getTextColor("base")}>{hint}</li>
+                ))}
+              </ol>
+              {/* "আরও হিন্ট" অপশন (যদি ডিফল্ট হিন্ট দেখায় এবং আরও থাকতে পারে) */}
+              {!hintModal.showAll && (
+                <button
+                  onClick={() => setHintModal({ ...hintModal, showAll: true, hints: getProjectHints(hintModal.projectName) })}
+                  className="mt-4 text-blue-500 underline"
+                >
+                  আরও হিন্ট দেখুন
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Solution Modal */}
+      {solutionModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4" onClick={() => setSolutionModal(null)}>
+          <div className={`max-w-2xl w-full rounded-xl shadow-xl overflow-hidden ${bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"}`} onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center p-5 border-b">
+              <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>🔍 Solution: {solutionModal.projectName}</h3>
+              <button onClick={() => setSolutionModal(null)} className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}>
+                <XMarkIcon className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-5">
+              <pre className={`p-3 rounded overflow-x-auto ${bgTheme === "dark" ? "bg-gray-900 text-green-300" : "bg-gray-100 text-gray-800"}`}>
+                <code>{solutionModal.solution}</code>
+              </pre>
+              <p className={`text-sm mt-2 ${getTextColor("muted")}`}>উপরের কোড কপি করে নিজের এডিটরে পেস্ট করে রান করুন।</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Debugging Guide Modal */}
+      {showDebugModal && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
+          onClick={() => setShowDebugModal(false)}
+        >
+          <div
+            className={`max-w-3xl w-full max-h-[80vh] overflow-y-auto rounded-xl shadow-xl ${
+              bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center p-5 border-b sticky top-0 bg-inherit z-10">
+              <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
+                🐞 Debugging Guide – Common JavaScript Errors
+              </h3>
+              <button
+                onClick={() => setShowDebugModal(false)}
+                className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}
+                aria-label="Close modal"
+              >
+                <XMarkIcon className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              {debugErrors.map((error, idx) => (
+                <div
+                  key={idx}
+                  className={`p-4 rounded-lg border ${
+                    bgTheme === "dark"
+                      ? "bg-gray-700 border-gray-600"
+                      : bgTheme === "sepia"
+                      ? "bg-amber-50 border-amber-300"
+                      : "bg-gray-50 border-gray-200"
+                  }`}
+                >
+                  <h4 className={`text-lg font-bold mb-1 ${getTextColor("accent")}`}>{error.name}</h4>
+                  <p className={`text-sm mb-2 ${getTextColor("base")}`}>
+                    <span className="font-semibold">Description:</span> {error.description}
+                  </p>
+                  <p className={`text-sm mb-2 ${getTextColor("base")}`}>
+                    <span className="font-semibold">Possible cause:</span> {error.cause}
+                  </p>
+                  <p className={`text-sm ${getTextColor("base")}`}>
+                    <span className="font-semibold">Solution:</span> {error.solution}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="p-5 border-t flex justify-end">
+              <button
+                onClick={() => setShowDebugModal(false)}
+                className={`px-5 py-2 rounded-lg text-base transition ${
+                  bgTheme === "dark"
+                    ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                    : bgTheme === "sepia"
+                    ? "bg-amber-200 text-gray-700 hover:bg-amber-300"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal for project details */}
       {modalProject && (
