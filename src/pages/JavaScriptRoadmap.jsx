@@ -474,7 +474,7 @@ const getProjectSolution = (projectName) => {
   return hintsAndSolutions[projectName]?.solution || defaultSolution;
 };
 
-// ---------- 10‑day roadmap data with enhanced projects ----------
+// ---------- 10‑day roadmap data with enhanced projects and YouTube resources ----------
 const roadmapData = [
   {
     day: 1,
@@ -517,6 +517,20 @@ const roadmapData = [
       "Create a program that swaps two variables without a temporary variable",
       "Make a 'seconds to hours:minutes:seconds' converter",
     ],
+    youtube: [
+      {
+        channel: "freeCodeCamp",
+        title: "JavaScript for Beginners (Variables & Data Types)",
+        url: "https://youtu.be/W6NZfCO5SIk",
+        description: "প্রথম ৩০ মিনিট দেখলেই হবে",
+      },
+      {
+        channel: "The Net Ninja",
+        title: "JavaScript Variables & Data Types (প্লেলিস্টের প্রথম ৫ টি ভিডিও)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
+    ],
   },
   {
     day: 2,
@@ -558,6 +572,20 @@ const roadmapData = [
       "Build a calculator that uses both arithmetic and logical operators (e.g., check if a number is between 1 and 100 and even)",
       "Create a simple login system that checks username and password using comparison operators",
       "Write a program to determine if a year is a leap year and also a century year",
+    ],
+    youtube: [
+      {
+        channel: "Web Dev Simplified",
+        title: "JavaScript Operators",
+        url: "https://youtu.be/Fg7LwHxC-vM",
+        description: "সম্পূর্ণ ভিডিও",
+      },
+      {
+        channel: "The Net Ninja",
+        title: "JavaScript Comparison & Logical Operators (প্লেলিস্টের পরবর্তী ভিডিও)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
     ],
   },
   {
@@ -606,6 +634,20 @@ const roadmapData = [
       "Create a number guessing game with limited attempts and difficulty levels",
       "Write a program to print a diamond pattern using stars",
     ],
+    youtube: [
+      {
+        channel: "freeCodeCamp",
+        title: "JavaScript Loops & Conditionals (if/else, switch, for/while)",
+        url: "https://youtu.be/PkZNo7MFNFg",
+        description: "",
+      },
+      {
+        channel: "Traversy Media",
+        title: "JavaScript Loops Tutorial",
+        url: "https://youtu.be/s9wW2PpJsmQ",
+        description: "",
+      },
+    ],
   },
   {
     day: 4,
@@ -652,6 +694,20 @@ const roadmapData = [
       "Create a function library (module) for all previous day projects",
       "Write a recursive function to solve Tower of Hanoi",
       "Build a memoized Fibonacci function",
+    ],
+    youtube: [
+      {
+        channel: "The Net Ninja",
+        title: "JavaScript Functions (পুরো প্লেলিস্ট)",
+        url: "https://youtu.be/FOD408a0EzU",
+        description: "",
+      },
+      {
+        channel: "Traversy Media",
+        title: "JavaScript Functions Crash Course",
+        url: "https://youtu.be/j1gWpzvCiqI",
+        description: "",
+      },
     ],
   },
   {
@@ -700,6 +756,20 @@ const roadmapData = [
       "Create a function that takes an array of objects and groups them by a property",
       "Build a queue and stack using array methods",
     ],
+    youtube: [
+      {
+        channel: "Web Dev Simplified",
+        title: "JavaScript Array Methods (map, filter, reduce)",
+        url: "https://youtu.be/R8rmfD9Y5-c",
+        description: "",
+      },
+      {
+        channel: "The Net Ninja",
+        title: "JavaScript Arrays (প্লেলিস্টের অ্যারে অংশ)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
+    ],
   },
   {
     day: 6,
@@ -747,6 +817,20 @@ const roadmapData = [
       "Build a simple JSON database using objects and arrays",
       "Implement a deep merge function for objects",
     ],
+    youtube: [
+      {
+        channel: "The Net Ninja",
+        title: "JavaScript Objects",
+        url: "https://youtu.be/X0ipw1k7ygU",
+        description: "",
+      },
+      {
+        channel: "Traversy Media",
+        title: "JavaScript Object Basics",
+        url: "https://youtu.be/7c4Vp6R5pEY",
+        description: "",
+      },
+    ],
   },
   {
     day: 7,
@@ -793,6 +877,20 @@ const roadmapData = [
       "Build a todo list with drag-and-drop reordering (using previous array methods and DOM)",
       "Create a dynamic table from an array of objects (Day 5 + DOM)",
       "Make a simple game (like tic-tac-toe) using DOM events",
+    ],
+    youtube: [
+      {
+        channel: "Traversy Media",
+        title: "JavaScript DOM Crash Course (পুরো প্লেলিস্ট)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
+      {
+        channel: "freeCodeCamp",
+        title: "DOM Manipulation",
+        url: "https://youtu.be/5fb2aPlgoys",
+        description: "",
+      },
     ],
   },
   {
@@ -846,6 +944,20 @@ const roadmapData = [
       "Use destructuring to simplify function parameters in a complex object",
       "Create a promise-based delay function and use it in an async game loop",
     ],
+    youtube: [
+      {
+        channel: "The Net Ninja",
+        title: "ES6 Tutorial (destructuring, spread, modules, promises)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
+      {
+        channel: "Traversy Media",
+        title: "JavaScript ES6 Features",
+        url: "https://youtu.be/NCwa_xi0Uuc",
+        description: "",
+      },
+    ],
   },
   {
     day: 9,
@@ -898,6 +1010,20 @@ const roadmapData = [
       "Implement a simple REST client with async/await and error handling",
       "Build a real-time search with debounce (combine with Day 7)",
     ],
+    youtube: [
+      {
+        channel: "Traversy Media",
+        title: "Async JavaScript Crash Course (callbacks, promises, async/await)",
+        url: "https://youtu.be/_8gHHBlbziw",
+        description: "",
+      },
+      {
+        channel: "Web Dev Simplified",
+        title: "JavaScript Promises & Async/Await",
+        url: "https://youtu.be/DHvZLI7Db8E",
+        description: "",
+      },
+    ],
   },
   {
     day: 10,
@@ -949,6 +1075,20 @@ const roadmapData = [
       "Build a complete kanban board (like Trello) using all concepts (drag-drop, localStorage, events)",
       "Create a browser-based code editor with syntax highlighting (optional challenge)",
       "Make a multiplayer game using WebSockets (if you're feeling adventurous)",
+    ],
+    youtube: [
+      {
+        channel: "Web Dev Simplified",
+        title: "JavaScript Event Listeners",
+        url: "https://youtu.be/7UstS0hsHgI",
+        description: "",
+      },
+      {
+        channel: "The Net Ninja",
+        title: "LocalStorage & Event Delegation (প্লেলিস্টের শেষের দিকে)",
+        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
+        description: "",
+      },
     ],
   },
   // New Day 11: Algorithms & Data Structures
@@ -1006,6 +1146,20 @@ const roadmapData = [
       "Build a simple pathfinding visualizer (using BFS/DFS on grid)",
       "Create a file system explorer using tree data structure",
       "Implement a small search engine with inverted index",
+    ],
+    youtube: [
+      {
+        channel: "freeCodeCamp",
+        title: "JavaScript Data Structures (stack, queue, linked list)",
+        url: "https://youtu.be/t2CEgPsws3U",
+        description: "",
+      },
+      {
+        channel: "freeCodeCamp",
+        title: "JavaScript Algorithms (sorting, searching)",
+        url: "https://youtube.com/playlist?list=PLWKjhJtqVAbkso-IbgiiP48n-O-JQA9PJ",
+        description: "",
+      },
     ],
   },
 ];
@@ -1127,6 +1281,10 @@ export default function JavaScriptRoadmap() {
     const saved = localStorage.getItem("completedTasks");
     return saved ? JSON.parse(saved) : {};
   });
+  const [completedProjects, setCompletedProjects] = useState(() => {
+    const saved = localStorage.getItem("completedProjects");
+    return saved ? JSON.parse(saved) : {};
+  });
   const [completedCumulative, setCompletedCumulative] = useState(() => {
     const saved = localStorage.getItem("completedCumulative");
     return saved ? JSON.parse(saved) : {};
@@ -1167,6 +1325,9 @@ export default function JavaScriptRoadmap() {
     localStorage.setItem("completedTasks", JSON.stringify(completedTasks));
   }, [completedTasks]);
   useEffect(() => {
+    localStorage.setItem("completedProjects", JSON.stringify(completedProjects));
+  }, [completedProjects]);
+  useEffect(() => {
     localStorage.setItem("completedCumulative", JSON.stringify(completedCumulative));
   }, [completedCumulative]);
   useEffect(() => {
@@ -1198,6 +1359,17 @@ export default function JavaScriptRoadmap() {
         return { ...prev, [dayNumber]: dayTasks.filter((idx) => idx !== taskIndex) };
       } else {
         return { ...prev, [dayNumber]: [...dayTasks, taskIndex] };
+      }
+    });
+  }, []);
+
+  const toggleProjectComplete = useCallback((dayNumber, projectIndex) => {
+    setCompletedProjects((prev) => {
+      const dayProjects = prev[dayNumber] || [];
+      if (dayProjects.includes(projectIndex)) {
+        return { ...prev, [dayNumber]: dayProjects.filter((idx) => idx !== projectIndex) };
+      } else {
+        return { ...prev, [dayNumber]: [...dayProjects, projectIndex] };
       }
     });
   }, []);
@@ -1432,7 +1604,7 @@ export default function JavaScriptRoadmap() {
     >
       {/* Header & Controls */}
       <div className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+        <div className="flex flex-col gap-4 mb-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className={`text-4xl font-bold ${getTextColor("heading")}`}>
             📚 10‑Day JavaScript Roadmap
           </h2>
@@ -1559,7 +1731,7 @@ export default function JavaScriptRoadmap() {
           }`}>
             <li>Click on a day to see its tasks and practice projects.</li>
             <li>
-              <span className="font-bold">Check the box</span> next to each task to mark it as
+              <span className="font-bold">Check the box</span> next to each task/project to mark it as
               completed.
             </li>
             <li>
@@ -1595,6 +1767,9 @@ export default function JavaScriptRoadmap() {
             <li>
               <span className="font-bold">New!</span> Each project now has <span className="font-bold">💡 Hint</span> and <span className="font-bold">🔍 Solution</span> buttons to help you when you're stuck.
             </li>
+            <li>
+              <span className="font-bold">New!</span> Each day now has a <span className="font-bold">📺 Recommended Tutorials</span> section with curated YouTube links.
+            </li>
             <li>Your progress and deadlines are saved automatically.</li>
             <li>
               Use the A A A buttons to adjust text size. Use Days/Inside buttons to change columns.
@@ -1605,7 +1780,7 @@ export default function JavaScriptRoadmap() {
 
         {/* Progress Bar */}
         <div className={`p-4 rounded-lg shadow-sm ${getBgColor("card")}`}>
-          <div className="flex justify-between items-center mb-2">
+          <div className="flex items-center justify-between mb-2">
             <span className={`text-base font-medium ${getTextColor("base")}`}>
               Total Progress: {completedCount}/{totalDays} Days Completed
             </span>
@@ -1613,9 +1788,9 @@ export default function JavaScriptRoadmap() {
               {Math.round(progressPercentage)}%
             </span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
+          <div className="w-full h-3 bg-gray-200 rounded-full">
             <div
-              className="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-500"
+              className="h-3 transition-all duration-500 rounded-full bg-gradient-to-r from-blue-400 to-blue-600"
               style={{ width: `${progressPercentage}%` }}
             ></div>
           </div>
@@ -1637,6 +1812,7 @@ export default function JavaScriptRoadmap() {
           const isCompleted = completedDays.includes(day.day);
           const allTasksDone = day.tasks.every((_, idx) => (completedTasks[day.day] || []).includes(idx));
           const dayCompletedTasks = completedTasks[day.day] || [];
+          const dayCompletedProjects = completedProjects[day.day] || [];
           const isExpanded = expandedDay === day.day;
           const deadline = deadlines[day.day];
           const daysRemaining = deadline ? getDaysRemaining(deadline) : null;
@@ -1661,7 +1837,7 @@ export default function JavaScriptRoadmap() {
               {/* Day Header */}
               <div className="flex items-center justify-between p-5">
                 <div className="flex-1 cursor-pointer" onClick={() => toggleDay(day.day)}>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3
                       className={`${getHeadingSize()} font-semibold ${
                         isCompleted
@@ -1674,22 +1850,25 @@ export default function JavaScriptRoadmap() {
                       Day {day.day}: {day.topic}
                     </h3>
                     {isCompleted && (
-                      <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-sm px-2 py-1 rounded-full">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 text-sm text-green-700 bg-green-100 rounded-full">
                         <CheckCircleSolid className="w-4 h-4" /> Done
                       </span>
                     )}
                     {!isCompleted && allTasksDone && (
-                      <span className="inline-flex items-center gap-1 bg-yellow-100 text-yellow-700 text-sm px-2 py-1 rounded-full">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 text-sm text-yellow-700 bg-yellow-100 rounded-full">
                         <CheckCircleSolid className="w-4 h-4" /> All Tasks Done
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 mt-2 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-4 mt-2">
                     <p className={`${getSmallTextSize()} ${getTextColor("muted")} flex items-center gap-1`}>
                       <span>⏱️</span> {day.time}
                     </p>
                     <p className={`${getSmallTextSize()} ${getTextColor("muted")}`}>
                       Tasks: {dayCompletedTasks.length}/{day.tasks.length}
+                    </p>
+                    <p className={`${getSmallTextSize()} ${getTextColor("muted")}`}>
+                      Projects: {dayCompletedProjects.length}/{day.projects.length}
                     </p>
                     {deadline && (
                       <p
@@ -1741,7 +1920,7 @@ export default function JavaScriptRoadmap() {
                         if (e.target.value) setDeadline(day.day, e.target.value);
                         else removeDeadline(day.day);
                       }}
-                      className="opacity-0 absolute inset-0 w-full h-full pointer-events-none"
+                      className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
                       tabIndex={-1}
                       aria-hidden="true"
                     />
@@ -1885,6 +2064,7 @@ export default function JavaScriptRoadmap() {
                       }}
                     >
                       {day.projects.map((project, idx) => {
+                        const isProjectDone = dayCompletedProjects.includes(idx);
                         const requirements = getProjectRequirements(project);
                         return (
                           <div
@@ -1897,66 +2077,125 @@ export default function JavaScriptRoadmap() {
                                 : "bg-white border-gray-200 hover:border-blue-300"
                             }`}
                           >
-                            <div className="flex justify-between items-start">
-                              <div className={`font-semibold text-base mb-1 ${getTextColor("accent")}`}>
-                                {idx + 1}. {project}
+                            <div className="flex items-start gap-2">
+                              <Checkbox
+                                checked={isProjectDone}
+                                onChange={() => toggleProjectComplete(day.day, idx)}
+                                className="mt-0.5 flex-shrink-0"
+                              />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between">
+                                  <div className={`font-semibold text-base mb-1 ${getTextColor("accent")} break-words`}>
+                                    {idx + 1}. {project}
+                                  </div>
+                                  <button
+                                    onClick={() =>
+                                      setModalProject({
+                                        day: day.day,
+                                        projectName: project,
+                                        description: getProjectDescription(project),
+                                      })
+                                    }
+                                    className={`transition p-1 flex-shrink-0 ${
+                                      bgTheme === "dark" ? "text-gray-400 hover:text-blue-300" : "text-gray-500 hover:text-blue-600"
+                                    }`}
+                                    title="View details"
+                                    aria-label="View project details"
+                                  >
+                                    <span className="text-lg">🔍</span>
+                                  </button>
+                                </div>
+                                <p className={`text-sm ${getTextColor("muted")} mb-2`}>
+                                  {getProjectDescription(project).substring(0, 80)}...
+                                </p>
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {requirements.map((req, i) => (
+                                    <span
+                                      key={i}
+                                      className={`text-xs px-2 py-1 rounded-full ${
+                                        bgTheme === "dark"
+                                          ? "bg-gray-700 text-gray-300"
+                                          : bgTheme === "sepia"
+                                          ? "bg-amber-200 text-gray-700"
+                                          : "bg-gray-200 text-gray-700"
+                                      }`}
+                                    >
+                                      {req}
+                                    </span>
+                                  ))}
+                                </div>
+                                {/* Hint & Solution Buttons */}
+                                <div className="flex gap-2 mt-3">
+                                  <button
+                                    onClick={() => setHintModal({ projectName: project, hints: getProjectHints(project), showAll: false })}
+                                    className="px-2 py-1 text-xs text-white transition bg-yellow-500 rounded hover:bg-yellow-600"
+                                  >
+                                    💡 Hint
+                                  </button>
+                                  <button
+                                    onClick={() => setSolutionModal({ projectName: project, solution: getProjectSolution(project) })}
+                                    className="px-2 py-1 text-xs text-white transition bg-green-500 rounded hover:bg-green-600"
+                                  >
+                                    🔍 Solution
+                                  </button>
+                                </div>
                               </div>
-                              <button
-                                onClick={() =>
-                                  setModalProject({
-                                    day: day.day,
-                                    projectName: project,
-                                    description: getProjectDescription(project),
-                                  })
-                                }
-                                className={`transition p-1 ${
-                                  bgTheme === "dark" ? "text-gray-400 hover:text-blue-300" : "text-gray-500 hover:text-blue-600"
-                                }`}
-                                title="View details"
-                                aria-label="View project details"
-                              >
-                                <span className="text-lg">🔍</span>
-                              </button>
-                            </div>
-                            <p className={`text-sm ${getTextColor("muted")} mb-2`}>
-                              {getProjectDescription(project).substring(0, 80)}...
-                            </p>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {requirements.map((req, i) => (
-                                <span
-                                  key={i}
-                                  className={`text-xs px-2 py-1 rounded-full ${
-                                    bgTheme === "dark"
-                                      ? "bg-gray-700 text-gray-300"
-                                      : bgTheme === "sepia"
-                                      ? "bg-amber-200 text-gray-700"
-                                      : "bg-gray-200 text-gray-700"
-                                  }`}
-                                >
-                                  {req}
-                                </span>
-                              ))}
-                            </div>
-                            {/* Hint & Solution Buttons */}
-                            <div className="flex gap-2 mt-3">
-                              <button
-                                onClick={() => setHintModal({ projectName: project, hints: getProjectHints(project), showAll: false })}
-                                className="text-xs bg-yellow-500 hover:bg-yellow-600 text-white px-2 py-1 rounded transition"
-                              >
-                                💡 Hint
-                              </button>
-                              <button
-                                onClick={() => setSolutionModal({ projectName: project, solution: getProjectSolution(project) })}
-                                className="text-xs bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded transition"
-                              >
-                                🔍 Solution
-                              </button>
                             </div>
                           </div>
                         );
                       })}
                     </div>
                   </div>
+
+                  {/* YouTube Resources */}
+                  {day.youtube && day.youtube.length > 0 && (
+                    <div className={`mb-5 p-3 rounded-lg ${
+                      bgTheme === "dark" ? "bg-red-900/20" : bgTheme === "sepia" ? "bg-amber-200/50" : "bg-red-50"
+                    }`}>
+                      <h4 className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${getTextColor("heading")}`}>
+                        <span className={`p-1 rounded ${
+                          bgTheme === "dark" ? "bg-red-800 text-red-200" : "bg-red-100 text-red-700"
+                        }`}>📺</span> Recommended Tutorials
+                      </h4>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: `repeat(${Math.min(innerGridCols, 2)}, minmax(200px, 1fr))`,
+                          gap: "1rem",
+                          overflowX: "auto",
+                          paddingBottom: "0.25rem",
+                        }}
+                      >
+                        {day.youtube.map((yt, idx) => (
+                          <a
+                            key={idx}
+                            href={yt.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`block p-3 rounded-lg border transition ${
+                              bgTheme === "dark"
+                                ? "bg-gray-800 border-gray-700 hover:border-red-500"
+                                : bgTheme === "sepia"
+                                ? "bg-amber-100 border-amber-300 hover:border-red-500"
+                                : "bg-white border-gray-200 hover:border-red-300"
+                            }`}
+                          >
+                            <div className="mb-1 text-sm font-medium text-red-600 dark:text-red-400">
+                              {yt.channel}
+                            </div>
+                            <div className={`text-sm ${getTextColor("base")}`}>
+                              {yt.title}
+                            </div>
+                            {yt.description && (
+                              <div className={`text-xs mt-1 ${getTextColor("muted")}`}>
+                                {yt.description}
+                              </div>
+                            )}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Cumulative Projects */}
                   {day.cumulativeProjects && day.cumulativeProjects.length > 0 && (
@@ -2002,7 +2241,7 @@ export default function JavaScriptRoadmap() {
                                   : "opacity-60"
                               }`}
                             >
-                              <div className="flex justify-between items-start">
+                              <div className="flex items-start justify-between">
                                 <div className={`font-semibold text-base mb-1 ${
                                   bgTheme === "dark" ? "text-purple-300" : "text-purple-600"
                                 }`}>
@@ -2046,7 +2285,7 @@ export default function JavaScriptRoadmap() {
                                 ))}
                               </div>
                               {/* Checkbox for completion - only active if unlocked */}
-                              <div className="mt-3 flex items-center gap-2">
+                              <div className="flex items-center gap-2 mt-3">
                                 {cumulativeUnlocked ? (
                                   <Checkbox
                                     checked={isDone}
@@ -2068,10 +2307,10 @@ export default function JavaScriptRoadmap() {
 
                   {/* Quick action */}
                   {dayCompletedTasks.length === day.tasks.length && !isCompleted && (
-                    <div className="mt-4 flex justify-end">
+                    <div className="flex justify-end mt-4">
                       <button
                         onClick={() => toggleDayComplete(day.day)}
-                        className="bg-green-500 hover:bg-green-600 text-white text-base px-4 py-2 rounded-lg transition"
+                        className="px-4 py-2 text-base text-white transition bg-green-500 rounded-lg hover:bg-green-600"
                       >
                         Mark Day Complete
                       </button>
@@ -2086,16 +2325,16 @@ export default function JavaScriptRoadmap() {
 
       {/* Hint Modal */}
       {hintModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4" onClick={() => setHintModal(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70" onClick={() => setHintModal(null)}>
           <div className={`max-w-lg w-full rounded-xl shadow-xl overflow-hidden ${bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"}`} onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-5 border-b">
+            <div className="flex items-center justify-between p-5 border-b">
               <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>💡 Hint: {hintModal.projectName}</h3>
               <button onClick={() => setHintModal(null)} className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}>
                 <XMarkIcon className="w-6 h-6" />
               </button>
             </div>
             <div className="p-5">
-              <ol className="list-decimal list-inside space-y-2">
+              <ol className="space-y-2 list-decimal list-inside">
                 {hintModal.hints.map((hint, idx) => (
                   <li key={idx} className={getTextColor("base")}>{hint}</li>
                 ))}
@@ -2116,9 +2355,9 @@ export default function JavaScriptRoadmap() {
 
       {/* Solution Modal */}
       {solutionModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4" onClick={() => setSolutionModal(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70" onClick={() => setSolutionModal(null)}>
           <div className={`max-w-2xl w-full rounded-xl shadow-xl overflow-hidden ${bgTheme === "dark" ? "bg-gray-800" : bgTheme === "sepia" ? "bg-amber-100" : "bg-white"}`} onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-5 border-b">
+            <div className="flex items-center justify-between p-5 border-b">
               <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>🔍 Solution: {solutionModal.projectName}</h3>
               <button onClick={() => setSolutionModal(null)} className={`transition ${getTextColor("muted")} hover:${getTextColor("base")}`}>
                 <XMarkIcon className="w-6 h-6" />
@@ -2137,7 +2376,7 @@ export default function JavaScriptRoadmap() {
       {/* Debugging Guide Modal */}
       {showDebugModal && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70"
           onClick={() => setShowDebugModal(false)}
         >
           <div
@@ -2146,7 +2385,7 @@ export default function JavaScriptRoadmap() {
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center p-5 border-b sticky top-0 bg-inherit z-10">
+            <div className="sticky top-0 z-10 flex items-center justify-between p-5 border-b bg-inherit">
               <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
                 🐞 Debugging Guide – Common JavaScript Errors
               </h3>
@@ -2183,7 +2422,7 @@ export default function JavaScriptRoadmap() {
                 </div>
               ))}
             </div>
-            <div className="p-5 border-t flex justify-end">
+            <div className="flex justify-end p-5 border-t">
               <button
                 onClick={() => setShowDebugModal(false)}
                 className={`px-5 py-2 rounded-lg text-base transition ${
@@ -2204,7 +2443,7 @@ export default function JavaScriptRoadmap() {
       {/* Modal for project details */}
       {modalProject && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70"
           onClick={() => setModalProject(null)}
         >
           <div
@@ -2213,7 +2452,7 @@ export default function JavaScriptRoadmap() {
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center p-5 border-b">
+            <div className="flex items-center justify-between p-5 border-b">
               <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
                 Project Details
               </h3>
@@ -2233,7 +2472,7 @@ export default function JavaScriptRoadmap() {
                 {modalProject.description}
               </p>
               <div className="mt-3">
-                <h4 className="text-sm font-semibold mb-1">Required concepts:</h4>
+                <h4 className="mb-1 text-sm font-semibold">Required concepts:</h4>
                 <div className="flex flex-wrap gap-1">
                   {getProjectRequirements(modalProject.projectName).map((req, i) => (
                     <span
@@ -2252,7 +2491,7 @@ export default function JavaScriptRoadmap() {
                 </div>
               </div>
             </div>
-            <div className="p-5 border-t flex justify-end">
+            <div className="flex justify-end p-5 border-t">
               <button
                 onClick={() => setModalProject(null)}
                 className={`px-5 py-2 rounded-lg text-base transition ${
@@ -2273,7 +2512,7 @@ export default function JavaScriptRoadmap() {
       {/* Modal for task details */}
       {modalTask && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70"
           onClick={() => setModalTask(null)}
         >
           <div
@@ -2282,7 +2521,7 @@ export default function JavaScriptRoadmap() {
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center p-5 border-b">
+            <div className="flex items-center justify-between p-5 border-b">
               <h3 className={`text-2xl font-semibold ${getTextColor("heading")}`}>
                 Task Details
               </h3>
@@ -2302,7 +2541,7 @@ export default function JavaScriptRoadmap() {
                 {modalTask.description}
               </p>
             </div>
-            <div className="p-5 border-t flex justify-end">
+            <div className="flex justify-end p-5 border-t">
               <button
                 onClick={() => setModalTask(null)}
                 className={`px-5 py-2 rounded-lg text-base transition ${
@@ -2321,13 +2560,14 @@ export default function JavaScriptRoadmap() {
       )}
 
       {/* Reset Buttons */}
-      {(completedCount > 0 || Object.keys(deadlines).length > 0) && (
-        <div className="mt-8 text-center space-x-4">
+      {(completedCount > 0 || Object.keys(deadlines).length > 0 || Object.keys(completedProjects).length > 0) && (
+        <div className="mt-8 space-x-4 text-center">
           <button
             onClick={() => {
               if (window.confirm("Are you sure you want to reset all progress?")) {
                 setCompletedDays([]);
                 setCompletedTasks({});
+                setCompletedProjects({});
                 setCompletedCumulative({});
               }
             }}
