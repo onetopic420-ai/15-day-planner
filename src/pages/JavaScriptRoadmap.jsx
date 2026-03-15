@@ -12,7 +12,7 @@ import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
 // ---------- Helper to generate detailed project descriptions ----------
 const getProjectDescription = (projectName) => {
   const descriptions = {
-    // Day 1 (existing)
+    // Day 1 projects
     "Age calculator (input birth year → age)":
       "Enter your birth year and instantly see your current age. Great practice for handling user input and basic arithmetic.",
     "Temperature converter (Celsius ↔ Fahrenheit)":
@@ -31,7 +31,6 @@ const getProjectDescription = (projectName) => {
       "Convert between two currencies using a fixed exchange rate. Good for practicing multiplication and formatting.",
     "Simple voting eligibility checker":
       "Check if a person is eligible to vote based on age (e.g., 18+). Simple conditional logic.",
-    // New Day 1 projects
     "Seconds to time converter (input seconds → hours:minutes:seconds)":
       "Convert a large number of seconds into hours, minutes, and seconds. Practice division, modulus, and string formatting.",
     "Simple shopping list total (with item prices)":
@@ -39,7 +38,7 @@ const getProjectDescription = (projectName) => {
     "Age in dog years (human years → dog years)":
       "Convert human age to dog years (first two years = 10.5 each, after that = 4 each). Fun with conditionals and arithmetic.",
 
-    // Day 2 (existing)
+    // Day 2 projects
     "Even/Odd checker": "Determine if a number is even or odd using the modulus operator.",
     "Leap year detector": "Check if a given year is a leap year according to the Gregorian calendar rules.",
     "Max of three numbers": "Find the largest among three numbers using comparison operators.",
@@ -54,7 +53,6 @@ const getProjectDescription = (projectName) => {
       "Determine the type of triangle given its three sides.",
     "Days in month (using switch)": "Return the number of days in a given month (ignore leap year for simplicity).",
     "Rock‑Paper‑Scissors game logic": "Implement the logic for a Rock‑Paper‑Scissors game against the computer.",
-    // New Day 2 projects
     "Determine if a number is divisible by both 3 and 5":
       "Check if a given number is divisible by 3 and 5 simultaneously. Use modulus and logical operators.",
     "Check if a character is a vowel or consonant":
@@ -62,7 +60,7 @@ const getProjectDescription = (projectName) => {
     "Simple lottery number generator (random numbers with conditions)":
       "Generate 6 unique random numbers between 1 and 49 (like a lottery). Combine loops, conditionals, and random numbers.",
 
-    // Day 3 (existing)
+    // Day 3 projects
     "FizzBuzz (1 to 100)":
       "Print numbers 1‑100, replacing multiples of 3 with Fizz, 5 with Buzz, and both with FizzBuzz. Classic interview problem.",
     "Multiplication table generator": "Generate a multiplication table for a given number up to 10 or any range.",
@@ -74,7 +72,6 @@ const getProjectDescription = (projectName) => {
     "Guess the number game": "Guess a randomly generated number with hints (higher/lower).",
     "Simple ATM simulation (withdraw/deposit)": "Simulate basic ATM operations: withdraw, deposit, check balance.",
     "Print a pyramid pattern": "Print a pyramid pattern of stars for a given height using nested loops.",
-    // New Day 3 projects
     "Find the largest among N numbers (without using array)":
       "Keep reading numbers until the user enters 0, then output the largest number entered. Practice loops and comparisons.",
     "Print all prime numbers up to N":
@@ -82,7 +79,7 @@ const getProjectDescription = (projectName) => {
     "Simple calculator with history (store last 5 results)":
       "Extend the basic calculator to store the last 5 results in an array and display them. Combine loops and arrays.",
 
-    // Day 4 (existing)
+    // Day 4 projects
     "Function to add two numbers": "Create a simple function that returns the sum of two numbers.",
     "Function to check prime number": "Write a function to check if a number is prime.",
     "Function to reverse a string": "Implement a function that reverses a string.",
@@ -93,7 +90,6 @@ const getProjectDescription = (projectName) => {
     "Function to convert minutes to hours:minutes": "Convert minutes into hours and minutes format (e.g., 90 min → 1:30).",
     "Function to calculate GCD": "Calculate the greatest common divisor of two numbers using Euclidean algorithm.",
     "Function to flatten a nested array": "Flatten a nested array into a single-level array (e.g., [1,[2,3]] → [1,2,3]).",
-    // New Day 4 projects
     "Function to check if a string is a palindrome (case‑insensitive)":
       "Write a function that returns true if a string is a palindrome, ignoring case and non‑alphanumeric characters.",
     "Function to calculate the nth Fibonacci number (recursive and iterative)":
@@ -101,7 +97,7 @@ const getProjectDescription = (projectName) => {
     "Function to convert Roman numerals to integers":
       "Convert a Roman numeral string (e.g., 'XIV') into an integer. Practice string traversal and object lookups.",
 
-    // Day 5 (existing)
+    // Day 5 projects
     "Sum of array elements": "Add all elements of an array using reduce or a loop.",
     "Filter out negative numbers": "Remove all negative numbers from an array using filter.",
     "Convert array of strings to uppercase": "Transform each string in an array to uppercase using map.",
@@ -112,7 +108,6 @@ const getProjectDescription = (projectName) => {
     "Array intersection": "Find common elements between two arrays.",
     "Shopping cart (add/remove items)": "Simulate a shopping cart where you can add and remove items, updating total price.",
     "Todo list (using array methods)": "Manage a todo list with add, delete, and complete operations using array methods.",
-    // New Day 5 projects
     "Rotate array left by k positions":
       "Given an array and a number k, rotate the array to the left by k steps. Practice array manipulation and modulo.",
     "Find the second largest element in array":
@@ -120,7 +115,7 @@ const getProjectDescription = (projectName) => {
     "Merge two sorted arrays into one sorted array":
       "Combine two already sorted arrays into a single sorted array efficiently (like the merge step in merge sort).",
 
-    // Day 6 (existing)
+    // Day 6 projects
     "Create a person object with name, age, greet method": "Define an object representing a person with properties and a method that returns a greeting.",
     "Object to represent a book (title, author, year)": "Create an object that stores book information and a method to display it.",
     "Library catalog (array of book objects)": "Maintain a catalog of books using an array of objects, with functions to add, remove, and search.",
@@ -131,7 +126,6 @@ const getProjectDescription = (projectName) => {
     "Nested object access (safe navigation)": "Safely access deeply nested object properties using optional chaining (?.) and nullish coalescing.",
     "Simple inventory management": "Manage inventory items with quantities, including add/remove and low stock alerts.",
     "Student grade tracker (object per student)": "Track grades for multiple students using objects, with average calculation.",
-    // New Day 6 projects
     "Create a car object with methods to start, stop, accelerate":
       "Model a car with properties like speed, fuel, and methods to start engine, stop, accelerate, and brake. Real‑life simulation.",
     "Simple phonebook (add, search, delete contacts using objects)":
@@ -139,7 +133,7 @@ const getProjectDescription = (projectName) => {
     "Shopping cart with quantity and price (object per item)":
       "Enhance the shopping cart: each item is an object with name, price, quantity. Calculate total and apply discounts.",
 
-    // Day 7 (existing)
+    // Day 7 projects
     "Change text of a paragraph on button click": "Update paragraph text when a button is clicked – basic DOM manipulation.",
     "Toggle dark/light mode": "Switch between dark and light themes by changing CSS classes.",
     "Simple form validation (show errors)": "Validate form fields (e.g., email, password) and display error messages.",
@@ -150,7 +144,6 @@ const getProjectDescription = (projectName) => {
     "Character counter for textarea": "Count characters typed in a textarea and show remaining characters (e.g., for a tweet).",
     "Progress bar that fills as you scroll": "Show a progress bar that fills based on scroll position on the page.",
     "Drag & drop simple element": "Make an element draggable within the page using mouse events.",
-    // New Day 7 projects
     "To‑do list with categories and filter":
       "Extend the todo list: each item has a category (work, personal). Add filter buttons to show only selected category.",
     "Simple calculator with memory (M+, M-, MR, MC)":
@@ -158,7 +151,7 @@ const getProjectDescription = (projectName) => {
     "Color picker (change background color using range inputs)":
       "Create three sliders for red, green, blue that update the background color of the page in real time.",
 
-    // Day 8 (existing)
+    // Day 8 projects
     "Rewrite old code using template literals": "Refactor traditional string concatenation to template literals for cleaner code.",
     "Swap variables using destructuring": "Swap two variable values using array destructuring (e.g., [a, b] = [b, a]).",
     "Merge two arrays using spread": "Combine two arrays using the spread operator.",
@@ -169,7 +162,6 @@ const getProjectDescription = (projectName) => {
     "Use optional chaining to access nested props": "Safely access nested properties using ?. operator to avoid errors.",
     "Default parameters in functions": "Define functions with default parameter values.",
     "Tagged template example": "Use tagged template literals to process strings (e.g., for escaping HTML).",
-    // New Day 8 projects
     "Use template literals to generate HTML dynamically":
       "Build a function that takes data (e.g., a user object) and returns an HTML string using template literals. Combine with DOM.",
     "Use spread to combine objects (merge config objects)":
@@ -177,7 +169,7 @@ const getProjectDescription = (projectName) => {
     "Create a promise that resolves after random time and returns a value":
       "Implement a function that returns a promise which resolves after a random delay (1‑5 seconds) with a random number.",
 
-    // Day 9 (existing)
+    // Day 9 projects
     "Simulate a delay with setTimeout (callback)": "Use setTimeout with a callback to simulate a delay (e.g., show a message after 2 seconds).",
     "Convert callback to promise": "Wrap a callback-based function (like setTimeout) to return a promise.",
     "Fetch data from a public API (JSONPlaceholder)": "Make a fetch request to JSONPlaceholder and display the data (e.g., posts, users).",
@@ -188,7 +180,6 @@ const getProjectDescription = (projectName) => {
     "Build a simple currency converter (using API)": "Convert currencies using an exchange rate API (e.g., exchangerate-api.com).",
     "Create a countdown timer with async/await": "Implement a countdown timer using async/await and a delay function.",
     "Implement a debounce function": "Create a debounce function to limit how often a callback is called (e.g., for search input).",
-    // New Day 9 projects
     "Fetch and display random user data (randomuser.me API)":
       "Fetch random user data from randomuser.me and display name, email, and profile picture. Practice API integration.",
     "Implement a simple image loader with async/await (load images one by one)":
@@ -196,7 +187,7 @@ const getProjectDescription = (projectName) => {
     "Build a simple news headline ticker using setInterval and API":
       "Fetch top headlines from a news API and rotate them every few seconds in a ticker. Combine setInterval and fetch.",
 
-    // Day 10 (existing)
+    // Day 10 projects
     "Click counter with event listener": "Count button clicks using an event listener and display the count.",
     "Dropdown menu that closes when clicking outside": "Create a dropdown that closes when you click outside of it.",
     "Todo list with localStorage persistence": "Save and load a todo list from localStorage so it persists after page refresh.",
@@ -207,7 +198,6 @@ const getProjectDescription = (projectName) => {
     "Paint app (draw on canvas with mouse)": "A simple drawing app using the canvas element and mouse events.",
     "Stopwatch with start/pause/reset": "Create a stopwatch with start, pause, and reset buttons using setInterval.",
     "Simple game (catch falling objects)": "A basic game where you catch falling objects using canvas and requestAnimationFrame.",
-    // New Day 10 projects
     "Drag and drop to upload area (highlight on drag over)":
       "Create a drag‑and‑drop zone that highlights when files are dragged over and shows the file name after drop.",
     "Swipe detection on mobile (touch events)":
@@ -215,7 +205,7 @@ const getProjectDescription = (projectName) => {
     "Double‑click to edit text (like inline edit)":
       "Make a piece of text editable when double‑clicked: replace it with an input field, then save on blur or Enter.",
 
-    // Day 11: Algorithms & Data Structures (New)
+    // Day 11 projects
     "Implement a Stack (with push, pop, peek, isEmpty)":
       "Create a stack data structure from scratch using arrays or objects. Implement core methods: push (add to top), pop (remove from top), peek (view top), and isEmpty.",
     "Implement a Queue (with enqueue, dequeue, front)":
@@ -426,7 +416,7 @@ const hintsAndSolutions = {
   else console.log(i);
 }`
   },
-  // Day 11 projects (example)
+  // Day 11 projects
   "Implement a Stack (with push, pop, peek, isEmpty)": {
     hints: [
       "একটি ক্লাস তৈরি করুন যেখানে প্রাইভেট অ্যারে `items` থাকবে।",
@@ -455,7 +445,7 @@ const hintsAndSolutions = {
   }
 }`
   },
-  // ... অন্যান্য প্রোজেক্টের জন্য এভাবে এন্ট্রি যোগ করুন
+  // ... অন্যান্য প্রোজেক্টের জন্য এভাবে এন্ট্রি যোগ করুন (সময় স্বল্পতার জন্য সম্পূর্ণ দেয়া হলো না)
 };
 
 // ডিফল্ট হিন্ট/সলিউশন যদি কোনো প্রোজেক্টের জন্য নির্দিষ্ট না থাকে
@@ -474,7 +464,7 @@ const getProjectSolution = (projectName) => {
   return hintsAndSolutions[projectName]?.solution || defaultSolution;
 };
 
-// ---------- 10‑day roadmap data with enhanced projects and YouTube resources ----------
+// ---------- 11‑day roadmap data with enhanced projects and Bengali YouTube resources ----------
 const roadmapData = [
   {
     day: 1,
@@ -519,16 +509,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "freeCodeCamp",
-        title: "JavaScript for Beginners (Variables & Data Types)",
-        url: "https://youtu.be/W6NZfCO5SIk",
-        description: "প্রথম ৩০ মিনিট দেখলেই হবে",
+        channel: "Anisul Islam",
+        title: "JavaScript Bangla Tutorial (Full Playlist)",
+        url: "https://youtube.com/@anisul-islam",
+        description: "দিন ১-এর জন্য প্রথম ৫-৭টি ভিডিও দেখুন। ভেরিয়েবল ও ডেটা টাইপ কভার করা আছে।",
       },
       {
-        channel: "The Net Ninja",
-        title: "JavaScript Variables & Data Types (প্লেলিস্টের প্রথম ৫ টি ভিডিও)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know (Playlist)",
+        url: "https://youtube.com/@stacklearner",
+        description: "ভেরিয়েবল ও ডেটা টাইপ অংশটুকু দেখুন।",
       },
     ],
   },
@@ -575,16 +565,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "Web Dev Simplified",
-        title: "JavaScript Operators",
-        url: "https://youtu.be/Fg7LwHxC-vM",
-        description: "সম্পূর্ণ ভিডিও",
+        channel: "Anisul Islam",
+        title: "JavaScript Bangla Tutorial (Playlist)",
+        url: "https://youtube.com/@anisul-islam",
+        description: "অপারেটর সম্পর্কিত ভিডিওগুলো দেখুন।",
       },
       {
-        channel: "The Net Ninja",
-        title: "JavaScript Comparison & Logical Operators (প্লেলিস্টের পরবর্তী ভিডিও)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know",
+        url: "https://youtube.com/@stacklearner",
+        description: "অপারেটর ও এক্সপ্রেশন অংশ।",
       },
     ],
   },
@@ -636,16 +626,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "freeCodeCamp",
-        title: "JavaScript Loops & Conditionals (if/else, switch, for/while)",
-        url: "https://youtu.be/PkZNo7MFNFg",
-        description: "",
+        channel: "Anisul Islam",
+        title: "JavaScript Bangla Tutorial (Conditionals & Loops)",
+        url: "https://youtube.com/@anisul-islam",
+        description: "if/else, switch, for/while অংশ দেখুন।",
       },
       {
-        channel: "Traversy Media",
-        title: "JavaScript Loops Tutorial",
-        url: "https://youtu.be/s9wW2PpJsmQ",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know",
+        url: "https://youtube.com/@stacklearner",
+        description: "কন্ডিশন ও লুপ নিয়ে বিস্তারিত।",
       },
     ],
   },
@@ -697,16 +687,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "The Net Ninja",
-        title: "JavaScript Functions (পুরো প্লেলিস্ট)",
-        url: "https://youtu.be/FOD408a0EzU",
-        description: "",
+        channel: "Learn with Sumit – LWS",
+        title: "JavaScript Bangla Tutorial for Beginners",
+        url: "https://lwsbd.link/startjs",
+        description: "ফাংশন অংশ দেখুন।",
       },
       {
-        channel: "Traversy Media",
-        title: "JavaScript Functions Crash Course",
-        url: "https://youtu.be/j1gWpzvCiqI",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know",
+        url: "https://youtube.com/@stacklearner",
+        description: "ফাংশন নিয়ে বিস্তারিত।",
       },
     ],
   },
@@ -758,16 +748,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "Web Dev Simplified",
-        title: "JavaScript Array Methods (map, filter, reduce)",
-        url: "https://youtu.be/R8rmfD9Y5-c",
-        description: "",
+        channel: "Anisul Islam",
+        title: "JavaScript Array Methods",
+        url: "https://youtube.com/@anisul-islam",
+        description: "অ্যারে ও অ্যারে মেথড অংশ দেখুন।",
       },
       {
-        channel: "The Net Ninja",
-        title: "JavaScript Arrays (প্লেলিস্টের অ্যারে অংশ)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know",
+        url: "https://youtube.com/@stacklearner",
+        description: "map, filter, reduce নিয়ে বিস্তারিত।",
       },
     ],
   },
@@ -819,16 +809,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "The Net Ninja",
-        title: "JavaScript Objects",
-        url: "https://youtu.be/X0ipw1k7ygU",
-        description: "",
+        channel: "Learn with Sumit – LWS",
+        title: "JavaScript Bangla Tutorial (Objects)",
+        url: "https://lwsbd.link/startjs",
+        description: "অবজেক্ট অংশ দেখুন।",
       },
       {
-        channel: "Traversy Media",
-        title: "JavaScript Object Basics",
-        url: "https://youtu.be/7c4Vp6R5pEY",
-        description: "",
+        channel: "Stack Learner",
+        title: "JS All You Need to Know",
+        url: "https://youtube.com/@stacklearner",
+        description: "অবজেক্ট ও মেথড নিয়ে বিস্তারিত।",
       },
     ],
   },
@@ -880,16 +870,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "Traversy Media",
-        title: "JavaScript DOM Crash Course (পুরো প্লেলিস্ট)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
+        channel: "Stack Learner",
+        title: "100+ DOM Projects in Bangla",
+        url: "https://github.com/mrhm-dev/100-plus-dom-projects",
+        description: "প্রতিটি প্রজেক্টের ভিডিও ও সোর্স কোড। DOM শেখার জন্য সেরা রিসোর্স।",
       },
       {
-        channel: "freeCodeCamp",
-        title: "DOM Manipulation",
-        url: "https://youtu.be/5fb2aPlgoys",
-        description: "",
+        channel: "Learn with Sumit – LWS",
+        title: "সহজ বাংলায় DOM ক্র্যাশ কোর্স",
+        url: "https://www.udemy.com/course/dom-crash-course-in-bangla/",
+        description: "DOM-এর A-Z শেখার জন্য ছোট কিন্তু প্যাকড কোর্স।",
       },
     ],
   },
@@ -946,16 +936,10 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "The Net Ninja",
-        title: "ES6 Tutorial (destructuring, spread, modules, promises)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
-      },
-      {
-        channel: "Traversy Media",
-        title: "JavaScript ES6 Features",
-        url: "https://youtu.be/NCwa_xi0Uuc",
-        description: "",
+        channel: "Learn with Sumit – LWS",
+        title: "JavaScript ES6 Tutorial",
+        url: "https://lwsbd.link/startjs",
+        description: "Destructuring, spread, module সহ আধুনিক জাভাস্ক্রিপ্ট।",
       },
     ],
   },
@@ -1012,16 +996,16 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "Traversy Media",
-        title: "Async JavaScript Crash Course (callbacks, promises, async/await)",
-        url: "https://youtu.be/_8gHHBlbziw",
-        description: "",
+        channel: "Stack Learner",
+        title: "Async JavaScript",
+        url: "https://youtube.com/@stacklearner",
+        description: "Promise, async/await, API কল নিয়ে বিস্তারিত।",
       },
       {
-        channel: "Web Dev Simplified",
-        title: "JavaScript Promises & Async/Await",
-        url: "https://youtu.be/DHvZLI7Db8E",
-        description: "",
+        channel: "Learn with Sumit – LWS",
+        title: "ES6 Tutorial (Promises & Async/Await)",
+        url: "https://lwsbd.link/startjs",
+        description: "অ্যাসিনক্রোনাস জাভাস্ক্রিপ্ট অংশ দেখুন।",
       },
     ],
   },
@@ -1078,20 +1062,13 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "Web Dev Simplified",
-        title: "JavaScript Event Listeners",
-        url: "https://youtu.be/7UstS0hsHgI",
-        description: "",
-      },
-      {
-        channel: "The Net Ninja",
-        title: "LocalStorage & Event Delegation (প্লেলিস্টের শেষের দিকে)",
-        url: "https://youtube.com/playlist?list=PL4cUxeGkcC9i9Ae2D9Ee1RvylH38dKuET",
-        description: "",
+        channel: "Stack Learner",
+        title: "100+ DOM Projects (Event Handling)",
+        url: "https://github.com/mrhm-dev/100-plus-dom-projects",
+        description: "DOM প্রজেক্টের মাধ্যমেই ইভেন্ট হ্যান্ডলিং শিখে ফেলবেন।",
       },
     ],
   },
-  // New Day 11: Algorithms & Data Structures
   {
     day: 11,
     topic: "Algorithms & Data Structures Fundamentals",
@@ -1149,16 +1126,10 @@ const roadmapData = [
     ],
     youtube: [
       {
-        channel: "freeCodeCamp",
-        title: "JavaScript Data Structures (stack, queue, linked list)",
-        url: "https://youtu.be/t2CEgPsws3U",
-        description: "",
-      },
-      {
-        channel: "freeCodeCamp",
-        title: "JavaScript Algorithms (sorting, searching)",
-        url: "https://youtube.com/playlist?list=PLWKjhJtqVAbkso-IbgiiP48n-O-JQA9PJ",
-        description: "",
+        channel: "Stack Learner",
+        title: "Advanced JavaScript Topics",
+        url: "https://youtube.com/@stacklearner",
+        description: "ডেটা স্ট্রাকচার ও অ্যালগরিদমের জন্য অ্যাডভান্সড কন্টেন্ট।",
       },
     ],
   },
@@ -1606,7 +1577,7 @@ export default function JavaScriptRoadmap() {
       <div className="mb-8">
         <div className="flex flex-col gap-4 mb-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className={`text-4xl font-bold ${getTextColor("heading")}`}>
-            📚 10‑Day JavaScript Roadmap
+            📚 11‑Day JavaScript Roadmap (বাংলা টিউটোরিয়াল সহ)
           </h2>
           <div className="flex flex-wrap items-center gap-3">
             {/* Font size controls */}
@@ -1768,7 +1739,7 @@ export default function JavaScriptRoadmap() {
               <span className="font-bold">New!</span> Each project now has <span className="font-bold">💡 Hint</span> and <span className="font-bold">🔍 Solution</span> buttons to help you when you're stuck.
             </li>
             <li>
-              <span className="font-bold">New!</span> Each day now has a <span className="font-bold">📺 Recommended Tutorials</span> section with curated YouTube links.
+              <span className="font-bold">New!</span> Each day now has a <span className="font-bold">📺 Recommended Tutorials</span> section with curated YouTube links (বাংলা টিউটোরিয়াল).
             </li>
             <li>Your progress and deadlines are saved automatically.</li>
             <li>
@@ -2155,7 +2126,7 @@ export default function JavaScriptRoadmap() {
                       <h4 className={`${getSubheadingSize()} font-semibold mb-3 flex items-center gap-2 ${getTextColor("heading")}`}>
                         <span className={`p-1 rounded ${
                           bgTheme === "dark" ? "bg-red-800 text-red-200" : "bg-red-100 text-red-700"
-                        }`}>📺</span> Recommended Tutorials
+                        }`}>📺</span> প্রস্তাবিত বাংলা টিউটোরিয়াল
                       </h4>
                       <div
                         style={{

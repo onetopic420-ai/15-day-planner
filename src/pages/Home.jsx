@@ -1,100 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
-  TrashIcon,
   CheckCircleIcon,
-  PlayIcon,
-  PauseIcon,
-  ArrowPathIcon,
-  Cog6ToothIcon,
   SunIcon,
   MoonIcon,
-  PencilSquareIcon,
 } from "@heroicons/react/24/outline";
-
-// ---------- দ্বিভাষিক কোটের তালিকা (ইংরেজি + বাংলা অনুবাদ) ----------
-const bilingualQuotes = [
-  {
-    english: "The secret of getting ahead is getting started.",
-    bangla: "এগিয়ে যাওয়ার রহস্য হলো শুরু করে দেওয়া।",
-    author: "Mark Twain",
-  },
-  {
-    english: "It always seems impossible until it’s done.",
-    bangla: "কাজ শেষ না হওয়া পর্যন্ত সবকিছুই অসম্ভব মনে হয়।",
-    author: "Nelson Mandela",
-  },
-  {
-    english: "Don’t watch the clock; do what it does. Keep going.",
-    bangla: "ঘড়ি দেখো না; ঘড়ি যা করে তাই করো। চলতে থাকো।",
-    author: "Sam Levenson",
-  },
-  {
-    english: "The way to get started is to quit talking and begin doing.",
-    bangla: "শুরু করার উপায় হলো কথা বন্ধ করে কাজ শুরু করা।",
-    author: "Walt Disney",
-  },
-  {
-    english: "Your time is limited, so don’t waste it living someone else’s life.",
-    bangla: "তোমার সময় সীমিত, তাই অন্যের জীবনযাপন করে সময় নষ্ট করো না।",
-    author: "Steve Jobs",
-  },
-  {
-    english: "The future depends on what you do today.",
-    bangla: "ভবিষ্যৎ নির্ভর করে আজ তুমি কী করো তার ওপর।",
-    author: "Mahatma Gandhi",
-  },
-  {
-    english: "It does not matter how slowly you go as long as you do not stop.",
-    bangla: "তুমি কত ধীরে যাচ্ছ তা গুরুত্বপূর্ণ নয়, যতক্ষণ না থামছ।",
-    author: "Confucius",
-  },
-  {
-    english: "You don’t have to be great to start, but you have to start to be great.",
-    bangla: "শুরু করার জন্য মহান হওয়া জরুরি না, কিন্তু মহান হওয়ার জন্য শুরু করা জরুরি।",
-    author: "Zig Ziglar",
-  },
-  {
-    english: "The only way to do great work is to love what you do.",
-    bangla: "মহান কাজ করার একমাত্র উপায় হলো যা করো তা ভালোবাসা।",
-    author: "Steve Jobs",
-  },
-  {
-    english: "Believe you can and you're halfway there.",
-    bangla: "বিশ্বাস করো তুমি পারবে, তাহলে অর্ধেক পথ পেরিয়ে এসেছ।",
-    author: "Theodore Roosevelt",
-  },
-  {
-    english: "Start where you are. Use what you have. Do what you can.",
-    bangla: "যেখানে আছ সেখান থেকে শুরু করো। যা আছে তাই ব্যবহার করো। যা পারো তাই করো।",
-    author: "Arthur Ashe",
-  },
-  {
-    english: "Little by little, one travels far.",
-    bangla: "আস্তে আস্তে, একটু একটু করে দূর যাওয়া যায়।",
-    author: "J.R.R. Tolkien",
-  },
-  {
-    english: "The best time to plant a tree was 20 years ago. The second best time is now.",
-    bangla: "গাছ লাগানোর সবচেয়ে ভালো সময় ছিল ২০ বছর আগে। দ্বিতীয় ভালো সময় হলো এখন।",
-    author: "Chinese Proverb",
-  },
-  {
-    english: "You are never too old to set another goal or to dream a new dream.",
-    bangla: "নতুন লক্ষ্য নির্ধারণ বা নতুন স্বপ্ন দেখার জন্য তুমি কখনোই বেশি বয়স্ক নও।",
-    author: "C.S. Lewis",
-  },
-  {
-    english: "If you want to lift yourself up, lift up someone else.",
-    bangla: "নিজেকে উপরে তুলতে চাইলে অন্যকে উপরে তোলো।",
-    author: "Booker T. Washington",
-  },
-];
-
-// ---------- ফিক্সড বাংলা কোট (আপনার দেওয়া) ----------
-const fixedBanglaQuote = {
-  text: "স্বপ্ন দেখো, বিশ্বাস রাখো, কাজ করে যাও ইনশাআল্লাহ সফলতা পাবে",
-  author: "অজানা",
-};
 
 // ---------- ইউনিক আইডি জেনারেটর ----------
 const generateId = () => {
@@ -119,6 +28,19 @@ const saveState = (key, value) => {
   } catch {}
 };
 
+// ---------- স্থানীয় তারিখ ফরম্যাট হেল্পার ----------
+const getLocalDateStr = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const parseLocalDate = (dateStr) => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
 // ---------- localStorage ব্যবহারের হিসাব ----------
 const getLocalStorageUsage = () => {
   const keys = Object.keys(localStorage);
@@ -127,7 +49,6 @@ const getLocalStorageUsage = () => {
 
   keys.forEach((key) => {
     const value = localStorage.getItem(key) || "";
-    // আন্দাজ করা বাইট সাইজ (UTF-8 বাইট, বাস্তবে এটি একটু কম বেশি হতে পারে)
     const keyBytes = new Blob([key]).size;
     const valueBytes = new Blob([value]).size;
     const bytes = keyBytes + valueBytes;
@@ -138,92 +59,14 @@ const getLocalStorageUsage = () => {
   return { totalBytes, details };
 };
 
-// ---------- কাস্টম টাইমার হুক ----------
-const useTimer = (initialMode, settings, onComplete) => {
-  const [mode, setMode] = useState(initialMode);
-  const [minutes, setMinutes] = useState(settings[mode]);
-  const [seconds, setSeconds] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-  const [pomodoroCount, setPomodoroCount] = useState(0);
-
-  useEffect(() => {
-    setMinutes(settings[mode]);
-    setSeconds(0);
-    setIsRunning(false);
-  }, [mode, settings]);
-
-  const resetTimer = useCallback(() => {
-    setIsRunning(false);
-    setSeconds(0);
-    setMinutes(settings[mode]);
-  }, [mode, settings]);
-
-  const startTimer = useCallback(() => {
-    if (minutes === 0 && seconds === 0) {
-      setMinutes(settings[mode]);
-      setSeconds(0);
-    }
-    setIsRunning(true);
-  }, [minutes, seconds, mode, settings]);
-
-  const pauseTimer = useCallback(() => setIsRunning(false), []);
-
-  const switchMode = useCallback((newMode) => {
-    if (newMode === mode) return;
-    setMode(newMode);
-  }, [mode]);
-
-  useEffect(() => {
-    let interval;
-    if (isRunning) {
-      interval = setInterval(() => {
-        setSeconds((prev) => {
-          if (prev > 0) return prev - 1;
-          setMinutes((m) => {
-            if (m === 0) {
-              setIsRunning(false);
-              return 0;
-            }
-            return m - 1;
-          });
-          return 59;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [isRunning]);
-
-  useEffect(() => {
-    if (minutes === 0 && seconds === 0 && isRunning) {
-      setIsRunning(false);
-      if (onComplete) {
-        onComplete(mode, pomodoroCount, setPomodoroCount, switchMode);
-      }
-    }
-  }, [minutes, seconds, isRunning, mode, pomodoroCount, onComplete, switchMode]);
-
-  const adjustMinutes = useCallback(
-    (delta) => {
-      if (isRunning) return;
-      const newMinutes = Math.min(60, Math.max(1, minutes + delta));
-      setMinutes(newMinutes);
-      setSeconds(0);
-    },
-    [isRunning, minutes]
-  );
-
-  return {
-    mode,
-    minutes,
-    seconds,
-    isRunning,
-    pomodoroCount,
-    startTimer,
-    pauseTimer,
-    resetTimer,
-    switchMode,
-    adjustMinutes,
-  };
+const getStreakMessage = (streak) => {
+  if (streak === 0) return "আজই শুরু করুন, আপনার লক্ষ্যের কাছাকাছি পৌঁছান! 💪";
+  if (streak >= 100) return "💯 টানা ১০০ দিন! আপনি কিংবদন্তি! 🌟";
+  if (streak >= 30) return "🌟 টানা ১ মাস! আপনি অদম্য! 🏆";
+  if (streak >= 15) return "🏆 টানা ১৫ দিন! আপনি একজন সত্যিকারের যোদ্ধা! 🔥";
+  if (streak >= 7) return "🎉 টানা ১ সপ্তাহ! অসাধারণ! 🚀";
+  if (streak >= 1) return `🔥 টানা ${streak} দিন সফল! এগিয়ে চলুন!`;
+  return "আজই শুরু করুন, আপনার লক্ষ্যের কাছাকাছি পৌঁছান! 💪";
 };
 
 export default function Home() {
@@ -238,232 +81,222 @@ export default function Home() {
     }
   }, [darkMode]);
 
-  // টাইমার সেটিংস
-  const [settings, setSettings] = useState(() =>
-    loadState("timerSettings", {
-      pomodoro: 25,
-      shortBreak: 5,
-      longBreak: 15,
-    })
+  // ---------- দৈনিক ৩টি টাস্কের জন্য স্টেট ----------
+  const [dailyTasks, setDailyTasks] = useState(() =>
+    loadState("dailyTasks", {})
   );
-  const [showSettings, setShowSettings] = useState(false);
-  const [tempSettings, setTempSettings] = useState(settings);
 
-  // টাস্ক স্টেট
-  const [tasks, setTasks] = useState(() => loadState("tasks", []));
-  const [newTaskTitle, setNewTaskTitle] = useState("");
-  const [newTaskDesc, setNewTaskDesc] = useState("");
-
-  // এডিট মডাল স্টেট
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editingTaskId, setEditingTaskId] = useState(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editDesc, setEditDesc] = useState("");
-
-  // হিস্টোরি
+  // হিস্টোরি (সময়ভিত্তিক)
   const [history, setHistory] = useState(() => loadState("history", []));
 
   // স্ট্যাটিস্টিক্স
   const [stats, setStats] = useState(() =>
-    loadState("stats", { totalPomodoros: 0, totalTasks: 0, daily: {} })
+    loadState("stats", { totalTasks: 0, daily: {} })
   );
-
-  // ---------- দ্বিভাষিক কোট (ইংরেজি + বাংলা) ----------
-  // প্রতিবার রিফ্রেশ/লগইনে র্যান্ডম কোট দেখাবে
-  const [bilingualQuote, setBilingualQuote] = useState(() => {
-    const randomIndex = Math.floor(Math.random() * bilingualQuotes.length);
-    return bilingualQuotes[randomIndex];
-  });
-
-  // রিফ্রেশ বাটনের জন্য র্যান্ডম কোট ফাংশন
-  const refreshBilingualQuote = () => {
-    const randomIndex = Math.floor(Math.random() * bilingualQuotes.length);
-    setBilingualQuote(bilingualQuotes[randomIndex]);
-  };
 
   // লোকালস্টোরেজে সেভ
-  useEffect(() => saveState("tasks", tasks), [tasks]);
+  useEffect(() => saveState("dailyTasks", dailyTasks), [dailyTasks]);
   useEffect(() => saveState("history", history), [history]);
   useEffect(() => saveState("stats", stats), [stats]);
-  useEffect(() => saveState("timerSettings", settings), [settings]);
 
-  // হিস্টোরি এন্ট্রি যোগ
-  const addHistoryEntry = useCallback((entry) => {
-    setHistory((prev) => [entry, ...prev]);
-    setStats((prev) => {
-      const today = new Date().toISOString().split("T")[0];
-      const newDaily = { ...prev.daily };
-      if (!newDaily[today]) {
-        newDaily[today] = { pomodoros: 0, tasks: 0 };
+  // -------------------- তারিখ রিয়েল-টাইম আপডেট --------------------
+  const [todayStr, setTodayStr] = useState(() => {
+    const now = new Date();
+    return now.toLocaleDateString('en-CA');
+  });
+
+  useEffect(() => {
+    // প্রতি মিনিটে তারিখ চেক করুন
+    const interval = setInterval(() => {
+      const newDateStr = new Date().toLocaleDateString('en-CA');
+      setTodayStr(prev => (prev !== newDateStr ? newDateStr : prev));
+    }, 60000); // ৬০ সেকেন্ড
+
+    // ট্যাব সক্রিয় হলে আপডেট করুন
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        const newDateStr = new Date().toLocaleDateString('en-CA');
+        setTodayStr(prev => (prev !== newDateStr ? newDateStr : prev));
       }
-      if (entry.type === "pomodoro") {
-        newDaily[today].pomodoros += 1;
-      } else if (entry.type === "task") {
-        newDaily[today].tasks += 1;
-      }
-      return {
-        totalPomodoros:
-          prev.totalPomodoros + (entry.type === "pomodoro" ? 1 : 0),
-        totalTasks: prev.totalTasks + (entry.type === "task" ? 1 : 0),
-        daily: newDaily,
-      };
-    });
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
+  // -----------------------------------------------------------------
 
-  // টাইমার কমপ্লিট কলব্যাক
-  const handleTimerComplete = useCallback(
-    (completedMode, currentCount, setPomodoroCount, switchModeFunc) => {
-      if (completedMode === "pomodoro") {
-        const newCount = currentCount + 1;
-        setPomodoroCount(newCount);
-        addHistoryEntry({
-          id: generateId(),
-          type: "pomodoro",
-          duration: settings.pomodoro,
-          completedAt: new Date().toISOString(),
-        });
-        if (Notification.permission === "granted") {
-          new Notification("🍅 Pomodoro finished! Time for a break.");
-        }
-        if (newCount % 4 === 0) {
-          switchModeFunc("longBreak");
-        } else {
-          switchModeFunc("shortBreak");
-        }
-      } else {
-        addHistoryEntry({
-          id: generateId(),
-          type: completedMode,
-          completedAt: new Date().toISOString(),
-        });
-        switchModeFunc("pomodoro");
-        if (completedMode === "shortBreak" || completedMode === "longBreak") {
-          if (Notification.permission === "granted") {
-            new Notification("⏰ Break finished! Back to work.");
-          }
-        }
-      }
-    },
-    [addHistoryEntry, settings]
+  // -------------------- ইতিহাস ৩৬৫ দিনের মধ্যে সীমিত রাখা --------------------
+  // একটি ফাংশন যা শুধু গত ৩৬৫ দিনের এন্ট্রি রাখে
+  const pruneHistory = (entries, referenceDateStr = todayStr) => {
+    const cutoffDate = parseLocalDate(referenceDateStr);
+    cutoffDate.setDate(cutoffDate.getDate() - 365); // ৩৬৫ দিন আগে
+    return entries.filter(entry => {
+      if (!entry.date) return false; // নিরাপত্তা
+      const entryDate = parseLocalDate(entry.date);
+      return entryDate >= cutoffDate;
+    });
+  };
+
+  // প্রথম লোডে পুরোনো এন্ট্রি ছেঁটে ফেলা
+  useEffect(() => {
+    setHistory(prev => pruneHistory(prev));
+  }, []); // শুধু একবার
+
+  // নতুন এন্ট্রি যোগ করার সময় ছাঁটাই করা
+  const addHistoryEntry = (entry) => {
+    setHistory(prev => {
+      const newHistory = [entry, ...prev];
+      return pruneHistory(newHistory);
+    });
+  };
+  // -------------------------------------------------------------------------
+
+  // আজকের টাস্ক কমপ্লিশন স্ট্যাটাস
+  const todayTasks = useMemo(
+    () => dailyTasks[todayStr] || { coding: false, study: false, namaz: false },
+    [dailyTasks, todayStr]
   );
 
-  // টাইমার হুক
-  const {
-    mode,
-    minutes,
-    seconds,
-    isRunning,
-    startTimer,
-    pauseTimer,
-    resetTimer,
-    switchMode,
-    adjustMinutes,
-  } = useTimer("pomodoro", settings, handleTimerComplete);
+  // টাস্ক টগল হ্যান্ডলার (সমস্যা সমাধান করা হয়েছে)
+  const toggleTask = (taskName) => {
+    const newStatus = !todayTasks[taskName];
+    const taskText =
+      taskName === "coding"
+        ? "কোডিং"
+        : taskName === "study"
+        ? "পড়াশোনা"
+        : "নামাজ পড়া";
 
-  // টাস্ক অ্যাড
-  const addTask = (e) => {
-    e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-    setTasks((prev) => [
+    setDailyTasks((prev) => ({
       ...prev,
-      {
-        id: generateId(),
-        text: newTaskTitle,
-        description: newTaskDesc.trim() || "",
-        completed: false,
-        createdAt: new Date().toISOString(),
+      [todayStr]: {
+        ...prev[todayStr],
+        [taskName]: newStatus,
       },
-    ]);
-    setNewTaskTitle("");
-    setNewTaskDesc("");
-  };
+    }));
 
-  // টাস্ক টগল
-  const toggleTask = (id) => {
-    const task = tasks.find((t) => t.id === id);
-    if (task && !task.completed) {
-      addHistoryEntry({
+    if (newStatus) {
+      // টাস্ক সম্পন্ন হয়েছে: ইতিহাসে নতুন এন্ট্রি যোগ (ছাঁটাইসহ)
+      const newEntry = {
         id: generateId(),
         type: "task",
-        taskText: task.text,
+        taskText: taskText,
+        taskId: taskName,
         completedAt: new Date().toISOString(),
+        date: todayStr,
+      };
+      addHistoryEntry(newEntry); // ছাঁটাই করা সংস্করণ
+
+      setStats((prev) => {
+        const today = todayStr;
+        const newDaily = { ...prev.daily };
+        if (!newDaily[today]) {
+          newDaily[today] = { tasks: 0 };
+        }
+        newDaily[today].tasks += 1;
+        return {
+          totalTasks: prev.totalTasks + 1,
+          daily: newDaily,
+        };
+      });
+    } else {
+      // টাস্ক অসম্পন্ন করা হয়েছে: আজকের তারিখের matching এন্ট্রি মুছে ফেলা
+      setHistory((prev) =>
+        prev.filter(
+          (entry) => !(entry.taskId === taskName && entry.date === todayStr)
+        )
+      );
+
+      setStats((prev) => {
+        const today = todayStr;
+        const newDaily = { ...prev.daily };
+        if (newDaily[today]) {
+          newDaily[today].tasks = Math.max(0, newDaily[today].tasks - 1);
+        }
+        return {
+          totalTasks: Math.max(0, prev.totalTasks - 1),
+          daily: newDaily,
+        };
       });
     }
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-    );
   };
 
-  // টাস্ক ডিলিট
-  const deleteTask = (id) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  // এডিট মডাল খোলা
-  const openEditModal = (task) => {
-    setEditingTaskId(task.id);
-    setEditTitle(task.text);
-    setEditDesc(task.description || "");
-    setShowEditModal(true);
-  };
-
-  // এডিট সেভ
-  const saveEdit = () => {
-    if (!editTitle.trim()) {
-      setShowEditModal(false);
-      return;
-    }
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === editingTaskId
-          ? { ...t, text: editTitle, description: editDesc.trim() || "" }
-          : t
-      )
-    );
-    setShowEditModal(false);
-    setEditingTaskId(null);
-    setEditTitle("");
-    setEditDesc("");
-  };
-
-  // হিস্টোরি ক্লিয়ার
+  // হিস্টোরি ক্লিয়ার (সম্পূর্ণ মুছতে চাইলে)
   const clearHistory = () => setHistory([]);
 
-  // টাইমার ফরম্যাট
-  const formatTime = (mins, secs) =>
-    `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  // streak এবং মোট সফল দিন গণনা
+  const { streak, totalSuccess } = useMemo(() => {
+    let streakCount = 0;
+    const today = new Date();
+    for (let i = 0; i < 365; i++) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateStr = getLocalDateStr(date);
+      const tasks = dailyTasks[dateStr];
+      if (tasks?.coding && tasks?.study && tasks?.namaz) {
+        streakCount++;
+      } else {
+        break;
+      }
+    }
 
-  // তারিখ ফরম্যাট
-  const formatDate = (isoString) => {
+    let successCount = 0;
+    Object.values(dailyTasks).forEach((tasks) => {
+      if (tasks?.coding && tasks?.study && tasks?.namaz) {
+        successCount++;
+      }
+    });
+
+    return { streak: streakCount, totalSuccess: successCount };
+  }, [dailyTasks]);
+
+  // তারিখ ফরম্যাট (সময়ভিত্তিক ইতিহাসের জন্য)
+  const formatTime = (isoString) => {
     const date = new Date(isoString);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  // গত ৭ দিনের ডেটা
-  const last7Days = useMemo(() => {
+  // বাংলা তারিখ ফরম্যাট
+  const formatBengaliDate = (dateStr) => {
+    const date = parseLocalDate(dateStr);
+    const weekdays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'];
+    const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+    const weekday = weekdays[date.getDay()];
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    return `${weekday} ${day} ${month}`;
+  };
+
+  // গত ৭ দিনের তারিখ ও টাস্ক ডেটা
+  const last7DaysData = useMemo(() => {
     const days = [];
-    for (let i = 6; i >= 0; i--) {
+    for (let i = 0; i <= 6; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split("T")[0];
-      const dayData = stats.daily[dateStr] || { pomodoros: 0, tasks: 0 };
-      days.push({ date: dateStr, ...dayData });
+      const dateStr = getLocalDateStr(d);
+      const tasks = dailyTasks[dateStr] || { coding: false, study: false, namaz: false };
+      days.push({ date: dateStr, ...tasks });
     }
     return days;
-  }, [stats.daily]);
+  }, [dailyTasks]);
 
-  // নোটিফিকেশন পারমিশন
-  useEffect(() => {
-    if (Notification.permission === "default") {
-      Notification.requestPermission();
-    }
-  }, []);
+  const last7DaysChart = useMemo(() => {
+    return last7DaysData.map((day) => ({
+      date: day.date,
+      tasks: (day.coding ? 1 : 0) + (day.study ? 1 : 0) + (day.namaz ? 1 : 0),
+    }));
+  }, [last7DaysData]);
 
-  // localStorage ব্যবহারের হিসাব
-  const storageUsage = useMemo(() => {
-    return getLocalStorageUsage();
-  }, [tasks, history, stats, settings, darkMode]); // যেকোনো পরিবর্তনে আপডেট হবে
+  const completedCount = Object.values(todayTasks).filter(Boolean).length;
+  const missedTasks = [];
+  if (!todayTasks.coding) missedTasks.push("কোডিং");
+  if (!todayTasks.study) missedTasks.push("পড়াশোনা");
+  if (!todayTasks.namaz) missedTasks.push("নামাজ পড়া");
 
+  const storageUsage = useMemo(() => getLocalStorageUsage(), [dailyTasks, history, stats]); // darkMode সরানো হয়েছে
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -472,22 +305,22 @@ export default function Home() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  // স্টোরেজ ডিটেলস টগল করার জন্য স্টেট
   const [showStorageDetails, setShowStorageDetails] = useState(false);
+  const streakMessage = getStreakMessage(streak);
 
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
         darkMode
           ? "dark bg-gray-900"
-          : "bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50"
+          : "bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100"
       }`}
     >
-      {/* হেডার (ডার্ক মোড ও সেটিংস) */}
-      <div className="max-w-7xl mx-auto p-4 flex justify-end gap-2">
+      {/* হেডার - শুধু ডার্ক মোড বাটন */}
+      <div className="flex justify-end p-4 mx-auto max-w-7xl">
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className="p-2 rounded-full bg-white/30 dark:bg-gray-800/30 backdrop-blur-sm shadow-md hover:scale-110 transition-transform"
+          className="p-2 transition-transform rounded-full shadow-md bg-white/60 dark:bg-gray-800/60 backdrop-blur-md hover:scale-110"
           aria-label="Toggle dark mode"
         >
           {darkMode ? (
@@ -496,400 +329,323 @@ export default function Home() {
             <MoonIcon className="w-6 h-6 text-gray-700" />
           )}
         </button>
-        <button
-          onClick={() => {
-            setTempSettings(settings);
-            setShowSettings(true);
-          }}
-          className="p-2 rounded-full bg-white/30 dark:bg-gray-800/30 backdrop-blur-sm shadow-md hover:scale-110 transition-transform"
-          aria-label="Settings"
-        >
-          <Cog6ToothIcon className="w-6 h-6 text-gray-700 dark:text-gray-300" />
-        </button>
       </div>
 
-      {/* ---------- মোটিভেশনাল কোট ব্যানার (কেন্দ্রীভূত, রিফ্রেশ বাটন নিচে) ---------- */}
-      <div className="max-w-7xl mx-auto px-4 mb-4">
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-white/50 dark:border-gray-700">
-          {/* উপরের অংশ: দ্বিভাষিক কোট (প্রতি রিফ্রেশে র্যান্ডম) */}
-          <div className="flex flex-col items-center text-center">
-            <p className="text-lg font-medium text-gray-800 dark:text-white italic">
-              “{bilingualQuote.english}”
-            </p>
-            <p className="text-base text-gray-700 dark:text-gray-300 mt-2">
-              “{bilingualQuote.bangla}”
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              — {bilingualQuote.author}
-            </p>
-            <button
-              onClick={refreshBilingualQuote}
-              className="mt-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
-              aria-label="New quote"
-            >
-              <ArrowPathIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </button>
-          </div>
-
-          {/* নিচের অংশ: ফিক্সড বাংলা কোট (কেন্দ্রীভূত) */}
-          <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
-            <p className="text-lg font-medium text-gray-800 dark:text-white">
-              “{fixedBanglaQuote.text}”
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              — {fixedBanglaQuote.author}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* সেটিংস মোডাল */}
-      {showSettings && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-md w-full">
-            <h3 className="text-xl font-bold mb-4 dark:text-white">
-              Timer Settings
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium dark:text-gray-300">
-                  Pomodoro (minutes)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="60"
-                  value={tempSettings.pomodoro}
-                  onChange={(e) =>
-                    setTempSettings({
-                      ...tempSettings,
-                      pomodoro: parseInt(e.target.value) || 1,
-                    })
-                  }
-                  className="w-full border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white"
-                />
+      {/* মূল গ্রিড (দুই কলাম) */}
+      <div className="grid grid-cols-1 gap-6 p-4 mx-auto lg:grid-cols-2 max-w-7xl">
+        {/* কলাম ১: প্রেরণাদায়ক বার্তা + আজকের কাজের কার্ড */}
+        <div className="p-6 transition-shadow border shadow-xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-md rounded-3xl border-white/40 dark:border-gray-700/40 hover:shadow-2xl">
+          {/* প্রেরণাদায়ক বার্তা - কাজের সংখ্যা অনুযায়ী */}
+          {completedCount === 0 && (
+            <div className="p-8 mb-8 text-center transition-all duration-500 border-2 border-red-400 shadow-2xl bg-gradient-to-br from-red-600 to-red-800 rounded-3xl hover:scale-[1.02]">
+              <p className="mb-3 text-4xl font-black text-white drop-shadow-2xl animate-pulse">
+                ⏳ সময় কি আপনার জন্য থমকে আছে?
+              </p>
+              <p className="mb-4 text-2xl font-bold text-red-100">
+                আজকের দিনটি আপনার জীবন থেকে চিরতরে হারিয়ে যাচ্ছে!
+              </p>
+              <div className="p-5 my-6 leading-relaxed border-l-8 border-white rounded-r-2xl bg-white/20 backdrop-blur-lg">
+                <p className="text-xl italic font-medium text-white/90">
+                  "মৃত্যু বলে দেবে না সে কখন আসবে, কিন্তু প্রতিটি হারানো সেকেন্ড বলে দিচ্ছে—আপনি পিছিয়ে পড়ছেন।"
+                </p>
               </div>
-              <div>
-                <label className="block text-sm font-medium dark:text-gray-300">
-                  Short Break (minutes)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="30"
-                  value={tempSettings.shortBreak}
-                  onChange={(e) =>
-                    setTempSettings({
-                      ...tempSettings,
-                      shortBreak: parseInt(e.target.value) || 1,
-                    })
-                  }
-                  className="w-full border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white"
-                />
+              <div className="p-4 my-4 rounded-xl bg-black/30">
+                <p className="mb-3 text-2xl font-bold text-yellow-300 underline">
+                  যে শূন্যতাগুলো পূরণ করা জরুরি:
+                </p>
+                <ul className="space-y-3 text-2xl text-white">
+                  {missedTasks.map((task, i) => (
+                    <li key={i} className="flex items-center justify-center gap-3 font-bold">
+                      <span className="text-red-300">✘</span> {task}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div>
-                <label className="block text-sm font-medium dark:text-gray-300">
-                  Long Break (minutes)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="60"
-                  value={tempSettings.longBreak}
-                  onChange={(e) =>
-                    setTempSettings({
-                      ...tempSettings,
-                      longBreak: parseInt(e.target.value) || 1,
-                    })
-                  }
-                  className="w-full border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white"
-                />
-              </div>
+              <p className="mt-6 text-xl leading-relaxed text-white/90">
+                **নামাজ** ছাড়া আত্মার কোনো শান্তি নেই, **পড়াশোনা** ছাড়া আপনার কোনো পরিচয় নেই, আর **কোডিং** ছাড়া আপনার কোনো ভবিষ্যৎ নেই। 
+                এখনই উঠে দাঁড়ান, ওযু করুন বা ল্যাপটপ খুলুন—নিজেকে প্রমাণ করার সময় এখনই!
+              </p>
             </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <button
-                onClick={() => setShowSettings(false)}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-600 rounded-lg hover:bg-gray-300 transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  setSettings(tempSettings);
-                  setShowSettings(false);
-                }}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* এডিট টাস্ক মোডাল */}
-      {showEditModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-md w-full">
-            <h3 className="text-xl font-bold mb-4 dark:text-white">
-              Edit Task
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium dark:text-gray-300">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white"
-                />
+          {completedCount === 1 && (
+            <div className="p-8 mb-8 text-center transition-all border-2 border-orange-400 shadow-2xl bg-gradient-to-br from-orange-600 to-red-600 rounded-3xl hover:scale-[1.02]">
+              <p className="mb-3 text-4xl font-black text-white drop-shadow-lg">
+                ⚠️ শুরুটা ভালো, কিন্তু শেষটা কোথায়?
+              </p>
+              <p className="mb-4 text-xl font-semibold text-orange-100">
+                আপনি একটি ধাপ পার করেছেন, কিন্তু বাকি দুটি ছাড়া দিনটি "ব্যর্থ" হিসেবেই গণ্য হবে।
+              </p>
+              <div className="p-6 my-5 border bg-white/20 rounded-2xl border-white/30">
+                <p className="mb-3 text-2xl font-bold text-white">এখনও যা বাকি আছে:</p>
+                <ul className="grid grid-cols-1 gap-3 text-xl text-white">
+                  {missedTasks.map((task, i) => (
+                    <li key={i} className="py-2 rounded-lg bg-black/20">❌ {task}</li>
+                  ))}
+                </ul>
               </div>
-              <div>
-                <label className="block text-sm font-medium dark:text-gray-300">
-                  Description (optional)
-                </label>
-                <textarea
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  rows="3"
-                  className="w-full border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white resize-none"
-                />
+              <div className="p-6 my-5 border-l-8 border-yellow-300 shadow-inner bg-gradient-to-r from-yellow-500/30 to-amber-600/30 backdrop-blur-md rounded-2xl">
+                <p className="mb-2 text-2xl font-bold text-white drop-shadow-lg">
+                  🤔 একটু ভাবুন তো...
+                </p>
+                <p className="text-xl leading-relaxed text-white/90">
+                  যদি এটাই আপনার শেষ দিন হতো? স্রষ্টার সামনে দাঁড়ানোর প্রস্তুতি কি নিয়েছেন? 
+                  আপনার মা-বাবার স্বপ্নগুলো আপনার বইয়ের পাতার ভাঁজেই লুকিয়ে আছে।
+                </p>
               </div>
+              <p className="mt-4 text-xl italic leading-snug text-white">
+                {missedTasks.includes("নামাজ পড়া") && "নামাজ পড়লে মন শান্তি পাবে—এখনই পড়ে ফেলুন! "}
+                {missedTasks.includes("পড়াশোনা") && "একটু সময় দিলে ভবিষ্যতে অনেক দরজা খুলবে। "}
+                {missedTasks.includes("কোডিং") && "আজকের অলসতা আগামীকালের দারিদ্র্য ডেকে আনতে পারে। "}
+              </p>
+              <p className="mt-4 text-2xl font-black text-yellow-300 animate-bounce">দেরি করবেন না, এখনই কাজে ফিরুন!</p>
             </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-600 rounded-lg hover:bg-gray-300 transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={saveEdit}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* মূল গ্রিড (তিন কলাম) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-7xl mx-auto p-4">
-        {/* কলাম ১: টাস্ক ম্যানেজার */}
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-5 border border-white/50 dark:border-gray-700 hover:shadow-2xl transition-shadow">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-            <span className="bg-blue-500 text-white p-2 rounded-lg">📋</span>{" "}
-            Tasks
+          {completedCount === 2 && (
+            <div className="p-8 mb-8 text-center border-2 border-yellow-300 shadow-2xl bg-gradient-to-br from-yellow-500 via-orange-500 to-yellow-700 rounded-3xl hover:scale-[1.02]">
+              <p className="mb-2 text-5xl font-black text-white drop-shadow-lg">
+                🔥 মাত্র এক পা দূরে!
+              </p>
+              <p className="mb-4 text-2xl font-bold text-white">
+                আপনি আজ প্রায় জয়ী। কিন্তু একটি ছোট অবহেলা কি সব চেষ্টা মাটি করে দেবে?
+              </p>
+              <div className="p-8 my-4 border-4 border-dashed rounded-full bg-white/20 border-white/40">
+                <p className="text-3xl font-black text-white">
+                  অপেক্ষায় আছে: <span className="underline decoration-red-300">{missedTasks[0]}</span>
+                </p>
+              </div>
+              <p className="mt-6 text-xl font-medium leading-relaxed text-white">
+                {missedTasks[0] === "নামাজ পড়া" && "সবই তো করলেন, অথচ যিনি আপনাকে সৃষ্টি করেছেন তাঁর জন্য কি ৫ মিনিট সময় হবে না? নামাজই আপনার সেরা অর্জন। "}
+                {missedTasks[0] === "পড়াশোনা" && "আজকের পড়াটা শেষ করে ঘুমালে যে প্রশান্তি পাবেন, তা মোবাইল স্ক্রল করে পাবেন না। "}
+                {missedTasks[0] === "কোডিং" && "শেষ লজিকটা লিখে ফেলুন—একজন ইঞ্জিনিয়ার কখনো কাজ অসমাপ্ত রেখে হার মানে না। "}
+              </p>
+              <p className="mt-4 text-2xl font-bold text-black/80">
+                "শেষ ভালো যার, সব ভালো তার!"—প্রমাণ করুন আপনি পারবেন।
+              </p>
+            </div>
+          )}
+
+          {completedCount === 3 && (
+            <div className="p-10 mb-8 text-center border-2 border-green-300 shadow-2xl bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 rounded-3xl hover:scale-[1.02]">
+              <p className="mb-3 text-5xl font-black text-white drop-shadow-2xl animate-bounce">
+                🏆 আলহামদুলিল্লাহ! আপনি বিজয়ী!
+              </p>
+              <p className="mb-6 text-2xl font-bold text-green-50">
+                আজকের দিনটি আপনি সার্থক করেছেন। আপনি শুধু কাজ করেননি, নিজের ভবিষ্যৎ গড়েছেন।
+              </p>
+              <div className="relative p-6 my-4 italic text-white rounded-xl bg-white/20">
+                <span className="absolute top-0 left-0 text-5xl opacity-30">“</span>
+                <p className="text-2xl font-semibold">
+                  "আজকের পরিশ্রমই আগামীকালের সাফল্যের চাবিকাঠি।"
+                </p>
+                <span className="absolute bottom-0 right-0 text-5xl opacity-30">”</span>
+              </div>
+              <p className="mt-6 text-xl leading-relaxed text-white/90">
+                নামাজের নূর আপনার চেহারায় থাকুক, আর জ্ঞান থাকুক আপনার মস্তকে। 
+                এভাবেই প্রতিটি দিন জয় করুন। এখন আপনার প্রশান্তির ঘুমের সময়। <br />
+                <span className="font-bold text-yellow-300">আগামীকাল আবার দেখা হবে ইনশাআল্লাহ! 🚀</span>
+              </p>
+            </div>
+          )}
+
+          {/* আজকের কাজ শিরোনাম ও টাস্ক কার্ড */}
+          <h2 className="flex items-center gap-2 mb-6 text-3xl font-bold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
+            <span className="p-2 text-white bg-blue-500 rounded-xl">📋</span>{" "}
+            আজকের কাজ
           </h2>
-          <form onSubmit={addTask} className="flex flex-col gap-2 mb-6">
-            <input
-              type="text"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              placeholder="Task title..."
-              className="border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400/50 bg-white/70 dark:bg-gray-700 dark:text-white"
-            />
-            <textarea
-              value={newTaskDesc}
-              onChange={(e) => setNewTaskDesc(e.target.value)}
-              placeholder="Description (optional)"
-              rows="2"
-              className="border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400/50 bg-white/70 dark:bg-gray-700 dark:text-white resize-none"
-            />
-            <button
-              type="submit"
-              className="bg-blue-500 hover:bg-blue-600 text-white px-5 py-3 rounded-xl font-medium transition-all hover:scale-105 active:scale-95 shadow-md"
-            >
-              Add Task
-            </button>
-          </form>
 
-          <ul className="space-y-3 max-h-96 overflow-y-auto pr-1">
-            {tasks.map((task) => (
-              <li
-                key={task.id}
-                className="group flex items-start justify-between bg-white/70 dark:bg-gray-700/70 p-3 rounded-xl border border-gray-100 dark:border-gray-600 hover:border-blue-200 dark:hover:border-blue-700 transition-all"
-              >
-                <div className="flex items-start space-x-3 flex-1">
-                  <button
-                    onClick={() => toggleTask(task.id)}
-                    className="focus:outline-none mt-1"
-                    aria-label={task.completed ? "Mark incomplete" : "Mark complete"}
-                  >
-                    {task.completed ? (
-                      <CheckCircleIcon className="w-6 h-6 text-green-500 hover:scale-110 transition" />
-                    ) : (
-                      <div className="w-6 h-6 border-2 border-gray-300 dark:border-gray-500 rounded-full hover:border-blue-400 transition" />
-                    )}
-                  </button>
-                  <div className="flex-1">
-                    <span
-                      className={`${
-                        task.completed
-                          ? "line-through text-gray-400"
-                          : "text-gray-700 dark:text-gray-200"
-                      } font-medium break-words`}
-                    >
-                      {task.text}
-                    </span>
-                    {task.description && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 break-words">
-                        {task.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {!task.completed && (
-                    <button
-                      onClick={() => openEditModal(task)}
-                      className="text-blue-400 hover:text-blue-600"
-                      aria-label="Edit task"
-                    >
-                      <PencilSquareIcon className="w-5 h-5" />
-                    </button>
+          {/* ৩টি টাস্ক কার্ড */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {/* কোডিং কার্ড */}
+            <div className="relative overflow-hidden group">
+              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-blue-400/30 to-cyan-400/30 group-hover:opacity-100 rounded-2xl"></div>
+              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/40 dark:to-blue-800/40 backdrop-blur-sm rounded-2xl border border-blue-200 dark:border-blue-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
+                <span className="text-5xl filter drop-shadow-lg">💻</span>
+                <span className="text-xl font-bold text-gray-800 dark:text-white">কোডিং</span>
+                <button
+                  onClick={() => toggleTask("coding")}
+                  className="mt-2 focus:outline-none"
+                  aria-label={todayTasks.coding ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
+                >
+                  {todayTasks.coding ? (
+                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
+                  ) : (
+                    <div className="w-10 h-10 transition border-4 border-blue-300 rounded-full dark:border-blue-600 hover:border-blue-500 hover:scale-110" />
                   )}
-                  <button
-                    onClick={() => deleteTask(task.id)}
-                    className="text-red-400 hover:text-red-600"
-                    aria-label="Delete task"
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                </div>
-              </li>
-            ))}
-            {tasks.length === 0 && (
-              <p className="text-gray-400 dark:text-gray-500 text-center py-6">
-                ✨ No tasks yet.
+                </button>
+              </div>
+            </div>
+
+            {/* পড়াশোনা কার্ড */}
+            <div className="relative overflow-hidden group">
+              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-green-400/30 to-emerald-400/30 group-hover:opacity-100 rounded-2xl"></div>
+              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/40 dark:to-emerald-800/40 backdrop-blur-sm rounded-2xl border border-green-200 dark:border-green-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
+                <span className="text-5xl filter drop-shadow-lg">📚</span>
+                <span className="text-xl font-bold text-gray-800 dark:text-white">পড়াশোনা</span>
+                <button
+                  onClick={() => toggleTask("study")}
+                  className="mt-2 focus:outline-none"
+                  aria-label={todayTasks.study ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
+                >
+                  {todayTasks.study ? (
+                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
+                  ) : (
+                    <div className="w-10 h-10 transition border-4 border-green-300 rounded-full dark:border-green-600 hover:border-green-500 hover:scale-110" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* নামাজ পড়া কার্ড */}
+            <div className="relative overflow-hidden group">
+              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-orange-400/30 to-amber-400/30 group-hover:opacity-100 rounded-2xl"></div>
+              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-900/40 dark:to-amber-800/40 backdrop-blur-sm rounded-2xl border border-orange-200 dark:border-orange-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
+                <span className="text-5xl filter drop-shadow-lg">🕌</span>
+                <span className="text-xl font-bold text-gray-800 dark:text-white">নামাজ পড়া</span>
+                <button
+                  onClick={() => toggleTask("namaz")}
+                  className="mt-2 focus:outline-none"
+                  aria-label={todayTasks.namaz ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
+                >
+                  {todayTasks.namaz ? (
+                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
+                  ) : (
+                    <div className="w-10 h-10 transition border-4 border-orange-300 rounded-full dark:border-orange-600 hover:border-orange-500 hover:scale-110" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* কলাম ২: পরিসংখ্যান ও ইতিহাস */}
+        <div className="p-6 transition-shadow border shadow-xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-md rounded-3xl border-white/40 dark:border-gray-700/40 hover:shadow-2xl">
+          <h2 className="flex items-center gap-2 mb-6 text-3xl font-bold text-transparent bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text">
+            <span className="p-2 text-white bg-purple-500 rounded-xl">📊</span>{" "}
+            পরিসংখ্যান
+          </h2>
+
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="p-4 text-center shadow-inner bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 rounded-2xl">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">বর্তমান ধারা</p>
+              <p className="text-4xl font-bold text-yellow-700 dark:text-yellow-300">{streak} দিন</p>
+            </div>
+            <div className="p-4 text-center shadow-inner bg-gradient-to-br from-green-200 to-green-300 dark:from-green-800 dark:to-green-700 rounded-2xl">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">মোট সফল দিন</p>
+              <p className="text-4xl font-bold text-green-700 dark:text-green-300">{totalSuccess} দিন</p>
+            </div>
+          </div>
+
+          <div className="p-5 mb-6 text-center transition-transform transform shadow-lg bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl hover:scale-105">
+            <p className="text-xl font-bold text-white">{streakMessage}</p>
+            {streak === 0 && (
+              <p className="mt-2 text-sm text-white/80">
+                আজকের দিনটি সফল করে আপনার streak শুরু করুন!
               </p>
             )}
-          </ul>
-        </div>
-
-        {/* কলাম ২: পোমোডোরো টাইমার ও মোড সিলেক্টর */}
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-5 border border-white/50 dark:border-gray-700 hover:shadow-2xl transition-shadow">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-            <span className="bg-orange-500 text-white p-2 rounded-lg">⏳</span>{" "}
-            Timer
-          </h2>
-
-          {/* মোড সুইচার */}
-          <div className="flex justify-center gap-2 mb-6 relative">
-            {["pomodoro", "shortBreak", "longBreak"].map((m) => (
-              <button
-                key={m}
-                onClick={() => switchMode(m)}
-                className={`px-4 py-2 rounded-xl font-medium transition-all relative ${
-                  mode === m
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                }`}
-              >
-                {m === "pomodoro"
-                  ? "Pomodoro"
-                  : m === "shortBreak"
-                  ? "Short"
-                  : "Long"}
-                {mode === m && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-500 rounded-full" />
-                )}
-              </button>
-            ))}
           </div>
 
-          <div className="text-center">
-            <div className="text-7xl font-mono font-bold text-gray-800 dark:text-white mb-6">
-              {formatTime(minutes, seconds)}
-            </div>
-            <div className="flex justify-center gap-4 mb-6">
-              <button
-                onClick={() => adjustMinutes(-1)}
-                disabled={isRunning}
-                className="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-xl font-medium disabled:opacity-50 hover:bg-gray-200 transition"
-              >
-                -1 min
-              </button>
-              <button
-                onClick={() => adjustMinutes(1)}
-                disabled={isRunning}
-                className="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-xl font-medium disabled:opacity-50 hover:bg-gray-200 transition"
-              >
-                +1 min
-              </button>
-            </div>
-            <div className="flex justify-center gap-4">
-              {!isRunning ? (
-                <button
-                  onClick={startTimer}
-                  className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-all hover:scale-105 active:scale-95 shadow-md"
-                >
-                  <PlayIcon className="w-5 h-5" /> Start
-                </button>
-              ) : (
-                <button
-                  onClick={pauseTimer}
-                  className="flex items-center gap-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 text-gray-800 dark:text-white px-6 py-3 rounded-xl font-medium transition-all hover:scale-105 active:scale-95"
-                >
-                  <PauseIcon className="w-5 h-5" /> Pause
-                </button>
-              )}
-              <button
-                onClick={resetTimer}
-                className="flex items-center gap-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 text-gray-800 dark:text-white px-6 py-3 rounded-xl font-medium transition-all hover:scale-105 active:scale-95"
-              >
-                <ArrowPathIcon className="w-5 h-5" /> Reset
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* কলাম ৩: স্ট্যাটিস্টিক্স ও হিস্টোরি */}
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-5 border border-white/50 dark:border-gray-700 hover:shadow-2xl transition-shadow">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-            <span className="bg-purple-500 text-white p-2 rounded-lg">📊</span>{" "}
-            Stats
-          </h2>
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-xl text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-300">
-                Pomodoros
+          <div className="grid grid-cols-1 gap-4 mb-8">
+            <div className="p-5 text-center shadow-inner bg-gradient-to-br from-green-200 to-green-300 dark:from-green-800 dark:to-green-700 rounded-2xl">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                মোট কাজ সম্পূর্ণ
               </p>
-              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
-                {stats.totalPomodoros}
-              </p>
-            </div>
-            <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded-xl text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-300">
-                Tasks Done
-              </p>
-              <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+              <p className="text-5xl font-bold text-green-700 dark:text-green-300">
                 {stats.totalTasks}
               </p>
             </div>
           </div>
 
-          {/* localStorage ব্যবহারের হিসাব - এখন ক্লিক করে বিস্তারিত দেখা যাবে */}
-          <div className="mb-6 p-3 bg-gray-100 dark:bg-gray-700/50 rounded-xl">
+          {/* দৈনিক ইতিহাস (গত ৭ দিন) */}
+          <div className="mb-8">
+            <h3 className="mb-4 text-xl font-semibold text-gray-700 dark:text-gray-300">
+              📅 গত ৭ দিনের ইতিহাস (নতুন দিন প্রথমে)
+            </h3>
+            <div className="pr-2 space-y-3 overflow-y-auto max-h-72">
+              {last7DaysData.map((day) => (
+                <div
+                  key={day.date}
+                  className="p-4 transition border border-gray-200 bg-white/70 dark:bg-gray-700/70 backdrop-blur-sm rounded-xl dark:border-gray-600 hover:border-purple-300 hover:shadow-md"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
+                      {formatBengaliDate(day.date)}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {day.date}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="flex flex-col items-center p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30">
+                      <span className="mb-1 text-2xl">💻</span>
+                      {day.coding ? (
+                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
+                      ) : (
+                        <span className="w-6 h-6 text-red-400">❌</span>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-center p-2 rounded-lg bg-green-50 dark:bg-green-900/30">
+                      <span className="mb-1 text-2xl">📚</span>
+                      {day.study ? (
+                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
+                      ) : (
+                        <span className="w-6 h-6 text-red-400">❌</span>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-center p-2 rounded-lg bg-orange-50 dark:bg-orange-900/30">
+                      <span className="mb-1 text-2xl">🕌</span>
+                      {day.namaz ? (
+                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
+                      ) : (
+                        <span className="w-6 h-6 text-red-400">❌</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* গত ৭ দিনের বারচার্ট */}
+          <div className="mb-8">
+            <h3 className="mb-3 text-xl font-semibold text-gray-700 dark:text-gray-300">
+              গত ৭ দিনের কাজের সংখ্যা
+            </h3>
+            <div className="flex items-end h-32 gap-2 p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl backdrop-blur-sm">
+              {last7DaysChart.map((day, idx) => (
+                <div key={idx} className="flex flex-col items-center flex-1">
+                  <div
+                    className="w-full transition-all duration-500 rounded-t-lg bg-gradient-to-t from-green-400 to-green-300 dark:from-green-700 dark:to-green-600 hover:from-green-500"
+                    style={{ height: `${Math.min(day.tasks * 12, 100)}px` }}
+                    title={`${day.tasks}টি কাজ`}
+                  ></div>
+                  <span className="mt-2 text-xs font-medium text-gray-600 dark:text-gray-400">
+                    {day.date.slice(5)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* localStorage ব্যবহারের হিসাব */}
+          <div className="p-4 mb-6 bg-white/70 dark:bg-gray-700/70 backdrop-blur-sm rounded-xl">
             <div
               className="flex items-center justify-between cursor-pointer select-none"
               onClick={() => setShowStorageDetails(!showStorageDetails)}
             >
-              <h3 className="font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                📦 Storage Usage
-                <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
+              <h3 className="flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300">
+                <span className="text-xl">📦</span> স্টোরেজ ব্যবহার
+                <span className="text-xs text-gray-500 dark:text-gray-400">
                   ({showStorageDetails ? "▲" : "▼"} বিস্তারিত)
                 </span>
               </h3>
-              <span className="text-sm font-mono bg-white dark:bg-gray-800 px-2 py-1 rounded">
+              <span className="px-3 py-1 font-mono text-sm bg-white rounded-full shadow-sm dark:bg-gray-800">
                 {formatBytes(storageUsage.totalBytes)}
               </span>
             </div>
             {showStorageDetails && (
-              <div className="mt-3 space-y-1 text-xs border-t border-gray-200 dark:border-gray-600 pt-2">
+              <div className="pt-3 mt-3 space-y-1 text-xs border-t border-gray-300 dark:border-gray-600">
                 {Object.entries(storageUsage.details).map(([key, bytes]) => (
                   <div key={key} className="flex justify-between">
                     <span className="text-gray-600 dark:text-gray-400">{key}:</span>
@@ -898,77 +654,47 @@ export default function Home() {
                     </span>
                   </div>
                 ))}
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                  * আন্দাজ করা মাপ (প্রকৃত মান একটু কম/বেশি হতে পারে)
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  * আনুমানিক মাপ
                 </p>
               </div>
             )}
           </div>
 
-          {/* গত ৭ দিনের বারচার্ট */}
-          <div className="mb-6">
-            <h3 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Last 7 days
-            </h3>
-            <div className="flex items-end gap-1 h-24">
-              {last7Days.map((day, idx) => (
-                <div key={idx} className="flex-1 flex flex-col items-center">
-                  <div
-                    className="w-full bg-blue-200 dark:bg-blue-900/50 rounded-t transition-all duration-500"
-                    style={{ height: `${Math.min(day.pomodoros * 8, 80)}px` }}
-                    title={`${day.pomodoros} pomodoros`}
-                  ></div>
-                  <div
-                    className="w-full bg-green-200 dark:bg-green-900/50 rounded-t transition-all duration-500"
-                    style={{ height: `${Math.min(day.tasks * 8, 80)}px` }}
-                    title={`${day.tasks} tasks`}
-                  ></div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    {day.date.slice(5)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* হিস্টোরি */}
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-gray-700 dark:text-gray-300">
-              Recent History
+          {/* সম্প্রতি ইতিহাস (সময়ভিত্তিক) */}
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300">
+              সম্প্রতি ইতিহাস (সময়ভিত্তিক)
             </h3>
             {history.length > 0 && (
               <button
                 onClick={clearHistory}
-                className="text-sm text-red-500 hover:text-red-700"
+                className="px-3 py-1 text-sm text-red-600 transition bg-red-100 rounded-full dark:bg-red-900/50 dark:text-red-300 hover:bg-red-200"
               >
-                Clear
+                মুছুন
               </button>
             )}
           </div>
-          <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <ul className="pr-1 space-y-2 overflow-y-auto max-h-48">
             {history.slice(0, 10).map((entry) => (
               <li
                 key={entry.id}
-                className="bg-white/70 dark:bg-gray-700/70 p-2 rounded-lg flex items-start gap-2 text-sm hover:bg-white/90 transition"
+                className="flex items-start gap-3 p-3 text-sm transition border-l-4 border-green-500 bg-white/70 dark:bg-gray-700/70 backdrop-blur-sm rounded-xl hover:bg-white/90"
               >
-                <span className="text-lg">
-                  {entry.type === "pomodoro" ? "🍅" : "✅"}
-                </span>
+                <span className="text-2xl">✅</span>
                 <div className="flex-1">
-                  <p className="font-medium text-gray-800 dark:text-gray-200">
-                    {entry.type === "pomodoro"
-                      ? `Pomodoro (${entry.duration} min)`
-                      : entry.taskText || "Task"}
+                  <p className="font-bold text-gray-800 dark:text-gray-200">
+                    {entry.taskText || "কাজ"}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {formatDate(entry.completedAt)}
+                    {formatTime(entry.completedAt)}
                   </p>
                 </div>
               </li>
             ))}
             {history.length === 0 && (
-              <p className="text-gray-400 dark:text-gray-500 text-center py-4">
-                No history yet.
+              <p className="py-6 text-center text-gray-400 dark:text-gray-500">
+                কোনো ইতিহাস নেই।
               </p>
             )}
           </ul>
