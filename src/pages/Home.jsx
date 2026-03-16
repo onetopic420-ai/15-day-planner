@@ -3,6 +3,10 @@ import {
   CheckCircleIcon,
   SunIcon,
   MoonIcon,
+  PlusIcon,
+  PencilIcon,
+  TrashIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
 
 // ---------- ইউনিক আইডি জেনারেটর ----------
@@ -59,7 +63,9 @@ const getLocalStorageUsage = () => {
   return { totalBytes, details };
 };
 
-const getStreakMessage = (streak) => {
+const getStreakMessage = (streak, missed) => {
+  if (streak === 0 && missed > 0)
+    return `😞 আপনি ইতিমধ্যে ${missed} দিন মিস করেছেন! আজই শুরু করুন, সময় ফুরিয়ে আসছে! 💪`;
   if (streak === 0) return "আজই শুরু করুন, আপনার লক্ষ্যের কাছাকাছি পৌঁছান! 💪";
   if (streak >= 100) return "💯 টানা ১০০ দিন! আপনি কিংবদন্তি! 🌟";
   if (streak >= 30) return "🌟 টানা ১ মাস! আপনি অদম্য! 🏆";
@@ -68,6 +74,31 @@ const getStreakMessage = (streak) => {
   if (streak >= 1) return `🔥 টানা ${streak} দিন সফল! এগিয়ে চলুন!`;
   return "আজই শুরু করুন, আপনার লক্ষ্যের কাছাকাছি পৌঁছান! 💪";
 };
+
+// ---------- মাসের নাম বাংলায় ----------
+const monthNamesBengali = [
+  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+  'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+];
+
+// ---------- ডিফল্ট টাস্ক ----------
+const DEFAULT_TASKS = [
+  { id: 'coding', name: 'কোডিং', emoji: '💻', color: 'blue' },
+  { id: 'study', name: 'পড়াশোনা', emoji: '📚', color: 'green' },
+  { id: 'namaz', name: 'নামাজ পড়া', emoji: '🕌', color: 'orange' },
+];
+
+// ---------- রঙের তালিকা ----------
+const COLOR_OPTIONS = [
+  { name: 'নীল', value: 'blue', bg: 'bg-blue-100 dark:bg-blue-900/40', border: 'border-blue-200 dark:border-blue-800', hover: 'hover:border-blue-500', text: 'text-blue-600' },
+  { name: 'সবুজ', value: 'green', bg: 'bg-green-100 dark:bg-green-900/40', border: 'border-green-200 dark:border-green-800', hover: 'hover:border-green-500', text: 'text-green-600' },
+  { name: 'কমলা', value: 'orange', bg: 'bg-orange-100 dark:bg-orange-900/40', border: 'border-orange-200 dark:border-orange-800', hover: 'hover:border-orange-500', text: 'text-orange-600' },
+  { name: 'লাল', value: 'red', bg: 'bg-red-100 dark:bg-red-900/40', border: 'border-red-200 dark:border-red-800', hover: 'hover:border-red-500', text: 'text-red-600' },
+  { name: 'বেগুনি', value: 'purple', bg: 'bg-purple-100 dark:bg-purple-900/40', border: 'border-purple-200 dark:border-purple-800', hover: 'hover:border-purple-500', text: 'text-purple-600' },
+  { name: 'পিংক', value: 'pink', bg: 'bg-pink-100 dark:bg-pink-900/40', border: 'border-pink-200 dark:border-pink-800', hover: 'hover:border-pink-500', text: 'text-pink-600' },
+  { name: 'ইন্ডিগো', value: 'indigo', bg: 'bg-indigo-100 dark:bg-indigo-900/40', border: 'border-indigo-200 dark:border-indigo-800', hover: 'hover:border-indigo-500', text: 'text-indigo-600' },
+  { name: 'সিয়ান', value: 'cyan', bg: 'bg-cyan-100 dark:bg-cyan-900/40', border: 'border-cyan-200 dark:border-cyan-800', hover: 'hover:border-cyan-500', text: 'text-cyan-600' },
+];
 
 export default function Home() {
   // ডার্ক মোড
@@ -81,7 +112,69 @@ export default function Home() {
     }
   }, [darkMode]);
 
-  // ---------- দৈনিক ৩টি টাস্কের জন্য স্টেট ----------
+  // ---------- কাস্টম টাস্ক ম্যানেজমেন্ট ----------
+  const [customTasks, setCustomTasks] = useState(() => 
+    loadState("customTasks", DEFAULT_TASKS)
+  );
+
+  // টাস্ক এডিট/অ্যাড করার জন্য স্টেট
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [taskForm, setTaskForm] = useState({ name: '', emoji: '📌', color: 'blue' });
+
+  // টাস্ক সংরক্ষণ
+  useEffect(() => saveState("customTasks", customTasks), [customTasks]);
+
+  // টাস্ক যোগ/হালনাগাদ ফাংশন
+  const saveTask = () => {
+    if (!taskForm.name.trim()) return;
+
+    if (editingTask) {
+      // এডিট
+      setCustomTasks(prev => 
+        prev.map(t => t.id === editingTask.id ? { ...t, ...taskForm } : t)
+      );
+    } else {
+      // নতুন টাস্ক
+      const newTask = {
+        id: `task-${generateId()}`,
+        ...taskForm,
+      };
+      setCustomTasks(prev => [...prev, newTask]);
+    }
+
+    // মডাল বন্ধ ও ফর্ম রিসেট
+    setIsTaskModalOpen(false);
+    setEditingTask(null);
+    setTaskForm({ name: '', emoji: '📌', color: 'blue' });
+  };
+
+  // টাস্ক মুছুন
+  const deleteTask = (taskId) => {
+    if (window.confirm('টাস্কটি মুছে ফেলতে চান? সব সম্পর্কিত ডেটা হারিয়ে যাবে।')) {
+      setCustomTasks(prev => prev.filter(t => t.id !== taskId));
+      // টাস্ক মুছে ফেললে আজকের ডেটা থেকে ওই টাস্কের এন্ট্রি সরান
+      setDailyTasks(prev => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach(date => {
+          delete updated[date][taskId];
+        });
+        return updated;
+      });
+      // হিস্টোরি থেকে টাস্ক সংক্রান্ত এন্ট্রি মুছুন
+      setHistory(prev => prev.filter(entry => entry.taskId !== taskId));
+      // স্ট্যাটিস্টিক্স থেকে টাস্ক কাউন্ট আপডেট (জটিল, এখানে শুধু টাস্ক মুছলেই হবে)
+    }
+  };
+
+  // টাস্ক এডিট শুরু
+  const startEditTask = (task) => {
+    setEditingTask(task);
+    setTaskForm({ name: task.name, emoji: task.emoji, color: task.color });
+    setIsTaskModalOpen(true);
+  };
+
+  // ---------- দৈনিক টাস্কের জন্য স্টেট ----------
   const [dailyTasks, setDailyTasks] = useState(() =>
     loadState("dailyTasks", {})
   );
@@ -106,13 +199,11 @@ export default function Home() {
   });
 
   useEffect(() => {
-    // প্রতি মিনিটে তারিখ চেক করুন
     const interval = setInterval(() => {
       const newDateStr = new Date().toLocaleDateString('en-CA');
       setTodayStr(prev => (prev !== newDateStr ? newDateStr : prev));
-    }, 60000); // ৬০ সেকেন্ড
+    }, 60000);
 
-    // ট্যাব সক্রিয় হলে আপডেট করুন
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         const newDateStr = new Date().toLocaleDateString('en-CA');
@@ -129,23 +220,20 @@ export default function Home() {
   // -----------------------------------------------------------------
 
   // -------------------- ইতিহাস ৩৬৫ দিনের মধ্যে সীমিত রাখা --------------------
-  // একটি ফাংশন যা শুধু গত ৩৬৫ দিনের এন্ট্রি রাখে
   const pruneHistory = (entries, referenceDateStr = todayStr) => {
     const cutoffDate = parseLocalDate(referenceDateStr);
-    cutoffDate.setDate(cutoffDate.getDate() - 365); // ৩৬৫ দিন আগে
+    cutoffDate.setDate(cutoffDate.getDate() - 365);
     return entries.filter(entry => {
-      if (!entry.date) return false; // নিরাপত্তা
+      if (!entry.date) return false;
       const entryDate = parseLocalDate(entry.date);
       return entryDate >= cutoffDate;
     });
   };
 
-  // প্রথম লোডে পুরোনো এন্ট্রি ছেঁটে ফেলা
   useEffect(() => {
     setHistory(prev => pruneHistory(prev));
-  }, []); // শুধু একবার
+  }, [todayStr]); // todayStr যোগ করা হলো
 
-  // নতুন এন্ট্রি যোগ করার সময় ছাঁটাই করা
   const addHistoryEntry = (entry) => {
     setHistory(prev => {
       const newHistory = [entry, ...prev];
@@ -154,42 +242,110 @@ export default function Home() {
   };
   // -------------------------------------------------------------------------
 
-  // আজকের টাস্ক কমপ্লিশন স্ট্যাটাস
-  const todayTasks = useMemo(
-    () => dailyTasks[todayStr] || { coding: false, study: false, namaz: false },
-    [dailyTasks, todayStr]
-  );
+  // -------------------- মাসিক রিপোর্টের জন্য স্টেট ও লজিক --------------------
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
 
-  // টাস্ক টগল হ্যান্ডলার (সমস্যা সমাধান করা হয়েছে)
-  const toggleTask = (taskName) => {
-    const newStatus = !todayTasks[taskName];
-    const taskText =
-      taskName === "coding"
-        ? "কোডিং"
-        : taskName === "study"
-        ? "পড়াশোনা"
-        : "নামাজ পড়া";
+  // dailyTasks থেকে উপলব্ধ মাসের তালিকা তৈরি
+  const availableMonths = useMemo(() => {
+    const monthsSet = new Set();
+    Object.keys(dailyTasks).forEach(dateStr => {
+      const month = dateStr.slice(0, 7); // YYYY-MM
+      monthsSet.add(month);
+    });
+    return Array.from(monthsSet).sort().reverse(); // নতুন মাস আগে
+  }, [dailyTasks]);
+
+  // নির্বাচিত মাসের জন্য পরিসংখ্যান
+  const monthlyReport = useMemo(() => {
+    if (!selectedMonth || availableMonths.length === 0) return null;
+
+    const [year, month] = selectedMonth.split('-').map(Number);
+    const firstDay = new Date(year, month - 1, 1);
+    const lastDay = new Date(year, month, 0); // মাসের শেষ দিন
+    const totalDaysInMonth = lastDay.getDate();
+
+    let successfulDays = 0;
+    let maxStreak = 0;
+    let currentStreak = 0;
+
+    // মাসের প্রতিটি দিন লুপ
+    for (let d = 1; d <= totalDaysInMonth; d++) {
+      const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
+      const tasks = dailyTasks[dateStr] || {};
+      
+      // সব টাস্ক সম্পূর্ণ হয়েছে কিনা চেক (কাস্টম টাস্ক অনুযায়ী)
+      const allCompleted = customTasks.every(task => tasks[task.id] === true);
+
+      if (allCompleted) {
+        successfulDays++;
+        currentStreak++;
+        if (currentStreak > maxStreak) maxStreak = currentStreak;
+      } else {
+        currentStreak = 0;
+      }
+    }
+
+    const missedDays = totalDaysInMonth - successfulDays;
+
+    return {
+      year,
+      month: month - 1, // 0-ভিত্তিক মাস
+      totalDays: totalDaysInMonth,
+      successfulDays,
+      missedDays,
+      maxStreak
+    };
+  }, [dailyTasks, selectedMonth, availableMonths, customTasks]);
+
+  // মাস নির্বাচনের হ্যান্ডলার
+  const handleMonthChange = (e) => {
+    setSelectedMonth(e.target.value);
+  };
+  // -------------------------------------------------------------------------
+
+  // আজকের টাস্ক কমপ্লিশন স্ট্যাটাস (কাস্টম টাস্ক অনুযায়ী)
+  const todayTasks = useMemo(() => {
+    const todayData = dailyTasks[todayStr] || {};
+    // কাস্টম টাস্কের তালিকা অনুযায়ী অবজেক্ট তৈরি
+    const tasks = {};
+    customTasks.forEach(task => {
+      tasks[task.id] = todayData[task.id] || false;
+    });
+    return tasks;
+  }, [dailyTasks, todayStr, customTasks]);
+
+  // টাস্ক টগল হ্যান্ডলার (আপডেটেড)
+  const toggleTask = (taskId) => {
+    const task = customTasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const newStatus = !todayTasks[taskId];
 
     setDailyTasks((prev) => ({
       ...prev,
       [todayStr]: {
         ...prev[todayStr],
-        [taskName]: newStatus,
+        [taskId]: newStatus,
       },
     }));
 
     if (newStatus) {
-      // টাস্ক সম্পন্ন হয়েছে: ইতিহাসে নতুন এন্ট্রি যোগ (ছাঁটাইসহ)
+      // টাস্ক সম্পূর্ণ হলে হিস্টোরিতে যোগ
       const newEntry = {
         id: generateId(),
         type: "task",
-        taskText: taskText,
-        taskId: taskName,
+        taskId: taskId,
+        taskText: task.name,
+        taskEmoji: task.emoji,
         completedAt: new Date().toISOString(),
         date: todayStr,
       };
-      addHistoryEntry(newEntry); // ছাঁটাই করা সংস্করণ
+      addHistoryEntry(newEntry);
 
+      // স্ট্যাটিস্টিক্স আপডেট
       setStats((prev) => {
         const today = todayStr;
         const newDaily = { ...prev.daily };
@@ -203,13 +359,14 @@ export default function Home() {
         };
       });
     } else {
-      // টাস্ক অসম্পন্ন করা হয়েছে: আজকের তারিখের matching এন্ট্রি মুছে ফেলা
+      // টাস্ক আনচেক করলে হিস্টোরি থেকে এন্ট্রি সরান (শুধু আজকের)
       setHistory((prev) =>
         prev.filter(
-          (entry) => !(entry.taskId === taskName && entry.date === todayStr)
+          (entry) => !(entry.taskId === taskId && entry.date === todayStr)
         )
       );
 
+      // স্ট্যাটিস্টিক্স আপডেট
       setStats((prev) => {
         const today = todayStr;
         const newDaily = { ...prev.daily };
@@ -224,10 +381,10 @@ export default function Home() {
     }
   };
 
-  // হিস্টোরি ক্লিয়ার (সম্পূর্ণ মুছতে চাইলে)
+  // হিস্টোরি ক্লিয়ার
   const clearHistory = () => setHistory([]);
 
-  // streak এবং মোট সফল দিন গণনা
+  // streak এবং মোট সফল দিন গণনা (সব সময়ের)
   const { streak, totalSuccess } = useMemo(() => {
     let streakCount = 0;
     const today = new Date();
@@ -235,8 +392,9 @@ export default function Home() {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
       const dateStr = getLocalDateStr(date);
-      const tasks = dailyTasks[dateStr];
-      if (tasks?.coding && tasks?.study && tasks?.namaz) {
+      const tasks = dailyTasks[dateStr] || {};
+      const allCompleted = customTasks.every(task => tasks[task.id] === true);
+      if (allCompleted) {
         streakCount++;
       } else {
         break;
@@ -245,21 +403,49 @@ export default function Home() {
 
     let successCount = 0;
     Object.values(dailyTasks).forEach((tasks) => {
-      if (tasks?.coding && tasks?.study && tasks?.namaz) {
-        successCount++;
-      }
+      const allCompleted = customTasks.every(task => tasks[task.id] === true);
+      if (allCompleted) successCount++;
     });
 
     return { streak: streakCount, totalSuccess: successCount };
-  }, [dailyTasks]);
+  }, [dailyTasks, customTasks]);
 
-  // তারিখ ফরম্যাট (সময়ভিত্তিক ইতিহাসের জন্য)
+  // মোট মিস করা দিন
+  const { firstDate, totalMissed, totalDays } = useMemo(() => {
+    const dates = Object.keys(dailyTasks).sort();
+    if (dates.length === 0) {
+      return { firstDate: null, totalMissed: 0, totalDays: 0 };
+    }
+
+    const firstDateStr = dates[0];
+    const first = parseLocalDate(firstDateStr);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let missed = 0;
+    let daysCount = 0;
+
+    for (let d = new Date(first); d <= today; d.setDate(d.getDate() + 1)) {
+      daysCount++;
+      const dateStr = getLocalDateStr(d);
+      const tasks = dailyTasks[dateStr] || {};
+      const allCompleted = customTasks.every(task => tasks[task.id] === true);
+      if (!allCompleted) missed++;
+    }
+
+    return {
+      firstDate: firstDateStr,
+      totalMissed: missed,
+      totalDays: daysCount,
+    };
+  }, [dailyTasks, customTasks]);
+
+  // তারিখ ফরম্যাট
   const formatTime = (isoString) => {
     const date = new Date(isoString);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  // বাংলা তারিখ ফরম্যাট
   const formatBengaliDate = (dateStr) => {
     const date = parseLocalDate(dateStr);
     const weekdays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'];
@@ -270,33 +456,35 @@ export default function Home() {
     return `${weekday} ${day} ${month}`;
   };
 
-  // গত ৭ দিনের তারিখ ও টাস্ক ডেটা
+  // গত ৭ দিনের তারিখ ও টাস্ক ডেটা (কাস্টম টাস্ক অনুযায়ী)
   const last7DaysData = useMemo(() => {
     const days = [];
     for (let i = 0; i <= 6; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const dateStr = getLocalDateStr(d);
-      const tasks = dailyTasks[dateStr] || { coding: false, study: false, namaz: false };
-      days.push({ date: dateStr, ...tasks });
+      const tasks = dailyTasks[dateStr] || {};
+      // কাস্টম টাস্কের তালিকা অনুযায়ী প্রতিটি টাস্কের স্ট্যাটাস
+      const dayData = { date: dateStr };
+      customTasks.forEach(task => {
+        dayData[task.id] = tasks[task.id] || false;
+      });
+      days.push(dayData);
     }
     return days;
-  }, [dailyTasks]);
+  }, [dailyTasks, customTasks]);
 
   const last7DaysChart = useMemo(() => {
     return last7DaysData.map((day) => ({
       date: day.date,
-      tasks: (day.coding ? 1 : 0) + (day.study ? 1 : 0) + (day.namaz ? 1 : 0),
+      tasks: customTasks.reduce((sum, task) => sum + (day[task.id] ? 1 : 0), 0),
     }));
-  }, [last7DaysData]);
+  }, [last7DaysData, customTasks]);
 
   const completedCount = Object.values(todayTasks).filter(Boolean).length;
-  const missedTasks = [];
-  if (!todayTasks.coding) missedTasks.push("কোডিং");
-  if (!todayTasks.study) missedTasks.push("পড়াশোনা");
-  if (!todayTasks.namaz) missedTasks.push("নামাজ পড়া");
+  const missedTasks = customTasks.filter(task => !todayTasks[task.id]);
 
-  const storageUsage = useMemo(() => getLocalStorageUsage(), [dailyTasks, history, stats]); // darkMode সরানো হয়েছে
+  const storageUsage = useMemo(() => getLocalStorageUsage(), [dailyTasks, history, stats, customTasks]);
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -306,7 +494,7 @@ export default function Home() {
   };
 
   const [showStorageDetails, setShowStorageDetails] = useState(false);
-  const streakMessage = getStreakMessage(streak);
+  const streakMessage = getStreakMessage(streak, totalMissed);
 
   return (
     <div
@@ -316,7 +504,7 @@ export default function Home() {
           : "bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100"
       }`}
     >
-      {/* হেডার - শুধু ডার্ক মোড বাটন */}
+      {/* হেডার */}
       <div className="flex justify-end p-4 mx-auto max-w-7xl">
         <button
           onClick={() => setDarkMode(!darkMode)}
@@ -331,9 +519,9 @@ export default function Home() {
         </button>
       </div>
 
-      {/* মূল গ্রিড (দুই কলাম) */}
+      {/* মূল গ্রিড */}
       <div className="grid grid-cols-1 gap-6 p-4 mx-auto lg:grid-cols-2 max-w-7xl">
-        {/* কলাম ১: প্রেরণাদায়ক বার্তা + আজকের কাজের কার্ড */}
+        {/* কলাম ১ */}
         <div className="p-6 transition-shadow border shadow-xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-md rounded-3xl border-white/40 dark:border-gray-700/40 hover:shadow-2xl">
           {/* প্রেরণাদায়ক বার্তা - কাজের সংখ্যা অনুযায়ী */}
           {completedCount === 0 && (
@@ -356,14 +544,13 @@ export default function Home() {
                 <ul className="space-y-3 text-2xl text-white">
                   {missedTasks.map((task, i) => (
                     <li key={i} className="flex items-center justify-center gap-3 font-bold">
-                      <span className="text-red-300">✘</span> {task}
+                      <span className="text-red-300">✘</span> {task.emoji} {task.name}
                     </li>
                   ))}
                 </ul>
               </div>
               <p className="mt-6 text-xl leading-relaxed text-white/90">
-                **নামাজ** ছাড়া আত্মার কোনো শান্তি নেই, **পড়াশোনা** ছাড়া আপনার কোনো পরিচয় নেই, আর **কোডিং** ছাড়া আপনার কোনো ভবিষ্যৎ নেই। 
-                এখনই উঠে দাঁড়ান, ওযু করুন বা ল্যাপটপ খুলুন—নিজেকে প্রমাণ করার সময় এখনই!
+                {customTasks.map(t => t.name).join(', ')}—এগুলো ছাড়া আপনার দিন অসম্পূর্ণ। এখনই শুরু করুন!
               </p>
             </div>
           )}
@@ -374,29 +561,18 @@ export default function Home() {
                 ⚠️ শুরুটা ভালো, কিন্তু শেষটা কোথায়?
               </p>
               <p className="mb-4 text-xl font-semibold text-orange-100">
-                আপনি একটি ধাপ পার করেছেন, কিন্তু বাকি দুটি ছাড়া দিনটি "ব্যর্থ" হিসেবেই গণ্য হবে।
+                আপনি একটি ধাপ পার করেছেন, কিন্তু বাকি {missedTasks.length}টি ছাড়া দিনটি "ব্যর্থ" হিসেবেই গণ্য হবে।
               </p>
               <div className="p-6 my-5 border bg-white/20 rounded-2xl border-white/30">
                 <p className="mb-3 text-2xl font-bold text-white">এখনও যা বাকি আছে:</p>
                 <ul className="grid grid-cols-1 gap-3 text-xl text-white">
                   {missedTasks.map((task, i) => (
-                    <li key={i} className="py-2 rounded-lg bg-black/20">❌ {task}</li>
+                    <li key={i} className="py-2 rounded-lg bg-black/20">❌ {task.emoji} {task.name}</li>
                   ))}
                 </ul>
               </div>
-              <div className="p-6 my-5 border-l-8 border-yellow-300 shadow-inner bg-gradient-to-r from-yellow-500/30 to-amber-600/30 backdrop-blur-md rounded-2xl">
-                <p className="mb-2 text-2xl font-bold text-white drop-shadow-lg">
-                  🤔 একটু ভাবুন তো...
-                </p>
-                <p className="text-xl leading-relaxed text-white/90">
-                  যদি এটাই আপনার শেষ দিন হতো? স্রষ্টার সামনে দাঁড়ানোর প্রস্তুতি কি নিয়েছেন? 
-                  আপনার মা-বাবার স্বপ্নগুলো আপনার বইয়ের পাতার ভাঁজেই লুকিয়ে আছে।
-                </p>
-              </div>
               <p className="mt-4 text-xl italic leading-snug text-white">
-                {missedTasks.includes("নামাজ পড়া") && "নামাজ পড়লে মন শান্তি পাবে—এখনই পড়ে ফেলুন! "}
-                {missedTasks.includes("পড়াশোনা") && "একটু সময় দিলে ভবিষ্যতে অনেক দরজা খুলবে। "}
-                {missedTasks.includes("কোডিং") && "আজকের অলসতা আগামীকালের দারিদ্র্য ডেকে আনতে পারে। "}
+                {missedTasks.map(t => t.name).join(', ')}—এখনই শেষ করুন!
               </p>
               <p className="mt-4 text-2xl font-black text-yellow-300 animate-bounce">দেরি করবেন না, এখনই কাজে ফিরুন!</p>
             </div>
@@ -405,20 +581,18 @@ export default function Home() {
           {completedCount === 2 && (
             <div className="p-8 mb-8 text-center border-2 border-yellow-300 shadow-2xl bg-gradient-to-br from-yellow-500 via-orange-500 to-yellow-700 rounded-3xl hover:scale-[1.02]">
               <p className="mb-2 text-5xl font-black text-white drop-shadow-lg">
-                🔥 মাত্র এক পা দূরে!
+                🔥 মাত্র {missedTasks.length} পা দূরে!
               </p>
               <p className="mb-4 text-2xl font-bold text-white">
                 আপনি আজ প্রায় জয়ী। কিন্তু একটি ছোট অবহেলা কি সব চেষ্টা মাটি করে দেবে?
               </p>
               <div className="p-8 my-4 border-4 border-dashed rounded-full bg-white/20 border-white/40">
                 <p className="text-3xl font-black text-white">
-                  অপেক্ষায় আছে: <span className="underline decoration-red-300">{missedTasks[0]}</span>
+                  অপেক্ষায় আছে: {missedTasks.map(t => t.emoji).join(' ')}
                 </p>
               </div>
               <p className="mt-6 text-xl font-medium leading-relaxed text-white">
-                {missedTasks[0] === "নামাজ পড়া" && "সবই তো করলেন, অথচ যিনি আপনাকে সৃষ্টি করেছেন তাঁর জন্য কি ৫ মিনিট সময় হবে না? নামাজই আপনার সেরা অর্জন। "}
-                {missedTasks[0] === "পড়াশোনা" && "আজকের পড়াটা শেষ করে ঘুমালে যে প্রশান্তি পাবেন, তা মোবাইল স্ক্রল করে পাবেন না। "}
-                {missedTasks[0] === "কোডিং" && "শেষ লজিকটা লিখে ফেলুন—একজন ইঞ্জিনিয়ার কখনো কাজ অসমাপ্ত রেখে হার মানে না। "}
+                {missedTasks.map(t => t.name).join(', ')}—এখনই শেষ করে ফেলুন!
               </p>
               <p className="mt-4 text-2xl font-bold text-black/80">
                 "শেষ ভালো যার, সব ভালো তার!"—প্রমাণ করুন আপনি পারবেন।
@@ -426,7 +600,7 @@ export default function Home() {
             </div>
           )}
 
-          {completedCount === 3 && (
+          {completedCount === customTasks.length && (
             <div className="p-10 mb-8 text-center border-2 border-green-300 shadow-2xl bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 rounded-3xl hover:scale-[1.02]">
               <p className="mb-3 text-5xl font-black text-white drop-shadow-2xl animate-bounce">
                 🏆 আলহামদুলিল্লাহ! আপনি বিজয়ী!
@@ -442,7 +616,6 @@ export default function Home() {
                 <span className="absolute bottom-0 right-0 text-5xl opacity-30">”</span>
               </div>
               <p className="mt-6 text-xl leading-relaxed text-white/90">
-                নামাজের নূর আপনার চেহারায় থাকুক, আর জ্ঞান থাকুক আপনার মস্তকে। 
                 এভাবেই প্রতিটি দিন জয় করুন। এখন আপনার প্রশান্তির ঘুমের সময়। <br />
                 <span className="font-bold text-yellow-300">আগামীকাল আবার দেখা হবে ইনশাআল্লাহ! 🚀</span>
               </p>
@@ -450,82 +623,78 @@ export default function Home() {
           )}
 
           {/* আজকের কাজ শিরোনাম ও টাস্ক কার্ড */}
-          <h2 className="flex items-center gap-2 mb-6 text-3xl font-bold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
-            <span className="p-2 text-white bg-blue-500 rounded-xl">📋</span>{" "}
-            আজকের কাজ
-          </h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="flex items-center gap-2 text-3xl font-bold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
+              <span className="p-2 text-white bg-blue-500 rounded-xl">📋</span> আজকের কাজ
+            </h2>
+            <button
+              onClick={() => {
+                setEditingTask(null);
+                setTaskForm({ name: '', emoji: '📌', color: 'blue' });
+                setIsTaskModalOpen(true);
+              }}
+              className="flex items-center gap-1 px-3 py-2 text-sm text-white transition bg-purple-500 rounded-full shadow-lg hover:bg-purple-600"
+            >
+              <PlusIcon className="w-4 h-4" />
+              নতুন টাস্ক
+            </button>
+          </div>
 
-          {/* ৩টি টাস্ক কার্ড */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* কোডিং কার্ড */}
-            <div className="relative overflow-hidden group">
-              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-blue-400/30 to-cyan-400/30 group-hover:opacity-100 rounded-2xl"></div>
-              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/40 dark:to-blue-800/40 backdrop-blur-sm rounded-2xl border border-blue-200 dark:border-blue-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
-                <span className="text-5xl filter drop-shadow-lg">💻</span>
-                <span className="text-xl font-bold text-gray-800 dark:text-white">কোডিং</span>
-                <button
-                  onClick={() => toggleTask("coding")}
-                  className="mt-2 focus:outline-none"
-                  aria-label={todayTasks.coding ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
-                >
-                  {todayTasks.coding ? (
-                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
-                  ) : (
-                    <div className="w-10 h-10 transition border-4 border-blue-300 rounded-full dark:border-blue-600 hover:border-blue-500 hover:scale-110" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* পড়াশোনা কার্ড */}
-            <div className="relative overflow-hidden group">
-              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-green-400/30 to-emerald-400/30 group-hover:opacity-100 rounded-2xl"></div>
-              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/40 dark:to-emerald-800/40 backdrop-blur-sm rounded-2xl border border-green-200 dark:border-green-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
-                <span className="text-5xl filter drop-shadow-lg">📚</span>
-                <span className="text-xl font-bold text-gray-800 dark:text-white">পড়াশোনা</span>
-                <button
-                  onClick={() => toggleTask("study")}
-                  className="mt-2 focus:outline-none"
-                  aria-label={todayTasks.study ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
-                >
-                  {todayTasks.study ? (
-                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
-                  ) : (
-                    <div className="w-10 h-10 transition border-4 border-green-300 rounded-full dark:border-green-600 hover:border-green-500 hover:scale-110" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* নামাজ পড়া কার্ড */}
-            <div className="relative overflow-hidden group">
-              <div className="absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-orange-400/30 to-amber-400/30 group-hover:opacity-100 rounded-2xl"></div>
-              <div className="relative flex flex-col items-center justify-between p-5 transition-all bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-900/40 dark:to-amber-800/40 backdrop-blur-sm rounded-2xl border border-orange-200 dark:border-orange-800 hover:shadow-lg hover:scale-[1.02] min-h-[200px]">
-                <span className="text-5xl filter drop-shadow-lg">🕌</span>
-                <span className="text-xl font-bold text-gray-800 dark:text-white">নামাজ পড়া</span>
-                <button
-                  onClick={() => toggleTask("namaz")}
-                  className="mt-2 focus:outline-none"
-                  aria-label={todayTasks.namaz ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
-                >
-                  {todayTasks.namaz ? (
-                    <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
-                  ) : (
-                    <div className="w-10 h-10 transition border-4 border-orange-300 rounded-full dark:border-orange-600 hover:border-orange-500 hover:scale-110" />
-                  )}
-                </button>
-              </div>
-            </div>
+          {/* টাস্ক কার্ড গ্রিড - ডায়নামিক */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {customTasks.map((task) => {
+              const colorOption = COLOR_OPTIONS.find(c => c.value === task.color) || COLOR_OPTIONS[0];
+              const isCompleted = todayTasks[task.id] || false;
+              
+              return (
+                <div key={task.id} className="relative overflow-hidden group">
+                  <div className={`absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-${task.color}-400/30 to-${task.color}-400/30 group-hover:opacity-100 rounded-2xl`}></div>
+                  <div className={`relative flex flex-col items-center justify-between p-5 transition-all ${colorOption.bg} backdrop-blur-sm rounded-2xl border ${colorOption.border} hover:shadow-lg hover:scale-[1.02] min-h-[200px]`}>
+                    <div className="flex justify-between w-full">
+                      <span className="text-4xl filter drop-shadow-lg">{task.emoji}</span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => startEditTask(task)}
+                          className="p-1 transition bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 hover:bg-gray-100"
+                        >
+                          <PencilIcon className="w-4 h-4 text-gray-600" />
+                        </button>
+                        {!DEFAULT_TASKS.some(t => t.id === task.id) && (
+                          <button
+                            onClick={() => deleteTask(task.id)}
+                            className="p-1 transition bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 hover:bg-red-100"
+                          >
+                            <TrashIcon className="w-4 h-4 text-red-500" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-xl font-bold text-gray-800 dark:text-white">{task.name}</span>
+                    <button
+                      onClick={() => toggleTask(task.id)}
+                      className="mt-2 focus:outline-none"
+                      aria-label={isCompleted ? "সম্পূর্ণ হয়েছে" : "অসম্পূর্ণ"}
+                    >
+                      {isCompleted ? (
+                        <CheckCircleIcon className="w-10 h-10 text-green-500 transition hover:scale-110 drop-shadow-md" />
+                      ) : (
+                        <div className={`w-10 h-10 transition border-4 rounded-full ${colorOption.border} ${colorOption.hover} hover:scale-110`} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         {/* কলাম ২: পরিসংখ্যান ও ইতিহাস */}
         <div className="p-6 transition-shadow border shadow-xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-md rounded-3xl border-white/40 dark:border-gray-700/40 hover:shadow-2xl">
           <h2 className="flex items-center gap-2 mb-6 text-3xl font-bold text-transparent bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text">
-            <span className="p-2 text-white bg-purple-500 rounded-xl">📊</span>{" "}
-            পরিসংখ্যান
+            <span className="p-2 text-white bg-purple-500 rounded-xl">📊</span> পরিসংখ্যান
           </h2>
 
+          {/* streak এবং মোট সফল দিন */}
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="p-4 text-center shadow-inner bg-gradient-to-br from-yellow-200 to-yellow-300 dark:from-yellow-800 dark:to-yellow-700 rounded-2xl">
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">বর্তমান ধারা</p>
@@ -537,15 +706,71 @@ export default function Home() {
             </div>
           </div>
 
+          {/* মোট মিস করা দিন */}
+          {totalDays > 0 && (
+            <div className="p-4 mb-6 text-center shadow-inner bg-gradient-to-br from-red-200 to-red-300 dark:from-red-800 dark:to-red-700 rounded-2xl">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">মোট মিস করা দিন</p>
+              <p className="text-4xl font-bold text-red-700 dark:text-red-300">{totalMissed} দিন</p>
+              <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                (মোট {totalDays} দিনের মধ্যে)
+              </p>
+            </div>
+          )}
+
+          {/* মাসিক রিপোর্ট সেকশন */}
+          {availableMonths.length > 0 && monthlyReport && (
+            <div className="p-4 mb-6 shadow-inner bg-gradient-to-br from-blue-200 to-indigo-300 dark:from-blue-800 dark:to-indigo-700 rounded-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
+                  📅 মাসিক কর্মদক্ষতা
+                </h3>
+                <select
+                  value={selectedMonth}
+                  onChange={handleMonthChange}
+                  className="px-2 py-1 text-sm bg-white border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-white dark:border-gray-600"
+                >
+                  {availableMonths.map(month => {
+                    const [y, m] = month.split('-');
+                    return (
+                      <option key={month} value={month}>
+                        {monthNamesBengali[parseInt(m)-1]} {y}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <div className="p-2 bg-white/70 dark:bg-gray-800/70 rounded-xl">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">মোট দিন</p>
+                  <p className="text-2xl font-bold text-gray-800 dark:text-white">{monthlyReport.totalDays}</p>
+                </div>
+                <div className="p-2 bg-white/70 dark:bg-gray-800/70 rounded-xl">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">সফল দিন</p>
+                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">{monthlyReport.successfulDays}</p>
+                </div>
+                <div className="p-2 bg-white/70 dark:bg-gray-800/70 rounded-xl">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">মিস দিন</p>
+                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{monthlyReport.missedDays}</p>
+                </div>
+                <div className="p-2 bg-white/70 dark:bg-gray-800/70 rounded-xl">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">সর্বোচ্চ ধারা</p>
+                  <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{monthlyReport.maxStreak}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* অনুপ্রেরণাদায়ক streak বার্তা */}
           <div className="p-5 mb-6 text-center transition-transform transform shadow-lg bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl hover:scale-105">
             <p className="text-xl font-bold text-white">{streakMessage}</p>
-            {streak === 0 && (
+            {streak === 0 && totalMissed > 0 && (
               <p className="mt-2 text-sm text-white/80">
-                আজকের দিনটি সফল করে আপনার streak শুরু করুন!
+                আপনি ইতিমধ্যে {totalMissed} দিন মিস করেছেন। আজই শুরু করুন!
               </p>
             )}
           </div>
 
+          {/* মোট কাজ সম্পূর্ণ */}
           <div className="grid grid-cols-1 gap-4 mb-8">
             <div className="p-5 text-center shadow-inner bg-gradient-to-br from-green-200 to-green-300 dark:from-green-800 dark:to-green-700 rounded-2xl">
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -557,7 +782,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* দৈনিক ইতিহাস (গত ৭ দিন) */}
+          {/* দৈনিক ইতিহাস (গত ৭ দিন) - ডায়নামিক */}
           <div className="mb-8">
             <h3 className="mb-4 text-xl font-semibold text-gray-700 dark:text-gray-300">
               📅 গত ৭ দিনের ইতিহাস (নতুন দিন প্রথমে)
@@ -576,31 +801,17 @@ export default function Home() {
                       {day.date}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="flex flex-col items-center p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30">
-                      <span className="mb-1 text-2xl">💻</span>
-                      {day.coding ? (
-                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
-                      ) : (
-                        <span className="w-6 h-6 text-red-400">❌</span>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-center p-2 rounded-lg bg-green-50 dark:bg-green-900/30">
-                      <span className="mb-1 text-2xl">📚</span>
-                      {day.study ? (
-                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
-                      ) : (
-                        <span className="w-6 h-6 text-red-400">❌</span>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-center p-2 rounded-lg bg-orange-50 dark:bg-orange-900/30">
-                      <span className="mb-1 text-2xl">🕌</span>
-                      {day.namaz ? (
-                        <CheckCircleIcon className="w-6 h-6 text-green-500" />
-                      ) : (
-                        <span className="w-6 h-6 text-red-400">❌</span>
-                      )}
-                    </div>
+                  <div className={`grid grid-cols-${customTasks.length} gap-3 text-center`} style={{ gridTemplateColumns: `repeat(${customTasks.length}, minmax(0, 1fr))` }}>
+                    {customTasks.map((task) => (
+                      <div key={task.id} className={`flex flex-col items-center p-2 rounded-lg bg-${task.color}-50 dark:bg-${task.color}-900/30`}>
+                        <span className="mb-1 text-2xl">{task.emoji}</span>
+                        {day[task.id] ? (
+                          <CheckCircleIcon className="w-6 h-6 text-green-500" />
+                        ) : (
+                          <span className="w-6 h-6 text-red-400">❌</span>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
@@ -617,7 +828,7 @@ export default function Home() {
                 <div key={idx} className="flex flex-col items-center flex-1">
                   <div
                     className="w-full transition-all duration-500 rounded-t-lg bg-gradient-to-t from-green-400 to-green-300 dark:from-green-700 dark:to-green-600 hover:from-green-500"
-                    style={{ height: `${Math.min(day.tasks * 12, 100)}px` }}
+                    style={{ height: `${Math.min(day.tasks * (32 / customTasks.length), 100)}px` }}
                     title={`${day.tasks}টি কাজ`}
                   ></div>
                   <span className="mt-2 text-xs font-medium text-gray-600 dark:text-gray-400">
@@ -681,7 +892,7 @@ export default function Home() {
                 key={entry.id}
                 className="flex items-start gap-3 p-3 text-sm transition border-l-4 border-green-500 bg-white/70 dark:bg-gray-700/70 backdrop-blur-sm rounded-xl hover:bg-white/90"
               >
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl">{entry.taskEmoji || '✅'}</span>
                 <div className="flex-1">
                   <p className="font-bold text-gray-800 dark:text-gray-200">
                     {entry.taskText || "কাজ"}
@@ -700,6 +911,96 @@ export default function Home() {
           </ul>
         </div>
       </div>
+
+      {/* টাস্ক এডিট/অ্যাড মডাল */}
+      {isTaskModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md p-6 bg-white shadow-2xl rounded-2xl dark:bg-gray-800">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white">
+                {editingTask ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যোগ'}
+              </h3>
+              <button
+                onClick={() => {
+                  setIsTaskModalOpen(false);
+                  setEditingTask(null);
+                }}
+                className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                <XMarkIcon className="w-6 h-6 text-gray-500" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  টাস্কের নাম
+                </label>
+                <input
+                  type="text"
+                  value={taskForm.name}
+                  onChange={(e) => setTaskForm({ ...taskForm, name: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  placeholder="যেমন: ব্যায়াম"
+                />
+              </div>
+
+              <div>
+                <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  ইমোজি
+                </label>
+                <input
+                  type="text"
+                  value={taskForm.emoji}
+                  onChange={(e) => setTaskForm({ ...taskForm, emoji: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  placeholder="যেমন: 💪"
+                  maxLength={4}
+                />
+              </div>
+
+              <div>
+                <label className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  রঙ
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {COLOR_OPTIONS.map((color) => (
+                    <button
+                      key={color.value}
+                      onClick={() => setTaskForm({ ...taskForm, color: color.value })}
+                      className={`p-3 rounded-lg border-2 transition ${
+                        taskForm.color === color.value
+                          ? `border-${color.value}-500 ring-2 ring-${color.value}-300`
+                          : 'border-gray-200 dark:border-gray-700'
+                      } ${color.bg}`}
+                    >
+                      <span className="text-2xl">{color.value === 'blue' ? '🔵' : color.value === 'green' ? '🟢' : color.value === 'orange' ? '🟠' : color.value === 'red' ? '🔴' : color.value === 'purple' ? '🟣' : color.value === 'pink' ? '💗' : color.value === 'indigo' ? '🔷' : '🔵'}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2 mt-6">
+              <button
+                onClick={saveTask}
+                className="flex-1 px-4 py-2 text-white bg-purple-600 rounded-lg hover:bg-purple-700"
+              >
+                {editingTask ? 'হালনাগাদ' : 'যোগ করুন'}
+              </button>
+              <button
+                onClick={() => {
+                  setIsTaskModalOpen(false);
+                  setEditingTask(null);
+                }}
+                className="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300"
+              >
+                বাতিল
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
