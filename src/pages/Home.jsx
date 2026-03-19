@@ -22,14 +22,17 @@ const loadState = (key, defaultValue) => {
   try {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) : defaultValue;
-  } catch {
+  } catch (e) {
+    console.warn(`Error loading ${key} from localStorage:`, e);
     return defaultValue;
   }
 };
 const saveState = (key, value) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch (e) {
+    console.warn(`Error saving ${key} to localStorage:`, e);
+  }
 };
 
 // ---------- স্থানীয় তারিখ ফরম্যাট হেল্পার ----------
@@ -90,14 +93,14 @@ const DEFAULT_TASKS = [
 
 // ---------- রঙের তালিকা ----------
 const COLOR_OPTIONS = [
-  { name: 'নীল', value: 'blue', bg: 'bg-blue-100 dark:bg-blue-900/40', border: 'border-blue-200 dark:border-blue-800', hover: 'hover:border-blue-500', text: 'text-blue-600' },
-  { name: 'সবুজ', value: 'green', bg: 'bg-green-100 dark:bg-green-900/40', border: 'border-green-200 dark:border-green-800', hover: 'hover:border-green-500', text: 'text-green-600' },
-  { name: 'কমলা', value: 'orange', bg: 'bg-orange-100 dark:bg-orange-900/40', border: 'border-orange-200 dark:border-orange-800', hover: 'hover:border-orange-500', text: 'text-orange-600' },
-  { name: 'লাল', value: 'red', bg: 'bg-red-100 dark:bg-red-900/40', border: 'border-red-200 dark:border-red-800', hover: 'hover:border-red-500', text: 'text-red-600' },
-  { name: 'বেগুনি', value: 'purple', bg: 'bg-purple-100 dark:bg-purple-900/40', border: 'border-purple-200 dark:border-purple-800', hover: 'hover:border-purple-500', text: 'text-purple-600' },
-  { name: 'পিংক', value: 'pink', bg: 'bg-pink-100 dark:bg-pink-900/40', border: 'border-pink-200 dark:border-pink-800', hover: 'hover:border-pink-500', text: 'text-pink-600' },
-  { name: 'ইন্ডিগো', value: 'indigo', bg: 'bg-indigo-100 dark:bg-indigo-900/40', border: 'border-indigo-200 dark:border-indigo-800', hover: 'hover:border-indigo-500', text: 'text-indigo-600' },
-  { name: 'সিয়ান', value: 'cyan', bg: 'bg-cyan-100 dark:bg-cyan-900/40', border: 'border-cyan-200 dark:border-cyan-800', hover: 'hover:border-cyan-500', text: 'text-cyan-600' },
+  { name: 'নীল', value: 'blue', bg: 'bg-blue-100 dark:bg-blue-900/40', border: 'border-blue-200 dark:border-blue-800', hover: 'hover:border-blue-500', text: 'text-blue-600', hex: '#3B82F6' },
+  { name: 'সবুজ', value: 'green', bg: 'bg-green-100 dark:bg-green-900/40', border: 'border-green-200 dark:border-green-800', hover: 'hover:border-green-500', text: 'text-green-600', hex: '#22C55E' },
+  { name: 'কমলা', value: 'orange', bg: 'bg-orange-100 dark:bg-orange-900/40', border: 'border-orange-200 dark:border-orange-800', hover: 'hover:border-orange-500', text: 'text-orange-600', hex: '#F97316' },
+  { name: 'লাল', value: 'red', bg: 'bg-red-100 dark:bg-red-900/40', border: 'border-red-200 dark:border-red-800', hover: 'hover:border-red-500', text: 'text-red-600', hex: '#EF4444' },
+  { name: 'বেগুনি', value: 'purple', bg: 'bg-purple-100 dark:bg-purple-900/40', border: 'border-purple-200 dark:border-purple-800', hover: 'hover:border-purple-500', text: 'text-purple-600', hex: '#A855F7' },
+  { name: 'পিংক', value: 'pink', bg: 'bg-pink-100 dark:bg-pink-900/40', border: 'border-pink-200 dark:border-pink-800', hover: 'hover:border-pink-500', text: 'text-pink-600', hex: '#EC4899' },
+  { name: 'ইন্ডিগো', value: 'indigo', bg: 'bg-indigo-100 dark:bg-indigo-900/40', border: 'border-indigo-200 dark:border-indigo-800', hover: 'hover:border-indigo-500', text: 'text-indigo-600', hex: '#6366F1' },
+  { name: 'সিয়ান', value: 'cyan', bg: 'bg-cyan-100 dark:bg-cyan-900/40', border: 'border-cyan-200 dark:border-cyan-800', hover: 'hover:border-cyan-500', text: 'text-cyan-600', hex: '#06B6D4' },
 ];
 
 export default function Home() {
@@ -121,6 +124,9 @@ export default function Home() {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [taskForm, setTaskForm] = useState({ name: '', emoji: '📌', color: 'blue' });
+
+  // ডিলিট কনফার্মেশনের জন্য স্টেট
+  const [deleteConfirmTaskId, setDeleteConfirmTaskId] = useState(null);
 
   // টাস্ক সংরক্ষণ
   useEffect(() => saveState("customTasks", customTasks), [customTasks]);
@@ -149,22 +155,23 @@ export default function Home() {
     setTaskForm({ name: '', emoji: '📌', color: 'blue' });
   };
 
-  // টাস্ক মুছুন
+  // টাস্ক মুছুন (এখন ডিলিট কনফার্ম মডাল থেকে কল হবে)
   const deleteTask = (taskId) => {
-    if (window.confirm('টাস্কটি মুছে ফেলতে চান? সব সম্পর্কিত ডেটা হারিয়ে যাবে।')) {
-      setCustomTasks(prev => prev.filter(t => t.id !== taskId));
-      // টাস্ক মুছে ফেললে আজকের ডেটা থেকে ওই টাস্কের এন্ট্রি সরান
-      setDailyTasks(prev => {
-        const updated = { ...prev };
-        Object.keys(updated).forEach(date => {
+    setCustomTasks(prev => prev.filter(t => t.id !== taskId));
+    
+    // dailyTasks থেকে ঐ টাস্কের এন্ট্রি সরান (undefined চেক সহ)
+    setDailyTasks(prev => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach(date => {
+        if (updated[date] && updated[date][taskId] !== undefined) {
           delete updated[date][taskId];
-        });
-        return updated;
+        }
       });
-      // হিস্টোরি থেকে টাস্ক সংক্রান্ত এন্ট্রি মুছুন
-      setHistory(prev => prev.filter(entry => entry.taskId !== taskId));
-      // স্ট্যাটিস্টিক্স থেকে টাস্ক কাউন্ট আপডেট (জটিল, এখানে শুধু টাস্ক মুছলেই হবে)
-    }
+      return updated;
+    });
+    
+    // হিস্টোরি থেকে টাস্ক সংক্রান্ত এন্ট্রি মুছুন
+    setHistory(prev => prev.filter(entry => entry.taskId !== taskId));
   };
 
   // টাস্ক এডিট শুরু
@@ -182,15 +189,9 @@ export default function Home() {
   // হিস্টোরি (সময়ভিত্তিক)
   const [history, setHistory] = useState(() => loadState("history", []));
 
-  // স্ট্যাটিস্টিক্স
-  const [stats, setStats] = useState(() =>
-    loadState("stats", { totalTasks: 0, daily: {} })
-  );
-
   // লোকালস্টোরেজে সেভ
   useEffect(() => saveState("dailyTasks", dailyTasks), [dailyTasks]);
   useEffect(() => saveState("history", history), [history]);
-  useEffect(() => saveState("stats", stats), [stats]);
 
   // -------------------- তারিখ রিয়েল-টাইম আপডেট --------------------
   const [todayStr, setTodayStr] = useState(() => {
@@ -220,7 +221,7 @@ export default function Home() {
   // -----------------------------------------------------------------
 
   // -------------------- ইতিহাস ৩৬৫ দিনের মধ্যে সীমিত রাখা --------------------
-  const pruneHistory = (entries, referenceDateStr = todayStr) => {
+  const pruneHistory = (entries, referenceDateStr) => {
     const cutoffDate = parseLocalDate(referenceDateStr);
     cutoffDate.setDate(cutoffDate.getDate() - 365);
     return entries.filter(entry => {
@@ -231,13 +232,13 @@ export default function Home() {
   };
 
   useEffect(() => {
-    setHistory(prev => pruneHistory(prev));
-  }, [todayStr]); // todayStr যোগ করা হলো
+    setHistory(prev => pruneHistory(prev, todayStr));
+  }, [todayStr]);
 
   const addHistoryEntry = (entry) => {
     setHistory(prev => {
       const newHistory = [entry, ...prev];
-      return pruneHistory(newHistory);
+      return pruneHistory(newHistory, todayStr);
     });
   };
   // -------------------------------------------------------------------------
@@ -309,7 +310,6 @@ export default function Home() {
   // আজকের টাস্ক কমপ্লিশন স্ট্যাটাস (কাস্টম টাস্ক অনুযায়ী)
   const todayTasks = useMemo(() => {
     const todayData = dailyTasks[todayStr] || {};
-    // কাস্টম টাস্কের তালিকা অনুযায়ী অবজেক্ট তৈরি
     const tasks = {};
     customTasks.forEach(task => {
       tasks[task.id] = todayData[task.id] || false;
@@ -317,7 +317,7 @@ export default function Home() {
     return tasks;
   }, [dailyTasks, todayStr, customTasks]);
 
-  // টাস্ক টগল হ্যান্ডলার (আপডেটেড)
+  // টাস্ক টগল হ্যান্ডলার (stats আর নাই)
   const toggleTask = (taskId) => {
     const task = customTasks.find(t => t.id === taskId);
     if (!task) return;
@@ -344,20 +344,6 @@ export default function Home() {
         date: todayStr,
       };
       addHistoryEntry(newEntry);
-
-      // স্ট্যাটিস্টিক্স আপডেট
-      setStats((prev) => {
-        const today = todayStr;
-        const newDaily = { ...prev.daily };
-        if (!newDaily[today]) {
-          newDaily[today] = { tasks: 0 };
-        }
-        newDaily[today].tasks += 1;
-        return {
-          totalTasks: prev.totalTasks + 1,
-          daily: newDaily,
-        };
-      });
     } else {
       // টাস্ক আনচেক করলে হিস্টোরি থেকে এন্ট্রি সরান (শুধু আজকের)
       setHistory((prev) =>
@@ -365,30 +351,18 @@ export default function Home() {
           (entry) => !(entry.taskId === taskId && entry.date === todayStr)
         )
       );
-
-      // স্ট্যাটিস্টিক্স আপডেট
-      setStats((prev) => {
-        const today = todayStr;
-        const newDaily = { ...prev.daily };
-        if (newDaily[today]) {
-          newDaily[today].tasks = Math.max(0, newDaily[today].tasks - 1);
-        }
-        return {
-          totalTasks: Math.max(0, prev.totalTasks - 1),
-          daily: newDaily,
-        };
-      });
     }
   };
 
   // হিস্টোরি ক্লিয়ার
   const clearHistory = () => setHistory([]);
 
-  // streak এবং মোট সফল দিন গণনা (সব সময়ের)
+  // streak গণনা (এখন while লুপ ব্যবহার করে সীমাহীন)
   const { streak, totalSuccess } = useMemo(() => {
     let streakCount = 0;
     const today = new Date();
-    for (let i = 0; i < 365; i++) {
+    let i = 0;
+    while (true) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
       const dateStr = getLocalDateStr(date);
@@ -396,6 +370,7 @@ export default function Home() {
       const allCompleted = customTasks.every(task => tasks[task.id] === true);
       if (allCompleted) {
         streakCount++;
+        i++;
       } else {
         break;
       }
@@ -440,6 +415,17 @@ export default function Home() {
     };
   }, [dailyTasks, customTasks]);
 
+  // মোট সম্পূর্ণ কাজের সংখ্যা (stats প্রতিস্থাপন)
+  const totalCompletedTasks = useMemo(() => {
+    let count = 0;
+    Object.entries(dailyTasks).forEach(([date, tasks]) => {
+      customTasks.forEach(task => {
+        if (tasks[task.id]) count++;
+      });
+    });
+    return count;
+  }, [dailyTasks, customTasks]);
+
   // তারিখ ফরম্যাট
   const formatTime = (isoString) => {
     const date = new Date(isoString);
@@ -464,7 +450,6 @@ export default function Home() {
       d.setDate(d.getDate() - i);
       const dateStr = getLocalDateStr(d);
       const tasks = dailyTasks[dateStr] || {};
-      // কাস্টম টাস্কের তালিকা অনুযায়ী প্রতিটি টাস্কের স্ট্যাটাস
       const dayData = { date: dateStr };
       customTasks.forEach(task => {
         dayData[task.id] = tasks[task.id] || false;
@@ -484,7 +469,7 @@ export default function Home() {
   const completedCount = Object.values(todayTasks).filter(Boolean).length;
   const missedTasks = customTasks.filter(task => !todayTasks[task.id]);
 
-  const storageUsage = useMemo(() => getLocalStorageUsage(), [dailyTasks, history, stats, customTasks]);
+  const storageUsage = useMemo(() => getLocalStorageUsage(), [dailyTasks, history, customTasks]);
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -646,9 +631,18 @@ export default function Home() {
               const colorOption = COLOR_OPTIONS.find(c => c.value === task.color) || COLOR_OPTIONS[0];
               const isCompleted = todayTasks[task.id] || false;
               
+              // গ্রেডিয়েন্ট ওভারলে inline style
+              const gradientStyle = {
+                background: `linear-gradient(to right, ${colorOption.hex}30, ${colorOption.hex}30)`,
+              };
+
               return (
                 <div key={task.id} className="relative overflow-hidden group">
-                  <div className={`absolute inset-0 transition-opacity opacity-0 bg-gradient-to-r from-${task.color}-400/30 to-${task.color}-400/30 group-hover:opacity-100 rounded-2xl`}></div>
+                  {/* গ্রেডিয়েন্ট ওভারলে (inline style) */}
+                  <div 
+                    className="absolute inset-0 transition-opacity opacity-0 group-hover:opacity-100 rounded-2xl" 
+                    style={gradientStyle}
+                  ></div>
                   <div className={`relative flex flex-col items-center justify-between p-5 transition-all ${colorOption.bg} backdrop-blur-sm rounded-2xl border ${colorOption.border} hover:shadow-lg hover:scale-[1.02] min-h-[200px]`}>
                     <div className="flex justify-between w-full">
                       <span className="text-4xl filter drop-shadow-lg">{task.emoji}</span>
@@ -661,7 +655,7 @@ export default function Home() {
                         </button>
                         {!DEFAULT_TASKS.some(t => t.id === task.id) && (
                           <button
-                            onClick={() => deleteTask(task.id)}
+                            onClick={() => setDeleteConfirmTaskId(task.id)}
                             className="p-1 transition bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 hover:bg-red-100"
                           >
                             <TrashIcon className="w-4 h-4 text-red-500" />
@@ -770,14 +764,14 @@ export default function Home() {
             )}
           </div>
 
-          {/* মোট কাজ সম্পূর্ণ */}
+          {/* মোট কাজ সম্পূর্ণ (stats প্রতিস্থাপন) */}
           <div className="grid grid-cols-1 gap-4 mb-8">
             <div className="p-5 text-center shadow-inner bg-gradient-to-br from-green-200 to-green-300 dark:from-green-800 dark:to-green-700 rounded-2xl">
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 মোট কাজ সম্পূর্ণ
               </p>
               <p className="text-5xl font-bold text-green-700 dark:text-green-300">
-                {stats.totalTasks}
+                {totalCompletedTasks}
               </p>
             </div>
           </div>
@@ -801,17 +795,20 @@ export default function Home() {
                       {day.date}
                     </span>
                   </div>
-                  <div className={`grid grid-cols-${customTasks.length} gap-3 text-center`} style={{ gridTemplateColumns: `repeat(${customTasks.length}, minmax(0, 1fr))` }}>
-                    {customTasks.map((task) => (
-                      <div key={task.id} className={`flex flex-col items-center p-2 rounded-lg bg-${task.color}-50 dark:bg-${task.color}-900/30`}>
-                        <span className="mb-1 text-2xl">{task.emoji}</span>
-                        {day[task.id] ? (
-                          <CheckCircleIcon className="w-6 h-6 text-green-500" />
-                        ) : (
-                          <span className="w-6 h-6 text-red-400">❌</span>
-                        )}
-                      </div>
-                    ))}
+                  <div className="grid gap-3 text-center" style={{ gridTemplateColumns: `repeat(${customTasks.length}, minmax(0, 1fr))` }}>
+                    {customTasks.map((task) => {
+                      const colorOption = COLOR_OPTIONS.find(c => c.value === task.color) || COLOR_OPTIONS[0];
+                      return (
+                        <div key={task.id} className={`flex flex-col items-center p-2 rounded-lg ${colorOption.bg}`}>
+                          <span className="mb-1 text-2xl">{task.emoji}</span>
+                          {day[task.id] ? (
+                            <CheckCircleIcon className="w-6 h-6 text-green-500" />
+                          ) : (
+                            <span className="w-6 h-6 text-red-400">❌</span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -828,7 +825,7 @@ export default function Home() {
                 <div key={idx} className="flex flex-col items-center flex-1">
                   <div
                     className="w-full transition-all duration-500 rounded-t-lg bg-gradient-to-t from-green-400 to-green-300 dark:from-green-700 dark:to-green-600 hover:from-green-500"
-                    style={{ height: `${Math.min(day.tasks * (32 / customTasks.length), 100)}px` }}
+                    style={{ height: `${Math.min(day.tasks * (32 / (customTasks.length || 1)), 100)}px` }}
                     title={`${day.tasks}টি কাজ`}
                   ></div>
                   <span className="mt-2 text-xs font-medium text-gray-600 dark:text-gray-400">
@@ -964,19 +961,33 @@ export default function Home() {
                   রঙ
                 </label>
                 <div className="grid grid-cols-4 gap-2">
-                  {COLOR_OPTIONS.map((color) => (
-                    <button
-                      key={color.value}
-                      onClick={() => setTaskForm({ ...taskForm, color: color.value })}
-                      className={`p-3 rounded-lg border-2 transition ${
-                        taskForm.color === color.value
-                          ? `border-${color.value}-500 ring-2 ring-${color.value}-300`
-                          : 'border-gray-200 dark:border-gray-700'
-                      } ${color.bg}`}
-                    >
-                      <span className="text-2xl">{color.value === 'blue' ? '🔵' : color.value === 'green' ? '🟢' : color.value === 'orange' ? '🟠' : color.value === 'red' ? '🔴' : color.value === 'purple' ? '🟣' : color.value === 'pink' ? '💗' : color.value === 'indigo' ? '🔷' : '🔵'}</span>
-                    </button>
-                  ))}
+                  {COLOR_OPTIONS.map((color) => {
+                    // ডায়নামিক বর্ডার ক্লাসের পরিবর্তে inline style ব্যবহার
+                    const isSelected = taskForm.color === color.value;
+                    return (
+                      <button
+                        key={color.value}
+                        onClick={() => setTaskForm({ ...taskForm, color: color.value })}
+                        className={`p-3 rounded-lg border-2 transition ${
+                          isSelected ? 'border-2' : 'border-gray-200 dark:border-gray-700'
+                        } ${color.bg}`}
+                        style={{
+                          borderColor: isSelected ? color.hex : undefined,
+                          boxShadow: isSelected ? `0 0 0 2px ${color.hex}80` : 'none'
+                        }}
+                      >
+                        <span className="text-2xl">
+                          {color.value === 'blue' ? '🔵' : 
+                           color.value === 'green' ? '🟢' : 
+                           color.value === 'orange' ? '🟠' : 
+                           color.value === 'red' ? '🔴' : 
+                           color.value === 'purple' ? '🟣' : 
+                           color.value === 'pink' ? '💗' : 
+                           color.value === 'indigo' ? '🔷' : '🔵'}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -994,6 +1005,45 @@ export default function Home() {
                   setEditingTask(null);
                 }}
                 className="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300"
+              >
+                বাতিল
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ডিলিট কনফার্মেশন মডাল */}
+      {deleteConfirmTaskId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md p-6 bg-white shadow-2xl rounded-2xl dark:bg-gray-800">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white">
+                টাস্ক মুছুন
+              </h3>
+              <button
+                onClick={() => setDeleteConfirmTaskId(null)}
+                className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                <XMarkIcon className="w-6 h-6 text-gray-500" />
+              </button>
+            </div>
+            <p className="mb-6 text-gray-700 dark:text-gray-300">
+              টাস্কটি মুছে ফেলতে চান? সব সম্পর্কিত ডেটা (ইতিহাস, পরিসংখ্যান) হারিয়ে যাবে।
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  deleteTask(deleteConfirmTaskId);
+                  setDeleteConfirmTaskId(null);
+                }}
+                className="flex-1 px-4 py-2 text-white bg-red-600 rounded-lg hover:bg-red-700"
+              >
+                হ্যাঁ, মুছুন
+              </button>
+              <button
+                onClick={() => setDeleteConfirmTaskId(null)}
+                className="flex-1 px-4 py-2 text-gray-700 bg-gray-200 rounded-lg dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300"
               >
                 বাতিল
               </button>

@@ -100,9 +100,14 @@ const Quran = () => {
   const [currentPlaying, setCurrentPlaying] = useState(null);
   const [jumpToAyah, setJumpToAyah] = useState('');
 
+  // ---------- Refs to avoid race conditions ----------
+  const currentFetchSurah = useRef(null);   // for fetch cancellation
+  const audioRef = useRef(null);            // current audio element
+  const currentSurahRef = useRef(null);     // for localStorage
+
   // ---------- Collapsible section state (initially hidden) ----------
-  const [showDeedsSection, setShowDeedsSection] = useState(false); // Daily 30 deeds collapsed
-  const [showDuaSection, setShowDuaSection] = useState(false);     // Salah duas collapsed
+  const [showDeedsSection, setShowDeedsSection] = useState(false);
+  const [showDuaSection, setShowDuaSection] = useState(false);
 
   // ---------- Daily deeds note ----------
   const [deedNote, setDeedNote] = useState(() => {
@@ -176,8 +181,6 @@ const Quran = () => {
 
   // ---------- Refs ----------
   const topRef = useRef(null);
-  const audioRef = useRef(null);
-  const currentSurahRef = useRef(null); // to avoid localStorage race conditions
 
   // ---------- Load surah list ----------
   useEffect(() => {
@@ -240,11 +243,13 @@ const Quran = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // ---------- Audio cleanup ----------
+  // ---------- Audio cleanup on unmount ----------
   useEffect(() => {
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
         audioRef.current = null;
       }
     };
@@ -254,9 +259,14 @@ const Quran = () => {
   const fetchSurahDetails = async (surahNumber) => {
     setLoading(true);
     setError(null);
+    currentFetchSurah.current = surahNumber; // mark current request
+
     try {
       const arabicRes = await axios.get(`https://api.alquran.cloud/v1/surah/${surahNumber}`);
       const banglaRes = await axios.get(`https://api.alquran.cloud/v1/surah/${surahNumber}/bn.bengali`);
+
+      // If this request is no longer the latest, ignore it
+      if (currentFetchSurah.current !== surahNumber) return;
 
       const arabicAyahs = arabicRes.data.data.ayahs;
       const banglaAyahs = banglaRes.data.data.ayahs;
@@ -277,16 +287,30 @@ const Quran = () => {
       setAyahs(combined);
     } catch (error) {
       console.error('Error fetching surah details:', error);
-      setError('Failed to load ayahs. Please try again later.');
-      showToast('Failed to load ayahs', 'error');
+      if (currentFetchSurah.current === surahNumber) {
+        setError('Failed to load ayahs. Please try again later.');
+        showToast('Failed to load ayahs', 'error');
+      }
     } finally {
-      setLoading(false);
+      if (currentFetchSurah.current === surahNumber) {
+        setLoading(false);
+      }
     }
   };
 
   // ---------- Surah selection handler ----------
   const handleSurahSelect = (surah) => {
     if (selectedSurah?.number === surah.number) return;
+
+    // Stop any playing audio
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current = null;
+      setCurrentPlaying(null);
+    }
+
     setSelectedSurah(surah);
     fetchSurahDetails(surah.number);
   };
@@ -305,10 +329,23 @@ const Quran = () => {
 
   const playAudio = (ayahNumber, audioUrl) => {
     if (currentPlaying === ayahNumber) {
-      audioRef.current.pause();
+      // Stop current audio
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current = null;
+      }
       setCurrentPlaying(null);
     } else {
-      if (audioRef.current) audioRef.current.pause();
+      // Stop previous audio if any
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
+        audioRef.current = null;
+      }
+
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
       audio.play().catch(() => showToast('Could not play audio', 'error'));
@@ -429,17 +466,17 @@ const Quran = () => {
         </div>
       )}
 
-      <h1 className="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white">
+      <h1 className="mb-8 text-3xl font-bold text-center text-gray-800 dark:text-white">
         Al-Quran & Daily Deeds
       </h1>
 
-      {/* ---------- Surah Progress Note (new) ---------- */}
-      <section className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-purple-200 dark:border-gray-600 mb-8">
-        <h2 className="text-2xl font-bold text-center mb-4 text-gray-800 dark:text-white flex items-center justify-center">
+      {/* ---------- Surah Progress Note ---------- */}
+      <section className="p-6 mb-8 border border-purple-200 shadow-lg bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl dark:border-gray-600">
+        <h2 className="flex items-center justify-center mb-4 text-2xl font-bold text-center text-gray-800 dark:text-white">
           <span className="mr-2">📋</span> Surah Progress Note
         </h2>
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-          <label htmlFor="surahProgressNote" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+          <label htmlFor="surahProgressNote" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
             How many Surahs have you completed? Write here (e.g., Completed 25 Surahs)
           </label>
           <textarea
@@ -448,19 +485,19 @@ const Quran = () => {
             value={surahProgressNote}
             onChange={(e) => setSurahProgressNote(e.target.value)}
             placeholder="E.g., I have completed 5 Surahs today. Total 30 Surahs completed."
-            className="w-full p-3 border rounded-lg dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
+            className="w-full p-3 text-gray-900 placeholder-gray-500 transition border rounded-lg outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
           />
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             This note will be saved in your browser.
           </p>
         </div>
       </section>
 
-      {/* ---------- Daily 30 Deeds (Collapsible - initially hidden) ---------- */}
-      <section className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-emerald-200 dark:border-gray-600 mb-8">
+      {/* ---------- Daily 30 Deeds (Collapsible) ---------- */}
+      <section className="p-6 mb-8 border shadow-lg bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl border-emerald-200 dark:border-gray-600">
         <h2
           onClick={() => setShowDeedsSection(!showDeedsSection)}
-          className="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-white flex items-center justify-center cursor-pointer select-none"
+          className="flex items-center justify-center mb-6 text-2xl font-bold text-center text-gray-800 cursor-pointer select-none dark:text-white"
         >
           <span className="mr-2">📿</span> Daily 30 Deeds
           <svg
@@ -475,30 +512,30 @@ const Quran = () => {
 
         {showDeedsSection && (
           <>
-            <div className="mb-6 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="p-4 mb-6 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-700 dark:text-gray-300 font-medium">Today's Progress:</span>
+                <span className="font-medium text-gray-700 dark:text-gray-300">Today's Progress:</span>
                 <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                   {completedDeedsCount} / {DAILY_DEEDS.length}
                 </span>
                 <button
                   onClick={resetDailyDeeds}
-                  className="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 text-white rounded-full shadow transition"
+                  className="px-3 py-1 text-sm text-white transition bg-red-500 rounded-full shadow hover:bg-red-600"
                 >
                   ↻ Reset
                 </button>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div className="w-full h-3 bg-gray-200 rounded-full dark:bg-gray-700">
                 <div
-                  className="bg-emerald-600 h-3 rounded-full transition-all duration-300"
+                  className="h-3 transition-all duration-300 rounded-full bg-emerald-600"
                   style={{ width: `${(completedDeedsCount / DAILY_DEEDS.length) * 100}%` }}
                 ></div>
               </div>
             </div>
 
             {/* Daily deeds note box */}
-            <div className="mb-4 p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <label htmlFor="deedNote" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <div className="p-3 mb-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+              <label htmlFor="deedNote" className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Your note (e.g., how much I did today, special comments)
               </label>
               <textarea
@@ -507,11 +544,11 @@ const Quran = () => {
                 value={deedNote}
                 onChange={(e) => setDeedNote(e.target.value)}
                 placeholder="Write here..."
-                className="w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition"
+                className="w-full p-2 text-gray-900 placeholder-gray-500 transition border rounded-lg outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
             </div>
 
-            <div className="max-h-96 overflow-y-auto pr-2 space-y-2">
+            <div className="pr-2 space-y-2 overflow-y-auto max-h-96">
               {DAILY_DEEDS.map((deed) => (
                 <div
                   key={deed.id}
@@ -523,7 +560,7 @@ const Quran = () => {
                     type="checkbox"
                     checked={completedDeeds[deed.id] || false}
                     onChange={() => toggleDeed(deed.id)}
-                    className="mt-1 w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer flex-shrink-0"
+                    className="flex-shrink-0 w-4 h-4 mt-1 border-gray-300 rounded cursor-pointer text-emerald-600 focus:ring-emerald-500"
                   />
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{deed.name}</p>
@@ -536,11 +573,11 @@ const Quran = () => {
         )}
       </section>
 
-      {/* ---------- Salah Duas (Collapsible - initially hidden) ---------- */}
-      <section className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-blue-200 dark:border-gray-600 mb-8">
+      {/* ---------- Salah Duas (Collapsible) ---------- */}
+      <section className="p-6 mb-8 border border-blue-200 shadow-lg bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl dark:border-gray-600">
         <h2
           onClick={() => setShowDuaSection(!showDuaSection)}
-          className="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-white flex items-center justify-center cursor-pointer select-none"
+          className="flex items-center justify-center mb-6 text-2xl font-bold text-center text-gray-800 cursor-pointer select-none dark:text-white"
         >
           <span className="mr-2">🕌</span> Salah Duas
           <svg
@@ -554,26 +591,26 @@ const Quran = () => {
         </h2>
 
         {showDuaSection && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Sana</p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.sana}</p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+              <p className="mb-2 font-medium text-emerald-700 dark:text-emerald-400">Sana</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{NAMAZ_DUAS.sana}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Attahiyyat</p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.attahiyat}</p>
+            <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+              <p className="mb-2 font-medium text-emerald-700 dark:text-emerald-400">Attahiyyat</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{NAMAZ_DUAS.attahiyat}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Durood Sharif</p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.durood}</p>
+            <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+              <p className="mb-2 font-medium text-emerald-700 dark:text-emerald-400">Durood Sharif</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{NAMAZ_DUAS.durood}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Rabbana Atina</p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.rabbana}</p>
+            <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700">
+              <p className="mb-2 font-medium text-emerald-700 dark:text-emerald-400">Rabbana Atina</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{NAMAZ_DUAS.rabbana}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 md:col-span-2">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400 mb-2">Qunoot</p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">{NAMAZ_DUAS.qunoot}</p>
+            <div className="p-4 bg-white border border-gray-200 shadow-sm dark:bg-gray-800 rounded-xl dark:border-gray-700 md:col-span-2">
+              <p className="mb-2 font-medium text-emerald-700 dark:text-emerald-400">Qunoot</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{NAMAZ_DUAS.qunoot}</p>
             </div>
           </div>
         )}
@@ -589,10 +626,10 @@ const Quran = () => {
               placeholder="Search Surah (name or number)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              className="w-full p-3 text-gray-900 placeholder-gray-500 transition bg-white border border-gray-300 rounded-lg outline-none dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {filteredSurahs.map((surah) => {
               const completedCount = safeJSONParse(localStorage.getItem(`quranProgress_${surah.number}`), []).length;
               return (
@@ -602,20 +639,20 @@ const Quran = () => {
                   className="p-5 bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 text-left border border-gray-200 dark:border-gray-700 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-2xl font-arabic text-gray-800 dark:text-gray-200">{surah.name}</span>
-                    <span className="text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">#{surah.number}</span>
+                    <span className="text-2xl text-gray-800 font-arabic dark:text-gray-200">{surah.name}</span>
+                    <span className="px-2 py-1 text-xs font-medium text-blue-800 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200">#{surah.number}</span>
                   </div>
-                  <p className="text-gray-700 dark:text-gray-300 font-medium">{surah.englishName}</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 italic">{surah.englishNameTranslation}</p>
-                  <div className="flex justify-between items-center mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  <p className="font-medium text-gray-700 dark:text-gray-300">{surah.englishName}</p>
+                  <p className="text-sm italic text-gray-500 dark:text-gray-400">{surah.englishNameTranslation}</p>
+                  <div className="flex items-center justify-between mt-3 text-xs text-gray-500 dark:text-gray-400">
                     <span>Ayahs: {surah.numberOfAyahs}</span>
                     <span className={`px-2 py-1 rounded-full ${surah.revelationType === 'Meccan' ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200' : 'bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200'}`}>
                       {surah.revelationType === 'Meccan' ? 'Meccan' : 'Madinan'}
                     </span>
                   </div>
                   {completedCount > 0 && (
-                    <div className="mt-3 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div className="bg-emerald-600 h-2 rounded-full" style={{ width: `${(completedCount / surah.numberOfAyahs) * 100}%` }}></div>
+                    <div className="w-full h-2 mt-3 bg-gray-200 rounded-full dark:bg-gray-700">
+                      <div className="h-2 rounded-full bg-emerald-600" style={{ width: `${(completedCount / surah.numberOfAyahs) * 100}%` }}></div>
                     </div>
                   )}
                 </button>
@@ -627,7 +664,7 @@ const Quran = () => {
         // Specific surah ayahs
         <section key={selectedSurah.number}>
           {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg mb-8 border border-emerald-200 dark:border-gray-600">
+          <div className="p-6 mb-8 border shadow-lg bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl border-emerald-200 dark:border-gray-600">
             <button
               onClick={() => {
                 setSelectedSurah(null);
@@ -635,10 +672,12 @@ const Quran = () => {
                 setCurrentPlaying(null);
                 if (audioRef.current) {
                   audioRef.current.pause();
+                  audioRef.current.onended = null;
+                  audioRef.current.onerror = null;
                   audioRef.current = null;
                 }
               }}
-              className="mb-4 inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors"
+              className="inline-flex items-center mb-4 font-medium transition-colors text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
             >
               <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -646,18 +685,18 @@ const Quran = () => {
               Back to Surah List
             </button>
             <div className="text-center md:text-left">
-              <h2 className="text-3xl font-bold mb-2 text-gray-800 dark:text-white">
-                {selectedSurah.englishName} <span className="font-arabic text-4xl text-emerald-600 dark:text-emerald-400">({selectedSurah.name})</span>
+              <h2 className="mb-2 text-3xl font-bold text-gray-800 dark:text-white">
+                {selectedSurah.englishName} <span className="text-4xl font-arabic text-emerald-600 dark:text-emerald-400">({selectedSurah.name})</span>
               </h2>
-              <p className="text-lg text-gray-600 dark:text-gray-300 italic mb-4">{selectedSurah.englishNameTranslation}</p>
-              <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Ayahs: <strong>{selectedSurah.numberOfAyahs}</strong></span>
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Juz: {juzRange}</span>
-                <span className="px-3 py-1 bg-white dark:bg-gray-900 rounded-full shadow-sm">Revelation: {selectedSurah.revelationType === 'Meccan' ? 'Meccan' : 'Madinan'}</span>
+              <p className="mb-4 text-lg italic text-gray-600 dark:text-gray-300">{selectedSurah.englishNameTranslation}</p>
+              <div className="flex flex-wrap justify-center gap-3 text-sm md:justify-start">
+                <span className="px-3 py-1 bg-white rounded-full shadow-sm dark:bg-gray-900">Ayahs: <strong>{selectedSurah.numberOfAyahs}</strong></span>
+                <span className="px-3 py-1 bg-white rounded-full shadow-sm dark:bg-gray-900">Juz: {juzRange}</span>
+                <span className="px-3 py-1 bg-white rounded-full shadow-sm dark:bg-gray-900">Revelation: {selectedSurah.revelationType === 'Meccan' ? 'Meccan' : 'Madinan'}</span>
               </div>
               {ayahs.length > 0 && (
                 <div className="mt-4">
-                  <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300 mb-1">
+                  <div className="flex items-center justify-between mb-1 text-sm text-gray-700 dark:text-gray-300">
                     <span>Progress:</span>
                     <span>{completedAyahs.length} / {ayahs.length} ayahs completed</span>
                   </div>
@@ -667,13 +706,31 @@ const Quran = () => {
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap justify-between items-center gap-4 mt-6">
+
+            {/* New: Complete All / Reset All buttons */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mt-6">
               <div className="flex gap-2">
-                <label className="flex items-center space-x-2 cursor-pointer bg-white dark:bg-gray-900 px-4 py-2 rounded-full shadow-sm">
+                <button
+                  onClick={() => setCompletedAyahs(ayahs.map(a => a.number))}
+                  disabled={!ayahs.length}
+                  className="px-3 py-1 text-sm text-white rounded bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  ✅ Complete All
+                </button>
+                <button
+                  onClick={() => setCompletedAyahs([])}
+                  disabled={!ayahs.length}
+                  className="px-3 py-1 text-sm text-white bg-red-600 rounded hover:bg-red-700 disabled:opacity-50"
+                >
+                  🔄 Reset All
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <label className="flex items-center px-4 py-2 space-x-2 bg-white rounded-full shadow-sm cursor-pointer dark:bg-gray-900">
                   <input type="checkbox" checked={showArabic} onChange={(e) => setShowArabic(e.target.checked)} className="rounded text-emerald-600 focus:ring-emerald-500" />
                   <span className="text-gray-700 dark:text-gray-300">Arabic</span>
                 </label>
-                <label className="flex items-center space-x-2 cursor-pointer bg-white dark:bg-gray-900 px-4 py-2 rounded-full shadow-sm">
+                <label className="flex items-center px-4 py-2 space-x-2 bg-white rounded-full shadow-sm cursor-pointer dark:bg-gray-900">
                   <input type="checkbox" checked={showBangla} onChange={(e) => setShowBangla(e.target.checked)} className="rounded text-emerald-600 focus:ring-emerald-500" />
                   <span className="text-gray-700 dark:text-gray-300">Bengali</span>
                 </label>
@@ -686,17 +743,17 @@ const Quran = () => {
                   value={jumpToAyah}
                   onChange={handleJumpChange}
                   placeholder="Ayah No."
-                  className="w-20 px-2 py-1 border rounded dark:bg-gray-900 dark:border-gray-700 text-gray-900 dark:text-white"
+                  className="w-20 px-2 py-1 text-gray-900 border rounded dark:bg-gray-900 dark:border-gray-700 dark:text-white"
                 />
-                <button onClick={handleJumpClick} className="px-3 py-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50" disabled={!jumpToAyah}>Go</button>
+                <button onClick={handleJumpClick} className="px-3 py-1 text-white rounded bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50" disabled={!jumpToAyah}>Go</button>
               </div>
             </div>
           </div>
 
-          {error && <div className="text-center py-12 text-red-600 dark:text-red-400">{error}</div>}
+          {error && <div className="py-12 text-center text-red-600 dark:text-red-400">{error}</div>}
           {loading && !error && (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-600 border-t-transparent mx-auto"></div>
+            <div className="py-12 text-center">
+              <div className="w-16 h-16 mx-auto border-4 rounded-full animate-spin border-emerald-600 border-t-transparent"></div>
               <p className="mt-4 text-gray-600 dark:text-gray-400">Loading Ayahs...</p>
             </div>
           )}
@@ -721,13 +778,13 @@ const Quran = () => {
                           type="checkbox"
                           checked={completedAyahs.includes(ayah.number)}
                           onChange={() => toggleAyahCompletion(ayah.number)}
-                          className="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          className="w-5 h-5 border-gray-300 rounded cursor-pointer text-emerald-600 focus:ring-emerald-500"
                         />
                       </div>
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm font-semibold">
+                            <span className="inline-flex items-center justify-center w-8 h-8 text-sm font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">
                               {ayah.number}
                             </span>
                             <span className="text-xs text-gray-500 dark:text-gray-400">Juz {ayah.juz} | Page {ayah.page}</span>
@@ -739,19 +796,19 @@ const Quran = () => {
                             <button onClick={() => toggleBookmark(ayah.number)} className={`text-xs px-2 py-1 rounded-full transition ${bookmarkedAyahs.includes(ayah.number) ? 'bg-yellow-500 text-white' : 'bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-900 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200'}`}>
                               {bookmarkedAyahs.includes(ayah.number) ? '★ Bookmark' : '☆ Bookmark'}
                             </button>
-                            <button onClick={() => fetchTafsir(selectedSurah.number, ayah.number)} className="text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full transition">Tafsir</button>
+                            <button onClick={() => fetchTafsir(selectedSurah.number, ayah.number)} className="px-2 py-1 text-xs text-blue-800 transition bg-blue-100 rounded-full hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">Tafsir</button>
                             <button onClick={() => openNoteModal(ayah.number, ayahNotes[ayah.number] || '')} className={`text-xs px-2 py-1 rounded-full transition ${ayahNotes[ayah.number] ? 'bg-green-500 text-white' : 'bg-green-100 hover:bg-green-200 dark:bg-green-900 dark:hover:bg-green-800 text-green-800 dark:text-green-200'}`}>
                               {ayahNotes[ayah.number] ? 'Note 📝' : 'Note +'}
                             </button>
-                            <button onClick={() => copyAyah(ayah.arabic, 'Arabic')} className="text-xs bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-2 py-1 rounded-full transition" title="Copy Arabic">📋 Arabic</button>
-                            <button onClick={() => shareAyah(selectedSurah.englishName, ayah.number, ayah.arabic, ayah.bangla)} className="text-xs bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900 dark:hover:bg-indigo-800 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded-full transition">↪️ Share</button>
+                            <button onClick={() => copyAyah(ayah.arabic, 'Arabic')} className="px-2 py-1 text-xs text-gray-800 transition bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200" title="Copy Arabic">📋 Arabic</button>
+                            <button onClick={() => shareAyah(selectedSurah.englishName, ayah.number, ayah.arabic, ayah.bangla)} className="px-2 py-1 text-xs text-indigo-800 transition bg-indigo-100 rounded-full hover:bg-indigo-200 dark:bg-indigo-900 dark:hover:bg-indigo-800 dark:text-indigo-200">↪️ Share</button>
                           </div>
                         </div>
-                        {showArabic && <p className="text-2xl md:text-3xl text-right font-arabic leading-loose mb-4 text-gray-800 dark:text-gray-200">{ayah.arabic}</p>}
+                        {showArabic && <p className="mb-4 text-2xl leading-loose text-right text-gray-800 md:text-3xl font-arabic dark:text-gray-200">{ayah.arabic}</p>}
                         {showBangla && showArabic && <hr className="my-3 border-gray-200 dark:border-gray-700" />}
-                        {showBangla && <p className="text-gray-700 dark:text-gray-300 text-base md:text-lg leading-relaxed">{ayah.bangla}</p>}
+                        {showBangla && <p className="text-base leading-relaxed text-gray-700 dark:text-gray-300 md:text-lg">{ayah.bangla}</p>}
                         {ayahNotes[ayah.number] && (
-                          <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                          <div className="p-3 mt-3 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-800">
                             <p className="text-sm text-gray-700 dark:text-gray-300"><span className="font-bold">📝 Note:</span> {ayahNotes[ayah.number]}</p>
                           </div>
                         )}
@@ -762,8 +819,8 @@ const Quran = () => {
               </div>
             </>
           )}
-          {!loading && !error && ayahs.length === 0 && <div className="text-center py-12 text-gray-600 dark:text-gray-400">No ayahs found.</div>}
-          <div className="text-center mt-8">
+          {!loading && !error && ayahs.length === 0 && <div className="py-12 text-center text-gray-600 dark:text-gray-400">No ayahs found.</div>}
+          <div className="mt-8 text-center">
             <button
               onClick={() => {
                 setSelectedSurah(null);
@@ -771,10 +828,12 @@ const Quran = () => {
                 setCurrentPlaying(null);
                 if (audioRef.current) {
                   audioRef.current.pause();
+                  audioRef.current.onended = null;
+                  audioRef.current.onerror = null;
                   audioRef.current = null;
                 }
               }}
-              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition-colors font-medium"
+              className="px-6 py-3 font-medium text-white transition-colors rounded-full shadow-lg bg-emerald-600 hover:bg-emerald-700"
             >
               Back to Surah List
             </button>
@@ -786,19 +845,19 @@ const Quran = () => {
       {tafsirModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={closeTafsirModal} role="dialog" aria-modal="true" aria-labelledby="tafsir-title">
           <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center justify-between mb-4">
               <h3 id="tafsir-title" className="text-xl font-bold text-gray-800 dark:text-white">Tafsir - Ayah {tafsirModal.ayahNumber}</h3>
               <button onClick={closeTafsirModal} className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200" aria-label="Close">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
             {tafsirModal.loading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-4 border-emerald-600 border-t-transparent mx-auto"></div>
+              <div className="py-8 text-center">
+                <div className="w-12 h-12 mx-auto border-4 rounded-full animate-spin border-emerald-600 border-t-transparent"></div>
                 <p className="mt-4 text-gray-600 dark:text-gray-400">Loading Tafsir...</p>
               </div>
             ) : tafsirModal.error ? (
-              <div className="text-center py-8 text-red-600 dark:text-red-400">Failed to load Tafsir. Please try again later.</div>
+              <div className="py-8 text-center text-red-600 dark:text-red-400">Failed to load Tafsir. Please try again later.</div>
             ) : (
               <div className="prose dark:prose-invert max-w-none" style={{ whiteSpace: 'pre-wrap' }}>{tafsirModal.tafsirText}</div>
             )}
@@ -809,18 +868,18 @@ const Quran = () => {
       {/* Note Modal */}
       {noteModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={closeNoteModal} role="dialog" aria-modal="true" aria-labelledby="note-title">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 id="note-title" className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Ayah {noteModal.ayahNumber} - Note</h3>
+          <div className="w-full max-w-lg p-6 bg-white shadow-xl dark:bg-gray-800 rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 id="note-title" className="mb-4 text-xl font-bold text-gray-800 dark:text-white">Ayah {noteModal.ayahNumber} - Note</h3>
             <textarea
               value={noteModal.note}
               onChange={(e) => setNoteModal({ ...noteModal, note: e.target.value })}
               placeholder="Write your note..."
               rows="5"
-              className="w-full p-3 border rounded-lg dark:bg-gray-900 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition text-gray-900 dark:text-white"
+              className="w-full p-3 text-gray-900 transition border rounded-lg outline-none dark:bg-gray-900 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:text-white"
             />
             <div className="flex justify-end gap-2 mt-4">
               <button onClick={closeNoteModal} className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
-              <button onClick={saveNote} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Save</button>
+              <button onClick={saveNote} className="px-4 py-2 text-white rounded-lg bg-emerald-600 hover:bg-emerald-700">Save</button>
             </div>
           </div>
         </div>
@@ -828,7 +887,7 @@ const Quran = () => {
 
       {/* Scroll to Top */}
       {showScrollTop && (
-        <button onClick={scrollToTop} className="fixed bottom-6 right-6 p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-500 z-50" aria-label="Go to top">
+        <button onClick={scrollToTop} className="fixed z-50 p-3 text-white transition-all duration-300 rounded-full shadow-lg bottom-6 right-6 bg-emerald-600 hover:bg-emerald-700 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Go to top">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
         </button>
       )}
