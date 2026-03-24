@@ -1,241 +1,114 @@
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { Toaster } from "react-hot-toast";
-import Home from "./pages/Home";
-import JavaScriptRoadmap from "./pages/JavaScriptRoadmap";
-import Quran from "./pages/Quran";
-import DailyActivity from "./pages/DailyActivity";
-import DailyRoutine from "./pages/DailyRoutine";
-import RoadmapGuide from "./pages/RoadmapGuide";
-import LearningRoadmap from "./pages/LearningRoadmap";
-import LifeProgress from "./pages/LifeProgress";
-import {
-  HomeIcon,
-  BookOpenIcon,
-  SunIcon,
-  MoonIcon,
-  ClipboardDocumentCheckIcon,
-  CheckCircleIcon,
-  MapIcon,
-  AcademicCapIcon,
-} from "@heroicons/react/24/outline";
+import React, { useState, useEffect } from 'react';
+import JavaScriptRoadmap from './components/JavaScriptRoadmap';
+import EnglishRoadmap from './components/EnglishRoadmap';
 
 function App() {
+  const [activeTab, setActiveTab] = useState('js');
   const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem("darkMode");
-    return saved ? JSON.parse(saved) : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const saved = localStorage.getItem('theme');
+    return saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
   });
-
-  const [customBgColor, setCustomBgColor] = useState(() => {
-    return localStorage.getItem("customBgColor") || "";
-  });
-
-  const [showColorPicker, setShowColorPicker] = useState(false);
-
-  const presetColors = [
-    { name: "Default Light", value: "#f9fafb" },
-    { name: "Default Dark", value: "#111827" },
-    { name: "Soft Blue", value: "#e6f0fa" },
-    { name: "Warm Beige", value: "#faf0e6" },
-    { name: "Mint Green", value: "#e6f7e6" },
-    { name: "Lavender", value: "#f0e6f7" },
-    { name: "Peach", value: "#ffe6d5" },
-    { name: "Islamic Green", value: "#2e7d32" },
-  ];
-
-  const toggleDarkMode = () => {
-    setDarkMode(prev => !prev);
-  };
 
   useEffect(() => {
-    localStorage.setItem("darkMode", JSON.stringify(darkMode));
     if (darkMode) {
-      document.documentElement.classList.add("dark");
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
     } else {
-      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
     }
   }, [darkMode]);
 
-  useEffect(() => {
-    localStorage.setItem("customBgColor", customBgColor);
-  }, [customBgColor]);
-
-  const handleColorSelect = (color) => {
-    setCustomBgColor(color);
-    setShowColorPicker(false);
-  };
-
-  const clearCustomColor = () => {
-    setCustomBgColor("");
-    setShowColorPicker(false);
-  };
-
-  const isDarkBackground = (color) => {
-    if (!color) return darkMode;
-    const hex = color.replace('#', '');
-    const r = parseInt(hex.substring(0, 2), 16);
-    const g = parseInt(hex.substring(2, 4), 16);
-    const b = parseInt(hex.substring(4, 6), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance < 0.5;
-  };
-
-  const mainBgStyle = customBgColor
-    ? { backgroundColor: customBgColor }
-    : {};
-
-  const navLinkClass = ({ isActive }) => {
-    const base = "flex items-center space-x-1 px-3 py-2 rounded-md transition-all duration-200";
-    const active = "text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/30";
-    const inactive = "text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-800";
-    return `${base} ${isActive ? active : inactive}`;
-  };
-
-  const QuranIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-    </svg>
-  );
+  const toggleDarkMode = () => setDarkMode(prev => !prev);
 
   return (
-    <BrowserRouter>
-      <Toaster position="top-right" reverseOrder={false} />
-
-      <div
-        className={`min-h-screen transition-colors duration-300 ${
-          !customBgColor ? (darkMode ? 'bg-gray-900' : 'bg-gray-50') : ''
-        }`}
-        style={mainBgStyle}
-      >
-        <nav className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10 transition-colors duration-300">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-            <h1 className="text-xl font-bold text-blue-600 dark:text-blue-400">StudyFlow</h1>
-
-            <div className="flex items-center space-x-2">
-              <NavLink to="/" className={navLinkClass}>
-                <HomeIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">Home</span>
-              </NavLink>
-              <NavLink to="/javascript" className={navLinkClass}>
-                <BookOpenIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">JavaScript</span>
-              </NavLink>
-              <NavLink to="/quran" className={navLinkClass}>
-                <QuranIcon />
-                <span className="hidden sm:inline">Quran</span>
-              </NavLink>
-              <NavLink to="/activity" className={navLinkClass}>
-                <ClipboardDocumentCheckIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">Activity</span>
-              </NavLink>
-              <NavLink to="/routine" className={navLinkClass}>
-                <CheckCircleIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">Routine</span>
-              </NavLink>
-              <NavLink to="/roadmap" className={navLinkClass}>
-                <MapIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">Roadmap</span>
-              </NavLink>
-              <NavLink to="/learning" className={navLinkClass}>
-                <AcademicCapIcon className="w-5 h-5" />
-                <span className="hidden sm:inline">Learning Hub</span>
-              </NavLink>
-              <NavLink to="/life" className={navLinkClass}>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                <span className="hidden sm:inline">Life Progress</span>
-              </NavLink>
-
-              <div className="relative">
-                <button
-                  onClick={() => setShowColorPicker(!showColorPicker)}
-                  className="p-2 rounded-md text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700 transition-colors duration-200"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.043-.025a15.994 15.994 0 0 1 1.622-3.395m3.42 3.42a15.995 15.995 0 0 0 4.764-4.648l3.876-5.814a1.151 1.151 0 0 0-1.597-1.597L14.146 6.32a15.996 15.996 0 0 0-4.649 4.763m3.42 3.42a6.776 6.776 0 0 0-3.42-3.42" />
-                  </svg>
-                </button>
-
-                {showColorPicker && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 border border-gray-200 dark:border-gray-700 z-20">
-                    <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                      Choose background color
-                    </h3>
-                    <div className="grid grid-cols-4 gap-2 mb-3">
-                      {presetColors.map((preset) => (
-                        <button
-                          key={preset.value}
-                          className="w-8 h-8 rounded-full border-2 border-transparent hover:border-blue-500 focus:outline-none focus:border-blue-500"
-                          style={{ backgroundColor: preset.value }}
-                          onClick={() => handleColorSelect(preset.value)}
-                          title={preset.name}
-                        />
-                      ))}
-                    </div>
-                    <div className="mb-3">
-                      <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        Custom color
-                      </label>
-                      <input
-                        type="color"
-                        value={customBgColor || "#f9fafb"}
-                        onChange={(e) => setCustomBgColor(e.target.value)}
-                        className="w-full h-8 cursor-pointer"
-                      />
-                    </div>
-                    {customBgColor && (
-                      <button
-                        onClick={clearCustomColor}
-                        className="w-full text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-                      >
-                        Reset to default
-                      </button>
-                    )}
-                  </div>
-                )}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-50/40 via-white to-emerald-50/40 dark:from-gray-800/40 dark:via-gray-700/40 dark:to-gray-800/40 border-b border-white/40 dark:border-gray-700/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 relative z-2">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
+            <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="bg-white/50 dark:bg-gray-700/50 backdrop-blur-md p-2 rounded-2xl shadow-sm border border-white dark:border-gray-600">
+                  <i className="fas fa-bolt text-3xl text-indigo-500"></i>
+                </div>
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-slate-800 via-indigo-700 to-emerald-700 dark:from-gray-100 dark:via-indigo-300 dark:to-emerald-300 bg-clip-text text-transparent">
+                  15-Day <span className="underline decoration-indigo-300/50">Renaissance</span> Dashboard
+                </h1>
               </div>
-
+              <p className="text-gray-500 dark:text-gray-400 mt-3 max-w-2xl text-sm md:text-base flex items-center gap-2">
+                <i className="fas fa-cloud-moon text-indigo-300 dark:text-indigo-400"></i> 
+                Build real JS projects + absorb English grammar essentials — progress auto-saved with magical persistence ✨
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <div className="flex gap-2 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm px-4 py-2 rounded-2xl border border-white/50 dark:border-gray-700/50 shadow-sm">
+                <i className="fas fa-database text-emerald-500"></i>
+                <span className="text-xs font-mono font-medium text-gray-600 dark:text-gray-300">localStorage sync</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              </div>
               <button
                 onClick={toggleDarkMode}
-                className="p-2 rounded-md text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700 transition-colors duration-200"
+                className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm px-3 py-2 rounded-2xl border border-white/50 dark:border-gray-700/50 shadow-sm hover:bg-white/60 dark:hover:bg-gray-700/60 transition-all"
+                aria-label="Toggle dark mode"
               >
                 {darkMode ? (
-                  <SunIcon className="w-5 h-5" />
+                  <i className="fas fa-sun text-yellow-500 text-xl"></i>
                 ) : (
-                  <MoonIcon className="w-5 h-5" />
+                  <i className="fas fa-moon text-indigo-500 text-xl"></i>
                 )}
               </button>
             </div>
           </div>
-        </nav>
-
-        <main className={`max-w-7xl mx-auto px-4 py-8 animate-fadeIn ${
-          customBgColor && isDarkBackground(customBgColor) ? 'text-white' : 'text-gray-900'
-        }`}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/javascript" element={<JavaScriptRoadmap />} />
-            <Route path="/quran" element={<Quran />} />
-            <Route path="/activity" element={<DailyActivity />} />
-            <Route path="/routine" element={<DailyRoutine />} />
-            <Route path="/roadmap" element={<RoadmapGuide />} />
-            <Route path="/learning" element={<LearningRoadmap />} />
-            <Route path="/life" element={<LifeProgress />} />
-          </Routes>
-        </main>
-
-        <footer className={`text-center py-6 text-sm border-t transition-colors duration-300 ${
-          customBgColor
-            ? (isDarkBackground(customBgColor)
-                ? 'text-gray-300 border-gray-700'
-                : 'text-gray-500 border-gray-200')
-            : 'text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700'
-        }`}>
-          <p>© {new Date().getFullYear()} StudyFlow. Learn Smartly.</p>
-        </footer>
+        </div>
       </div>
-    </BrowserRouter>
+
+      {/* Tabs (Navbar) */}
+      <div className="sticky top-0 z-20 backdrop-blur-xl bg-white/70 dark:bg-gray-800/70 border-b border-white/40 dark:border-gray-700/40 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex justify-center sm:justify-start space-x-3 py-3 overflow-x-auto">
+            <button
+              onClick={() => setActiveTab('js')}
+              className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
+                activeTab === 'js'
+                  ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-lg shadow-indigo-200/50 dark:shadow-indigo-900/30 scale-[1.02]'
+                  : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-indigo-600 dark:hover:text-indigo-400 border border-gray-200/30 dark:border-gray-600/30'
+              }`}
+            >
+              <i className="fas fa-code text-sm"></i>
+              <span>JavaScript Forge</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('eng')}
+              className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
+                activeTab === 'eng'
+                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/30 scale-[1.02]'
+                  : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-emerald-600 dark:hover:text-emerald-400 border border-gray-200/30 dark:border-gray-600/30'
+              }`}
+            >
+              <i className="fas fa-language text-sm"></i>
+              <span>English Grammar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <main>
+        {activeTab === 'js' ? <JavaScriptRoadmap /> : <EnglishRoadmap />}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-white/40 dark:border-gray-700/40 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm mt-16 py-8 text-center text-gray-500 dark:text-gray-400 text-sm">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-wrap justify-center gap-6 items-center">
+            <p><i className="fas fa-rocket text-indigo-400 mr-1"></i> Consistency over intensity — check days as you conquer</p>
+            <p className="text-xs flex gap-1"><i className="fas fa-palette"></i> Designed with modern glassmorphism & motion</p>
+          </div>
+          <p className="text-xs mt-3 opacity-70">⚡ Every checkmark stays in your browser — revisit anytime, celebrate your growth.</p>
+        </div>
+      </footer>
+    </div>
   );
 }
 
