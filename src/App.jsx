@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import JavaScriptRoadmap from './components/JavaScriptRoadmap';
+import JavaScriptRoadmap from './components/JavaScriptRoadmap'; // your existing JS roadmap
+import ReactRoadmap from './components/ReactRoadmap';           // the new React roadmap
 import EnglishRoadmap from './components/EnglishRoadmap';
 
 function App() {
-  const [activeTab, setActiveTab] = useState('js');
+  const [activeTab, setActiveTab] = useState('js'); // 'js', 'react', 'eng'
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('theme');
     return saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -38,7 +39,7 @@ function App() {
               </div>
               <p className="text-gray-500 dark:text-gray-400 mt-3 max-w-2xl text-sm md:text-base flex items-center gap-2">
                 <i className="fas fa-cloud-moon text-indigo-300 dark:text-indigo-400"></i> 
-                Build real JS projects + absorb English grammar essentials — progress auto-saved with magical persistence ✨
+                Build JS & React projects + absorb English grammar — progress auto-saved with magical persistence ✨
               </p>
             </div>
             <div className="flex gap-3">
@@ -75,8 +76,19 @@ function App() {
                   : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-indigo-600 dark:hover:text-indigo-400 border border-gray-200/30 dark:border-gray-600/30'
               }`}
             >
-              <i className="fas fa-code text-sm"></i>
-              <span>JavaScript Forge</span>
+              <i className="fab fa-js text-sm"></i>
+              <span>JavaScript</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('react')}
+              className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
+                activeTab === 'react'
+                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-200/50 dark:shadow-cyan-900/30 scale-[1.02]'
+                  : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-cyan-600 dark:hover:text-cyan-400 border border-gray-200/30 dark:border-gray-600/30'
+              }`}
+            >
+              <i className="fab fa-react text-sm"></i>
+              <span>React</span>
             </button>
             <button
               onClick={() => setActiveTab('eng')}
@@ -95,7 +107,9 @@ function App() {
 
       {/* Main content */}
       <main>
-        {activeTab === 'js' ? <JavaScriptRoadmap /> : <EnglishRoadmap />}
+        {activeTab === 'js' && <JavaScriptRoadmap />}
+        {activeTab === 'react' && <ReactRoadmap />}
+        {activeTab === 'eng' && <EnglishRoadmap />}
       </main>
 
       {/* Footer */}

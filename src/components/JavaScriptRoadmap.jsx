@@ -1,21 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
 
+// --- Configuration ---
 const TOTAL_PROJECTS = 17;
-// Use UTC start date (March 26, 2026, 00:00 UTC)
-const START_DATE_UTC = Date.UTC(2026, 2, 26); // month is 0-indexed: 2 = March
+const START_DATE_UTC = Date.UTC(2026, 2, 26); // March 26, 2026
 
-// Helper to format date as "26 Mar 2026" in UTC
 function formatUTCDate(date) {
   return date.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Calculate date for a given day index (0-based) in UTC
 function getUTCDateForDay(dayIndex) {
   const date = new Date(START_DATE_UTC);
   date.setUTCDate(date.getUTCDate() + dayIndex);
   return date;
 }
 
+// --- Core 17 JavaScript Projects ---
 const jsProjectsData = [
   { day: 1, project: "Personal Greeting App", description: "Ask for user's name and display a personalized welcome message.", icon: "👋", userActions: "Type name, click 'Greet' → see greeting.", jsConcepts: "DOM selection, addEventListener, input reading." },
   { day: 2, project: "Color Flipper", description: "Click a button to randomly change the background color.", icon: "🎨", userActions: "Click 'Flip Color' → background changes.", jsConcepts: "Arrays, Math.random(), style manipulation." },
@@ -36,7 +35,7 @@ const jsProjectsData = [
   { day: 17, project: "JS Deep Dive Demo", description: "Interactive demos to understand closures, prototypes, event loop, and 'this'.", icon: "🧠", userActions: "Click buttons to see examples.", jsConcepts: "Closures, prototypal inheritance, event loop, this." }
 ];
 
-// Mega projects (unlocked after all core projects completed)
+// --- Mega Projects (unlocked after all core completed) ---
 const megaProjectsData = [
   {
     id: 1,
@@ -67,7 +66,56 @@ const megaProjectsData = [
   }
 ];
 
-// Color schemes for each day (0-based) + extra for mega projects (use a distinct scheme)
+// --- Advanced Projects (unlocked after all core completed) ---
+const advancedProjectsData = [
+  {
+    id: 1,
+    project: "Design Patterns Implementation",
+    description: "Implement Module, Observer, Singleton, Factory patterns with real‑world examples.",
+    icon: "🧩",
+    userActions: "Write code demonstrating each pattern, add interactive demos.",
+    jsConcepts: "Module pattern, Observer, Singleton, Factory, OOP principles.",
+    timeEstimate: "4-5 hours"
+  },
+  {
+    id: 2,
+    project: "Real‑time Chat App",
+    description: "Build a chat app using WebSockets (Socket.io) with rooms and message history.",
+    icon: "💬",
+    userActions: "Create/join rooms, send messages, see online users.",
+    jsConcepts: "WebSockets, Socket.io, event handling, real‑time updates.",
+    timeEstimate: "6-8 hours"
+  },
+  {
+    id: 3,
+    project: "Kanban Board (Drag & Drop)",
+    description: "Create a task board with drag‑and‑drop between columns, persist data in localStorage.",
+    icon: "📋",
+    userActions: "Add tasks, drag between columns, edit/delete tasks.",
+    jsConcepts: "HTML5 Drag & Drop API, localStorage, state management.",
+    timeEstimate: "5-6 hours"
+  },
+  {
+    id: 4,
+    project: "Unit Testing Suite",
+    description: "Write comprehensive unit tests for core projects using Jest/Vitest.",
+    icon: "🧪",
+    userActions: "Write tests for functions, DOM interactions, and edge cases.",
+    jsConcepts: "Jest, Vitest, test suites, mocks, coverage reports.",
+    timeEstimate: "4-5 hours"
+  },
+  {
+    id: 5,
+    project: "Progressive Web App (PWA)",
+    description: "Convert an existing project into a PWA with offline support and push notifications.",
+    icon: "📱",
+    userActions: "Add service worker, manifest, test offline mode.",
+    jsConcepts: "Service Workers, Cache API, manifest.json, push notifications.",
+    timeEstimate: "5-7 hours"
+  }
+];
+
+// --- Color Schemes (17 core + 1 mega + 1 advanced) ---
 const colorSchemes = [
   { bg: "bg-gradient-to-br from-indigo-100 to-blue-100 dark:from-indigo-900/40 dark:to-blue-900/40", border: "border-indigo-300 dark:border-indigo-700", heading: "text-indigo-800 dark:text-indigo-200", accent: "text-indigo-600 dark:text-indigo-400" },
   { bg: "bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40", border: "border-emerald-300 dark:border-emerald-700", heading: "text-emerald-800 dark:text-emerald-200", accent: "text-emerald-600 dark:text-emerald-400" },
@@ -87,14 +135,16 @@ const colorSchemes = [
   { bg: "bg-gradient-to-br from-purple-100 to-fuchsia-100 dark:from-purple-900/40 dark:to-fuchsia-900/40", border: "border-purple-300 dark:border-purple-700", heading: "text-purple-800 dark:text-purple-200", accent: "text-purple-600 dark:text-purple-400" },
   { bg: "bg-gradient-to-br from-red-100 to-rose-100 dark:from-red-900/40 dark:to-rose-900/40", border: "border-red-300 dark:border-red-700", heading: "text-red-800 dark:text-red-200", accent: "text-red-600 dark:text-red-400" },
   // Mega projects color scheme (special)
-  { bg: "bg-gradient-to-br from-violet-200 to-fuchsia-200 dark:from-violet-800/40 dark:to-fuchsia-800/40", border: "border-violet-400 dark:border-violet-500", heading: "text-violet-800 dark:text-violet-200", accent: "text-violet-600 dark:text-violet-400" }
+  { bg: "bg-gradient-to-br from-violet-200 to-fuchsia-200 dark:from-violet-800/40 dark:to-fuchsia-800/40", border: "border-violet-400 dark:border-violet-500", heading: "text-violet-800 dark:text-violet-200", accent: "text-violet-600 dark:text-violet-400" },
+  // Advanced projects color scheme (special)
+  { bg: "bg-gradient-to-br from-amber-200 to-orange-200 dark:from-amber-800/40 dark:to-orange-800/40", border: "border-amber-400 dark:border-amber-500", heading: "text-amber-800 dark:text-amber-200", accent: "text-amber-600 dark:text-amber-400" }
 ];
 
-// Generate a colorful SVG preview for each project (memoized)
+// --- Helper to generate SVG preview ---
 function getProjectPreview(icon, dayIndex) {
   const bgColors = [
-    "4F46E5", "10B981", "F43F5E", "F59E0B", "06B6D4", "C026D3", "84CC16", "EA580C",
-    "8B5CF6", "14B8A6", "475569", "EC4899", "3B82F6", "22C55E", "EAB308", "A855F7", "EF4444"
+    "4F46E5","10B981","F43F5E","F59E0B","06B6D4","C026D3","84CC16","EA580C",
+    "8B5CF6","14B8A6","475569","EC4899","3B82F6","22C55E","EAB308","A855F7","EF4444"
   ];
   const bgColor = bgColors[dayIndex % bgColors.length];
   const svgString = `
@@ -106,22 +156,17 @@ function getProjectPreview(icon, dayIndex) {
   return `data:image/svg+xml,${encodeURIComponent(svgString)}`;
 }
 
-// Custom hook to persist data in localStorage
+// --- Custom localStorage hook ---
 function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
     try {
       const item = localStorage.getItem(key);
       if (item) {
         const parsed = JSON.parse(item);
-        // If array length matches expected, return it, else initialValue
-        if (Array.isArray(parsed) && parsed.length === initialValue.length) {
-          return parsed;
-        }
+        if (Array.isArray(parsed) && parsed.length === initialValue.length) return parsed;
       }
       return initialValue;
-    } catch {
-      return initialValue;
-    }
+    } catch { return initialValue; }
   });
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(storedValue));
@@ -129,27 +174,27 @@ function useLocalStorage(key, initialValue) {
   return [storedValue, setStoredValue];
 }
 
-// Progress bar component
+// --- Progress Bar Component ---
 function ProgressBar({ completed, total }) {
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
   return (
     <div className="w-full bg-gray-200/70 dark:bg-gray-700/70 rounded-full h-2.5 overflow-hidden shadow-inner">
-      <div className="h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 shadow-sm" style={{ width: `${percent}%` }}></div>
+      <div className="h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 shadow-sm transition-all duration-500" style={{ width: `${percent}%` }}></div>
     </div>
   );
 }
 
-// Individual card component
-function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false }) {
+// --- Card Component ---
+function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false, isAdvanced = false }) {
   return (
-    <div className={`group rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 border ${colorScheme.border} ${colorScheme.bg} shadow-md hover:shadow-xl`}>
+    <div className="group rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 border shadow-md hover:shadow-xl animate-fadeIn">
       <div className="flex justify-between items-start gap-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <span className="text-xs font-mono font-semibold bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full border border-gray-200/60 dark:border-gray-600/60">
-              {isMega ? "🚀 Mega Project" : `📅 Day ${day}`}
+              {isAdvanced ? "🏆 Advanced Project" : (isMega ? "🚀 Mega Project" : `📅 Day ${day}`)}
             </span>
-            {!isMega && (
+            {!isMega && !isAdvanced && (
               <span className="text-xs font-mono bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full border border-gray-200/60 dark:border-gray-600/60">
                 📅 {dateStr}
                 {isToday && <span className="ml-1 text-emerald-500 font-bold">(Today)</span>}
@@ -173,32 +218,46 @@ function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isTo
   );
 }
 
-// Main component
+// --- Main Component ---
 export default function JavaScriptRoadmap() {
+  // Core state
   const [progress, setProgress] = useLocalStorage('js_roadmap_progress', new Array(TOTAL_PROJECTS).fill(false));
   const [notes, setNotes] = useLocalStorage('js_roadmap_notes', new Array(TOTAL_PROJECTS).fill(""));
   const [editNoteIndex, setEditNoteIndex] = useState(null);
   const [editingNoteText, setEditingNoteText] = useState("");
   const [expandedDetails, setExpandedDetails] = useState({});
-  
-  // Mega projects state
+  // Mega state
   const [megaProgress, setMegaProgress] = useLocalStorage('js_roadmap_mega', new Array(megaProjectsData.length).fill(false));
   const [megaNotes, setMegaNotes] = useLocalStorage('js_roadmap_mega_notes', new Array(megaProjectsData.length).fill(""));
   const [editMegaNoteIndex, setEditMegaNoteIndex] = useState(null);
   const [editingMegaNoteText, setEditingMegaNoteText] = useState("");
+  // Advanced state
+  const [advancedProgress, setAdvancedProgress] = useLocalStorage('js_roadmap_advanced', new Array(advancedProjectsData.length).fill(false));
+  const [advancedNotes, setAdvancedNotes] = useLocalStorage('js_roadmap_advanced_notes', new Array(advancedProjectsData.length).fill(""));
+  const [editAdvancedNoteIndex, setEditAdvancedNoteIndex] = useState(null);
+  const [editingAdvancedNoteText, setEditingAdvancedNoteText] = useState("");
 
+  // Filter & search
+  const [filterStatus, setFilterStatus] = useState('all'); // all, completed, pending
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Auto‑save indicator
+  const [saving, setSaving] = useState(false);
+  // Confetti celebration flags
+  const [celebratedCore, setCelebratedCore] = useState(false);
+  const [celebratedAdvanced, setCelebratedAdvanced] = useState(false);
+
+  // Computed counts
+  const completedCount = progress.filter(Boolean).length;
+  const allCoreCompleted = completedCount === TOTAL_PROJECTS;
+  const megaCompletedCount = megaProgress.filter(Boolean).length;
+  const advancedCompletedCount = advancedProgress.filter(Boolean).length;
+
+  // --- Handlers for core projects ---
   const toggleDay = (index) => {
     const updated = [...progress];
     updated[index] = !updated[index];
     setProgress(updated);
-  };
-
-  const resetProgress = () => {
-    if (window.confirm("Reset all JavaScript project progress? This will also reset mega projects progress.")) {
-      setProgress(new Array(TOTAL_PROJECTS).fill(false));
-      setMegaProgress(new Array(megaProjectsData.length).fill(false));
-      setMegaNotes(new Array(megaProjectsData.length).fill(""));
-    }
   };
 
   const startEditNote = (index, currentNote) => {
@@ -217,14 +276,20 @@ export default function JavaScriptRoadmap() {
     setNotes(updatedNotes);
     setEditNoteIndex(null);
     setEditingNoteText("");
+    // Show auto‑save indicator
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
   };
 
-  const toggleDetails = (index, isMega = false, megaIdx = null) => {
-    const key = isMega ? `mega_${megaIdx}` : index;
+  const toggleDetails = (index, type = 'core', id = null) => {
+    let key = '';
+    if (type === 'core') key = index;
+    else if (type === 'mega') key = `mega_${id}`;
+    else if (type === 'advanced') key = `advanced_${id}`;
     setExpandedDetails(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Mega project handlers
+  // --- Handlers for mega projects ---
   const toggleMega = (idx) => {
     const updated = [...megaProgress];
     updated[idx] = !updated[idx];
@@ -247,35 +312,153 @@ export default function JavaScriptRoadmap() {
     setMegaNotes(updated);
     setEditMegaNoteIndex(null);
     setEditingMegaNoteText("");
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
   };
 
-  const completedCount = progress.filter(Boolean).length;
-  const allCoreCompleted = completedCount === TOTAL_PROJECTS;
+  // --- Handlers for advanced projects ---
+  const toggleAdvanced = (idx) => {
+    const updated = [...advancedProgress];
+    updated[idx] = !updated[idx];
+    setAdvancedProgress(updated);
+  };
 
-  // Memoize preview URLs and project dates
-  const previewUrls = useMemo(() => {
-    return jsProjectsData.map((item, idx) => getProjectPreview(item.icon, idx));
-  }, []);
+  const startEditAdvancedNote = (idx, currentNote) => {
+    setEditAdvancedNoteIndex(idx);
+    setEditingAdvancedNoteText(currentNote);
+  };
 
-  const projectDates = useMemo(() => {
-    return jsProjectsData.map((_, idx) => getUTCDateForDay(idx));
-  }, []);
+  const cancelEditAdvancedNote = () => {
+    setEditAdvancedNoteIndex(null);
+    setEditingAdvancedNoteText("");
+  };
 
-  // Mega preview URLs (use special index to get consistent colors)
-  const megaPreviewUrls = useMemo(() => {
-    return megaProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + idx));
-  }, []);
+  const saveAdvancedNote = (idx) => {
+    const updated = [...advancedNotes];
+    updated[idx] = editingAdvancedNoteText;
+    setAdvancedNotes(updated);
+    setEditAdvancedNoteIndex(null);
+    setEditingAdvancedNoteText("");
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
+  };
 
-  // UTC today at midnight for comparison
+  // --- Reset everything ---
+  const resetProgress = () => {
+    if (window.confirm("Reset all JavaScript project progress? This will also reset mega and advanced projects progress.")) {
+      setProgress(new Array(TOTAL_PROJECTS).fill(false));
+      setMegaProgress(new Array(megaProjectsData.length).fill(false));
+      setAdvancedProgress(new Array(advancedProjectsData.length).fill(false));
+      setMegaNotes(new Array(megaProjectsData.length).fill(""));
+      setAdvancedNotes(new Array(advancedProjectsData.length).fill(""));
+      setCelebratedCore(false);
+      setCelebratedAdvanced(false);
+    }
+  };
+
+  // --- Export / Import ---
+  const exportData = () => {
+    const data = {
+      progress,
+      notes,
+      megaProgress,
+      megaNotes,
+      advancedProgress,
+      advancedNotes,
+      version: 1,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `js_roadmap_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importData = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.progress && data.progress.length === TOTAL_PROJECTS) setProgress(data.progress);
+        if (data.notes && data.notes.length === TOTAL_PROJECTS) setNotes(data.notes);
+        if (data.megaProgress && data.megaProgress.length === megaProjectsData.length) setMegaProgress(data.megaProgress);
+        if (data.megaNotes && data.megaNotes.length === megaProjectsData.length) setMegaNotes(data.megaNotes);
+        if (data.advancedProgress && data.advancedProgress.length === advancedProjectsData.length) setAdvancedProgress(data.advancedProgress);
+        if (data.advancedNotes && data.advancedNotes.length === advancedProjectsData.length) setAdvancedNotes(data.advancedNotes);
+        alert('Import successful!');
+      } catch (err) {
+        alert('Invalid file format');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = ''; // allow re-upload same file
+  };
+
+  // --- Confetti celebration ---
+  useEffect(() => {
+    if (allCoreCompleted && !celebratedCore) {
+      import('canvas-confetti').then(confetti => {
+        confetti.default({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        setCelebratedCore(true);
+      });
+    }
+  }, [allCoreCompleted, celebratedCore]);
+
+  useEffect(() => {
+    if (allCoreCompleted && advancedCompletedCount === advancedProjectsData.length && !celebratedAdvanced) {
+      import('canvas-confetti').then(confetti => {
+        confetti.default({ particleCount: 300, spread: 100, origin: { y: 0.5 }, startVelocity: 20 });
+        setCelebratedAdvanced(true);
+      });
+    }
+  }, [allCoreCompleted, advancedCompletedCount, celebratedAdvanced]);
+
+  // --- Filtered core projects ---
+  const filteredProjects = useMemo(() => {
+    return jsProjectsData.filter((item, idx) => {
+      // filter by status
+      if (filterStatus === 'completed' && !progress[idx]) return false;
+      if (filterStatus === 'pending' && progress[idx]) return false;
+      // search by project name or description
+      if (searchTerm && !item.project.toLowerCase().includes(searchTerm.toLowerCase()) && !item.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+      return true;
+    });
+  }, [filterStatus, searchTerm, progress]);
+
+  // --- Memoized previews and dates ---
+  const previewUrls = useMemo(() => jsProjectsData.map((item, idx) => getProjectPreview(item.icon, idx)), []);
+  const projectDates = useMemo(() => jsProjectsData.map((_, idx) => getUTCDateForDay(idx)), []);
+  const megaPreviewUrls = useMemo(() => megaProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + idx)), []);
+  const advancedPreviewUrls = useMemo(() => advancedProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + megaProjectsData.length + idx)), []);
+
   const todayUTC = new Date();
   todayUTC.setUTCHours(0, 0, 0, 0);
   const todayStrUTC = formatUTCDate(todayUTC);
-
-  // Calculate start and end dates for display (UTC)
   const startDateObj = getUTCDateForDay(0);
   const endDateObj = getUTCDateForDay(TOTAL_PROJECTS - 1);
   const startDateStr = formatUTCDate(startDateObj);
   const endDateStr = formatUTCDate(endDateObj);
+
+  // --- Keyboard shortcut: Ctrl+R to reset ---
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+        e.preventDefault();
+        resetProgress();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // --- Progress chart data ---
+  const corePercent = Math.round((completedCount / TOTAL_PROJECTS) * 100);
+  const megaPercent = Math.round((megaCompletedCount / megaProjectsData.length) * 100);
+  const advancedPercent = Math.round((advancedCompletedCount / advancedProjectsData.length) * 100);
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-8">
@@ -291,7 +474,7 @@ export default function JavaScriptRoadmap() {
             </span>
             {allCoreCompleted && (
               <span className="bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 px-3 py-1 rounded-full text-sm font-medium border border-violet-300 dark:border-violet-700 animate-pulse">
-                🚀 Mega Projects Unlocked!
+                🚀 Mega & Advanced Projects Unlocked!
               </span>
             )}
           </div>
@@ -306,24 +489,116 @@ export default function JavaScriptRoadmap() {
               <span className="font-bold text-indigo-800 dark:text-indigo-300">
                 📊 {completedCount}/{TOTAL_PROJECTS} completed
               </span>
-              <button onClick={resetProgress} className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full">
-                🔄 Reset
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={exportData}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                  title="Export progress & notes (Ctrl+E)"
+                >
+                  📥 Export
+                </button>
+                <label className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full cursor-pointer">
+                  📤 Import
+                  <input type="file" accept=".json" onChange={importData} className="hidden" />
+                </label>
+                <button
+                  onClick={resetProgress}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                  title="Reset all progress (Ctrl+R)"
+                >
+                  🔄 Reset
+                </button>
+              </div>
             </div>
           </div>
           <ProgressBar completed={completedCount} total={TOTAL_PROJECTS} />
+          {saving && (
+            <div className="text-xs text-emerald-500 animate-pulse flex items-center gap-1">
+              💾 Saving...
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Progress Chart */}
+      {allCoreCompleted && (
+        <div className="mb-8 p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 dark:border-gray-700/40">
+          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">📈 Overall Progress</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                <span>Core Projects</span>
+                <span>{corePercent}%</span>
+              </div>
+              <ProgressBar completed={completedCount} total={TOTAL_PROJECTS} />
+            </div>
+            <div>
+              <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                <span>Mega Projects</span>
+                <span>{megaPercent}%</span>
+              </div>
+              <ProgressBar completed={megaCompletedCount} total={megaProjectsData.length} />
+            </div>
+            <div>
+              <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                <span>Advanced Projects</span>
+                <span>{advancedPercent}%</span>
+              </div>
+              <ProgressBar completed={advancedCompletedCount} total={advancedProjectsData.length} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Search & Filter Bar */}
+      <div className="mb-6 flex flex-wrap gap-3 items-center justify-between">
+        <div className="flex gap-2 flex-wrap">
+          <button
+            onClick={() => setFilterStatus('all')}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              filterStatus === 'all' ? 'bg-indigo-500 text-white shadow' : 'bg-white/50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30'
+            }`}
+          >
+            All
+          </button>
+          <button
+            onClick={() => setFilterStatus('completed')}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              filterStatus === 'completed' ? 'bg-emerald-500 text-white shadow' : 'bg-white/50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
+            }`}
+          >
+            Completed
+          </button>
+          <button
+            onClick={() => setFilterStatus('pending')}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              filterStatus === 'pending' ? 'bg-amber-500 text-white shadow' : 'bg-white/50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 hover:bg-amber-100 dark:hover:bg-amber-900/30'
+            }`}
+          >
+            Pending
+          </button>
+        </div>
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="🔍 Search projects..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="px-4 py-2 rounded-full bg-white/60 dark:bg-gray-700/60 border border-white/40 dark:border-gray-600/40 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 w-64"
+          />
         </div>
       </div>
 
       {/* Core Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        {jsProjectsData.map((item, idx) => {
-          const isCompleted = progress[idx] || false;
-          const currentNote = notes[idx] || "";
-          const isExpanded = expandedDetails[idx] || false;
-          const scheme = colorSchemes[idx % colorSchemes.length];
-          const previewUrl = previewUrls[idx];
-          const dateStr = formatUTCDate(projectDates[idx]);
+        {filteredProjects.map((item, idx) => {
+          const originalIndex = jsProjectsData.findIndex(p => p.day === item.day);
+          const isCompleted = progress[originalIndex] || false;
+          const currentNote = notes[originalIndex] || "";
+          const isExpanded = expandedDetails[originalIndex] || false;
+          const scheme = colorSchemes[originalIndex % colorSchemes.length];
+          const previewUrl = previewUrls[originalIndex];
+          const dateStr = formatUTCDate(projectDates[originalIndex]);
           const isToday = dateStr === todayStrUTC;
 
           return (
@@ -342,9 +617,8 @@ export default function JavaScriptRoadmap() {
                 </h3>
                 <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-3">{item.description}</p>
 
-                {/* Expandable details */}
                 <div className="mb-3">
-                  <button onClick={() => toggleDetails(idx)} className={`text-xs ${scheme.accent} hover:underline flex items-center gap-1`}>
+                  <button onClick={() => toggleDetails(originalIndex, 'core')} className={`text-xs ${scheme.accent} hover:underline flex items-center gap-1`}>
                     {isExpanded ? "🔽 Hide details" : "▶️ Show project details"}
                   </button>
                   {isExpanded && (
@@ -361,15 +635,14 @@ export default function JavaScriptRoadmap() {
                   )}
                 </div>
 
-                {/* Day Planner (notes) */}
                 <div className="mt-2 pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
                   <div className="flex items-center justify-between mb-2">
                     <span className={`text-xs font-semibold ${scheme.accent} flex items-center gap-1`}>
                       📝 Day Planner
                     </span>
-                    {editNoteIndex !== idx && (
+                    {editNoteIndex !== originalIndex && (
                       <button
-                        onClick={() => startEditNote(idx, currentNote)}
+                        onClick={() => startEditNote(originalIndex, currentNote)}
                         className="text-xs text-gray-400 hover:text-indigo-500 transition"
                         aria-label="Edit note"
                       >
@@ -377,7 +650,7 @@ export default function JavaScriptRoadmap() {
                       </button>
                     )}
                   </div>
-                  {editNoteIndex === idx ? (
+                  {editNoteIndex === originalIndex ? (
                     <div>
                       <textarea
                         className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
@@ -392,7 +665,7 @@ export default function JavaScriptRoadmap() {
                           Cancel
                         </button>
                         <button
-                          onClick={() => saveNote(idx)}
+                          onClick={() => saveNote(originalIndex)}
                           className="text-xs px-2 py-1 rounded bg-indigo-500 text-white hover:bg-indigo-600"
                         >
                           Save
@@ -421,7 +694,7 @@ export default function JavaScriptRoadmap() {
                     <input
                       type="checkbox"
                       checked={isCompleted}
-                      onChange={() => toggleDay(idx)}
+                      onChange={() => toggleDay(originalIndex)}
                       className="w-5 h-5 rounded-md border-gray-300 dark:border-gray-600 focus:ring-emerald-400 cursor-pointer accent-emerald-500"
                       aria-label={`Mark project ${item.project} as complete`}
                     />
@@ -433,7 +706,7 @@ export default function JavaScriptRoadmap() {
         })}
       </div>
 
-      {/* Mega Projects Section */}
+      {/* Mega Projects Section (only if all core completed) */}
       {allCoreCompleted && (
         <div className="mt-12">
           <div className="mb-6 text-center">
@@ -446,7 +719,7 @@ export default function JavaScriptRoadmap() {
               const isCompleted = megaProgress[idx] || false;
               const currentNote = megaNotes[idx] || "";
               const isExpanded = expandedDetails[`mega_${idx}`] || false;
-              const scheme = colorSchemes[colorSchemes.length - 1]; // Use the mega project scheme
+              const scheme = colorSchemes[colorSchemes.length - 2];
               const previewUrl = megaPreviewUrls[idx];
 
               return (
@@ -466,9 +739,8 @@ export default function JavaScriptRoadmap() {
                     </h3>
                     <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-3">{item.description}</p>
 
-                    {/* Expandable details */}
                     <div className="mb-3">
-                      <button onClick={() => toggleDetails(idx, true, idx)} className={`text-xs ${scheme.accent} hover:underline flex items-center gap-1`}>
+                      <button onClick={() => toggleDetails(idx, 'mega', idx)} className={`text-xs ${scheme.accent} hover:underline flex items-center gap-1`}>
                         {isExpanded ? "🔽 Hide details" : "▶️ Show project details"}
                       </button>
                       {isExpanded && (
@@ -485,7 +757,6 @@ export default function JavaScriptRoadmap() {
                       )}
                     </div>
 
-                    {/* Mega Project Notes */}
                     <div className="mt-2 pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
                       <div className="flex items-center justify-between mb-2">
                         <span className={`text-xs font-semibold ${scheme.accent} flex items-center gap-1`}>
@@ -548,6 +819,130 @@ export default function JavaScriptRoadmap() {
                           onChange={() => toggleMega(idx)}
                           className="w-5 h-5 rounded-md border-gray-300 dark:border-gray-600 focus:ring-emerald-400 cursor-pointer accent-emerald-500"
                           aria-label={`Mark mega project ${item.project} as complete`}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Advanced Projects Section (only if all core completed) */}
+      {allCoreCompleted && (
+        <div className="mt-12">
+          <div className="mb-6 text-center">
+            <div className="inline-block bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-4 py-2 rounded-full text-sm font-semibold">
+              🏆 Expert Level: Master Advanced JavaScript Concepts! 🚀
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {advancedProjectsData.map((item, idx) => {
+              const isCompleted = advancedProgress[idx] || false;
+              const currentNote = advancedNotes[idx] || "";
+              const isExpanded = expandedDetails[`advanced_${idx}`] || false;
+              const scheme = colorSchemes[colorSchemes.length - 1];
+              const previewUrl = advancedPreviewUrls[idx];
+
+              return (
+                <Card
+                  key={item.id}
+                  completed={isCompleted}
+                  day={null}
+                  dateStr={null}
+                  colorScheme={scheme}
+                  previewUrl={previewUrl}
+                  isToday={false}
+                  isAdvanced={true}
+                >
+                  <div>
+                    <h3 className={`text-xl font-bold flex items-start gap-2 mb-2 ${scheme.heading}`}>
+                      <span className={`text-xl ${scheme.accent}`}>{item.icon}</span> {item.project}
+                    </h3>
+                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-3">{item.description}</p>
+
+                    <div className="mb-3">
+                      <button onClick={() => toggleDetails(idx, 'advanced', idx)} className={`text-xs ${scheme.accent} hover:underline flex items-center gap-1`}>
+                        {isExpanded ? "🔽 Hide details" : "▶️ Show project details"}
+                      </button>
+                      {isExpanded && (
+                        <div className="mt-2 p-2 bg-white/60 dark:bg-gray-800/60 rounded-lg text-xs space-y-2">
+                          <div>
+                            <span className={`font-semibold ${scheme.accent}`}>🧑‍💻 What you'll do:</span>
+                            <p className="text-gray-600 dark:text-gray-300 mt-1">{item.userActions}</p>
+                          </div>
+                          <div>
+                            <span className={`font-semibold ${scheme.accent}`}>📚 What you'll learn:</span>
+                            <p className="text-gray-600 dark:text-gray-300 mt-1">{item.jsConcepts}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-2 pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className={`text-xs font-semibold ${scheme.accent} flex items-center gap-1`}>
+                          📝 Project Notes
+                        </span>
+                        {editAdvancedNoteIndex !== idx && (
+                          <button
+                            onClick={() => startEditAdvancedNote(idx, currentNote)}
+                            className="text-xs text-gray-400 hover:text-indigo-500 transition"
+                            aria-label="Edit advanced project note"
+                          >
+                            {currentNote ? "✏️" : "➕"}
+                          </button>
+                        )}
+                      </div>
+                      {editAdvancedNoteIndex === idx ? (
+                        <div>
+                          <textarea
+                            className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+                            rows="2"
+                            value={editingAdvancedNoteText}
+                            onChange={(e) => setEditingAdvancedNoteText(e.target.value)}
+                            placeholder="Write your plan, goals, or notes for this advanced project..."
+                            autoFocus
+                          />
+                          <div className="flex justify-end gap-2 mt-2">
+                            <button onClick={cancelEditAdvancedNote} className="text-xs px-2 py-1 rounded bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200">
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => saveAdvancedNote(idx)}
+                              className="text-xs px-2 py-1 rounded bg-indigo-500 text-white hover:bg-indigo-600"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        currentNote ? (
+                          <div className="text-xs text-gray-600 dark:text-gray-400 bg-white/60 dark:bg-gray-700/50 p-2 rounded-lg break-words">
+                            {currentNote}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-gray-400 italic">No notes yet. Click + to add.</p>
+                        )
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between mt-4 pt-1 border-t border-gray-100/80 dark:border-gray-700/80">
+                      <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                        ⏱️ {item.timeEstimate}
+                      </span>
+                      <label className="flex items-center gap-2 cursor-pointer group bg-white/50 dark:bg-gray-700/50 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 px-3 py-1.5 rounded-full transition-all">
+                        <span className={`text-sm font-medium text-gray-600 dark:text-gray-300 ${scheme.accent.replace('text-', 'group-hover:text-').replace('dark:text-', ' group-hover:dark:text-')}`}>
+                          {isCompleted ? "Done ✓" : "Mark complete"}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={isCompleted}
+                          onChange={() => toggleAdvanced(idx)}
+                          className="w-5 h-5 rounded-md border-gray-300 dark:border-gray-600 focus:ring-emerald-400 cursor-pointer accent-emerald-500"
+                          aria-label={`Mark advanced project ${item.project} as complete`}
                         />
                       </label>
                     </div>
