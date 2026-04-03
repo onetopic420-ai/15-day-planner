@@ -2,19 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 
 // --- Configuration ---
 const TOTAL_PROJECTS = 17;
-const START_DATE_UTC = Date.UTC(2026, 2, 26); // March 26, 2026
+const DEFAULT_START_DATE = new Date(Date.UTC(2026, 2, 26)); // March 26, 2026
 
 function formatUTCDate(date) {
   return date.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function getUTCDateForDay(dayIndex) {
-  const date = new Date(START_DATE_UTC);
-  date.setUTCDate(date.getUTCDate() + dayIndex);
-  return date;
-}
-
-// --- Core 17 JavaScript Projects ---
+// --- Core 17 JavaScript Projects (unchanged) ---
 const jsProjectsData = [
   { day: 1, project: "Personal Greeting App", description: "Ask for user's name and display a personalized welcome message.", icon: "👋", userActions: "Type name, click 'Greet' → see greeting.", jsConcepts: "DOM selection, addEventListener, input reading." },
   { day: 2, project: "Color Flipper", description: "Click a button to randomly change the background color.", icon: "🎨", userActions: "Click 'Flip Color' → background changes.", jsConcepts: "Arrays, Math.random(), style manipulation." },
@@ -35,7 +29,7 @@ const jsProjectsData = [
   { day: 17, project: "JS Deep Dive Demo", description: "Interactive demos to understand closures, prototypes, event loop, and 'this'.", icon: "🧠", userActions: "Click buttons to see examples.", jsConcepts: "Closures, prototypal inheritance, event loop, this." }
 ];
 
-// --- Mega Projects (unlocked after all core completed) ---
+// --- Mega Projects (unchanged) ---
 const megaProjectsData = [
   {
     id: 1,
@@ -66,7 +60,7 @@ const megaProjectsData = [
   }
 ];
 
-// --- Advanced Projects (unlocked after all core completed) ---
+// --- Advanced Projects (unchanged) ---
 const advancedProjectsData = [
   {
     id: 1,
@@ -115,7 +109,7 @@ const advancedProjectsData = [
   }
 ];
 
-// --- Color Schemes (17 core + 1 mega + 1 advanced) ---
+// --- Color Schemes (unchanged) ---
 const colorSchemes = [
   { bg: "bg-gradient-to-br from-indigo-100 to-blue-100 dark:from-indigo-900/40 dark:to-blue-900/40", border: "border-indigo-300 dark:border-indigo-700", heading: "text-indigo-800 dark:text-indigo-200", accent: "text-indigo-600 dark:text-indigo-400" },
   { bg: "bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40", border: "border-emerald-300 dark:border-emerald-700", heading: "text-emerald-800 dark:text-emerald-200", accent: "text-emerald-600 dark:text-emerald-400" },
@@ -134,13 +128,11 @@ const colorSchemes = [
   { bg: "bg-gradient-to-br from-yellow-100 to-amber-100 dark:from-yellow-900/40 dark:to-amber-900/40", border: "border-yellow-300 dark:border-yellow-700", heading: "text-yellow-800 dark:text-yellow-200", accent: "text-yellow-600 dark:text-yellow-400" },
   { bg: "bg-gradient-to-br from-purple-100 to-fuchsia-100 dark:from-purple-900/40 dark:to-fuchsia-900/40", border: "border-purple-300 dark:border-purple-700", heading: "text-purple-800 dark:text-purple-200", accent: "text-purple-600 dark:text-purple-400" },
   { bg: "bg-gradient-to-br from-red-100 to-rose-100 dark:from-red-900/40 dark:to-rose-900/40", border: "border-red-300 dark:border-red-700", heading: "text-red-800 dark:text-red-200", accent: "text-red-600 dark:text-red-400" },
-  // Mega projects color scheme (special)
   { bg: "bg-gradient-to-br from-violet-200 to-fuchsia-200 dark:from-violet-800/40 dark:to-fuchsia-800/40", border: "border-violet-400 dark:border-violet-500", heading: "text-violet-800 dark:text-violet-200", accent: "text-violet-600 dark:text-violet-400" },
-  // Advanced projects color scheme (special)
   { bg: "bg-gradient-to-br from-amber-200 to-orange-200 dark:from-amber-800/40 dark:to-orange-800/40", border: "border-amber-400 dark:border-amber-500", heading: "text-amber-800 dark:text-amber-200", accent: "text-amber-600 dark:text-amber-400" }
 ];
 
-// --- Helper to generate SVG preview ---
+// --- Helper to generate SVG preview (unchanged) ---
 function getProjectPreview(icon, dayIndex) {
   const bgColors = [
     "4F46E5","10B981","F43F5E","F59E0B","06B6D4","C026D3","84CC16","EA580C",
@@ -156,7 +148,7 @@ function getProjectPreview(icon, dayIndex) {
   return `data:image/svg+xml,${encodeURIComponent(svgString)}`;
 }
 
-// --- Custom localStorage hook ---
+// --- Custom localStorage hook (unchanged) ---
 function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
     try {
@@ -164,6 +156,7 @@ function useLocalStorage(key, initialValue) {
       if (item) {
         const parsed = JSON.parse(item);
         if (Array.isArray(parsed) && parsed.length === initialValue.length) return parsed;
+        return parsed;
       }
       return initialValue;
     } catch { return initialValue; }
@@ -174,7 +167,7 @@ function useLocalStorage(key, initialValue) {
   return [storedValue, setStoredValue];
 }
 
-// --- Progress Bar Component ---
+// --- Progress Bar Component (unchanged) ---
 function ProgressBar({ completed, total }) {
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
   return (
@@ -184,8 +177,8 @@ function ProgressBar({ completed, total }) {
   );
 }
 
-// --- Card Component ---
-function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false, isAdvanced = false }) {
+// --- Card Component (unchanged) ---
+function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false, isAdvanced = false, isOffDay = false }) {
   return (
     <div className="group rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 border shadow-md hover:shadow-xl animate-fadeIn">
       <div className="flex justify-between items-start gap-3">
@@ -198,6 +191,7 @@ function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isTo
               <span className="text-xs font-mono bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full border border-gray-200/60 dark:border-gray-600/60">
                 📅 {dateStr}
                 {isToday && <span className="ml-1 text-emerald-500 font-bold">(Today)</span>}
+                {isOffDay && <span className="ml-1 text-amber-500 font-bold">⛔ Off Day</span>}
               </span>
             )}
             {completed && (
@@ -226,19 +220,25 @@ export default function JavaScriptRoadmap() {
   const [editNoteIndex, setEditNoteIndex] = useState(null);
   const [editingNoteText, setEditingNoteText] = useState("");
   const [expandedDetails, setExpandedDetails] = useState({});
+
   // Mega state
   const [megaProgress, setMegaProgress] = useLocalStorage('js_roadmap_mega', new Array(megaProjectsData.length).fill(false));
   const [megaNotes, setMegaNotes] = useLocalStorage('js_roadmap_mega_notes', new Array(megaProjectsData.length).fill(""));
   const [editMegaNoteIndex, setEditMegaNoteIndex] = useState(null);
   const [editingMegaNoteText, setEditingMegaNoteText] = useState("");
+
   // Advanced state
   const [advancedProgress, setAdvancedProgress] = useLocalStorage('js_roadmap_advanced', new Array(advancedProjectsData.length).fill(false));
   const [advancedNotes, setAdvancedNotes] = useLocalStorage('js_roadmap_advanced_notes', new Array(advancedProjectsData.length).fill(""));
   const [editAdvancedNoteIndex, setEditAdvancedNoteIndex] = useState(null);
   const [editingAdvancedNoteText, setEditingAdvancedNoteText] = useState("");
 
+  // NEW: Dynamic scheduling state
+  const [startDate, setStartDate] = useLocalStorage('js_roadmap_start_date', DEFAULT_START_DATE.getTime());
+  const [skippedDays, setSkippedDays] = useLocalStorage('js_roadmap_skipped', new Array(TOTAL_PROJECTS).fill(false));
+
   // Filter & search
-  const [filterStatus, setFilterStatus] = useState('all'); // all, completed, pending
+  const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
   // Auto‑save indicator
@@ -253,11 +253,36 @@ export default function JavaScriptRoadmap() {
   const megaCompletedCount = megaProgress.filter(Boolean).length;
   const advancedCompletedCount = advancedProgress.filter(Boolean).length;
 
-  // --- Handlers for core projects ---
+  // --- Dynamic project dates based on startDate and skipped days ---
+  const projectDates = useMemo(() => {
+    const dates = [];
+    const start = new Date(startDate);
+    // For each project index, offset = index + number of skipped days before it
+    for (let i = 0; i < TOTAL_PROJECTS; i++) {
+      let offset = i;
+      for (let j = 0; j < i; j++) {
+        if (skippedDays[j]) offset++;
+      }
+      const date = new Date(start);
+      date.setUTCDate(date.getUTCDate() + offset);
+      dates.push(date);
+    }
+    return dates;
+  }, [startDate, skippedDays]);
+
+  // --- Handlers for core projects (unchanged except toggleSkipDay added) ---
   const toggleDay = (index) => {
     const updated = [...progress];
     updated[index] = !updated[index];
     setProgress(updated);
+  };
+
+  const toggleSkipDay = (index) => {
+    const updated = [...skippedDays];
+    updated[index] = !updated[index];
+    setSkippedDays(updated);
+    setSaving(true);
+    setTimeout(() => setSaving(false), 500);
   };
 
   const startEditNote = (index, currentNote) => {
@@ -276,7 +301,6 @@ export default function JavaScriptRoadmap() {
     setNotes(updatedNotes);
     setEditNoteIndex(null);
     setEditingNoteText("");
-    // Show auto‑save indicator
     setSaving(true);
     setTimeout(() => setSaving(false), 1000);
   };
@@ -289,7 +313,7 @@ export default function JavaScriptRoadmap() {
     setExpandedDetails(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // --- Handlers for mega projects ---
+  // --- Handlers for mega projects (unchanged) ---
   const toggleMega = (idx) => {
     const updated = [...megaProgress];
     updated[idx] = !updated[idx];
@@ -316,7 +340,7 @@ export default function JavaScriptRoadmap() {
     setTimeout(() => setSaving(false), 1000);
   };
 
-  // --- Handlers for advanced projects ---
+  // --- Handlers for advanced projects (unchanged) ---
   const toggleAdvanced = (idx) => {
     const updated = [...advancedProgress];
     updated[idx] = !updated[idx];
@@ -343,20 +367,29 @@ export default function JavaScriptRoadmap() {
     setTimeout(() => setSaving(false), 1000);
   };
 
-  // --- Reset everything ---
+  // --- Reset everything (including schedule) ---
   const resetProgress = () => {
-    if (window.confirm("Reset all JavaScript project progress? This will also reset mega and advanced projects progress.")) {
+    if (window.confirm("Reset all JavaScript project progress? This will also reset schedule, mega and advanced projects progress.")) {
       setProgress(new Array(TOTAL_PROJECTS).fill(false));
       setMegaProgress(new Array(megaProjectsData.length).fill(false));
       setAdvancedProgress(new Array(advancedProjectsData.length).fill(false));
       setMegaNotes(new Array(megaProjectsData.length).fill(""));
       setAdvancedNotes(new Array(advancedProjectsData.length).fill(""));
+      setSkippedDays(new Array(TOTAL_PROJECTS).fill(false));
+      setStartDate(DEFAULT_START_DATE.getTime());
       setCelebratedCore(false);
       setCelebratedAdvanced(false);
     }
   };
 
-  // --- Export / Import ---
+  // Reset only skipped days
+  const resetSkippedDays = () => {
+    if (window.confirm("Reset all off/practice days? This will restore the original schedule.")) {
+      setSkippedDays(new Array(TOTAL_PROJECTS).fill(false));
+    }
+  };
+
+  // --- Export / Import (updated to include schedule) ---
   const exportData = () => {
     const data = {
       progress,
@@ -365,7 +398,9 @@ export default function JavaScriptRoadmap() {
       megaNotes,
       advancedProgress,
       advancedNotes,
-      version: 1,
+      startDate,
+      skippedDays,
+      version: 2,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -389,16 +424,18 @@ export default function JavaScriptRoadmap() {
         if (data.megaNotes && data.megaNotes.length === megaProjectsData.length) setMegaNotes(data.megaNotes);
         if (data.advancedProgress && data.advancedProgress.length === advancedProjectsData.length) setAdvancedProgress(data.advancedProgress);
         if (data.advancedNotes && data.advancedNotes.length === advancedProjectsData.length) setAdvancedNotes(data.advancedNotes);
+        if (data.startDate !== undefined) setStartDate(data.startDate);
+        if (data.skippedDays && data.skippedDays.length === TOTAL_PROJECTS) setSkippedDays(data.skippedDays);
         alert('Import successful!');
       } catch (err) {
         alert('Invalid file format');
       }
     };
     reader.readAsText(file);
-    event.target.value = ''; // allow re-upload same file
+    event.target.value = '';
   };
 
-  // --- Confetti celebration ---
+  // --- Confetti celebration (unchanged) ---
   useEffect(() => {
     if (allCoreCompleted && !celebratedCore) {
       import('canvas-confetti').then(confetti => {
@@ -417,33 +454,33 @@ export default function JavaScriptRoadmap() {
     }
   }, [allCoreCompleted, advancedCompletedCount, celebratedAdvanced]);
 
-  // --- Filtered core projects ---
+  // --- Filtered core projects (unchanged) ---
   const filteredProjects = useMemo(() => {
     return jsProjectsData.filter((item, idx) => {
-      // filter by status
       if (filterStatus === 'completed' && !progress[idx]) return false;
       if (filterStatus === 'pending' && progress[idx]) return false;
-      // search by project name or description
       if (searchTerm && !item.project.toLowerCase().includes(searchTerm.toLowerCase()) && !item.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
       return true;
     });
   }, [filterStatus, searchTerm, progress]);
 
-  // --- Memoized previews and dates ---
+  // --- Memoized previews (unchanged) ---
   const previewUrls = useMemo(() => jsProjectsData.map((item, idx) => getProjectPreview(item.icon, idx)), []);
-  const projectDates = useMemo(() => jsProjectsData.map((_, idx) => getUTCDateForDay(idx)), []);
   const megaPreviewUrls = useMemo(() => megaProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + idx)), []);
   const advancedPreviewUrls = useMemo(() => advancedProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + megaProjectsData.length + idx)), []);
 
+  // --- Today highlight ---
   const todayUTC = new Date();
   todayUTC.setUTCHours(0, 0, 0, 0);
   const todayStrUTC = formatUTCDate(todayUTC);
-  const startDateObj = getUTCDateForDay(0);
-  const endDateObj = getUTCDateForDay(TOTAL_PROJECTS - 1);
+
+  // --- Start and end dates for display ---
+  const startDateObj = new Date(startDate);
+  const endDateObj = projectDates[TOTAL_PROJECTS - 1] || startDateObj;
   const startDateStr = formatUTCDate(startDateObj);
   const endDateStr = formatUTCDate(endDateObj);
 
-  // --- Keyboard shortcut: Ctrl+R to reset ---
+  // --- Keyboard shortcut: Ctrl+R to reset (unchanged) ---
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
@@ -455,7 +492,7 @@ export default function JavaScriptRoadmap() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // --- Progress chart data ---
+  // --- Progress chart data (unchanged) ---
   const corePercent = Math.round((completedCount / TOTAL_PROJECTS) * 100);
   const megaPercent = Math.round((megaCompletedCount / megaProjectsData.length) * 100);
   const advancedPercent = Math.round((advancedCompletedCount / advancedProjectsData.length) * 100);
@@ -520,7 +557,37 @@ export default function JavaScriptRoadmap() {
         </div>
       </div>
 
-      {/* Progress Chart */}
+      {/* Start Date & Skipped Days Controls */}
+      <div className="mb-6 flex flex-wrap gap-3 items-center justify-between p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 dark:border-gray-700/40">
+        <div className="flex items-center gap-3">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Start Date:</label>
+          <input
+            type="date"
+            value={startDateObj.toISOString().slice(0,10)}
+            onChange={(e) => {
+              const newDate = new Date(e.target.value + 'T00:00:00Z');
+              setStartDate(newDate.getTime());
+            }}
+            className="px-3 py-1 rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-sm"
+          />
+          <button
+            onClick={() => setStartDate(DEFAULT_START_DATE.getTime())}
+            className="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600"
+          >
+            Reset to default
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={resetSkippedDays}
+            className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full hover:bg-amber-200 dark:hover:bg-amber-800/40"
+          >
+            Reset all off days
+          </button>
+        </div>
+      </div>
+
+      {/* Progress Chart (unchanged) */}
       {allCoreCompleted && (
         <div className="mb-8 p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 dark:border-gray-700/40">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">📈 Overall Progress</h3>
@@ -550,7 +617,7 @@ export default function JavaScriptRoadmap() {
         </div>
       )}
 
-      {/* Search & Filter Bar */}
+      {/* Search & Filter Bar (unchanged) */}
       <div className="mb-6 flex flex-wrap gap-3 items-center justify-between">
         <div className="flex gap-2 flex-wrap">
           <button
@@ -598,8 +665,10 @@ export default function JavaScriptRoadmap() {
           const isExpanded = expandedDetails[originalIndex] || false;
           const scheme = colorSchemes[originalIndex % colorSchemes.length];
           const previewUrl = previewUrls[originalIndex];
-          const dateStr = formatUTCDate(projectDates[originalIndex]);
+          const dateObj = projectDates[originalIndex];
+          const dateStr = dateObj ? formatUTCDate(dateObj) : "Date TBD";
           const isToday = dateStr === todayStrUTC;
+          const isOffDay = skippedDays[originalIndex] || false;
 
           return (
             <Card
@@ -610,6 +679,7 @@ export default function JavaScriptRoadmap() {
               colorScheme={scheme}
               previewUrl={previewUrl}
               isToday={isToday}
+              isOffDay={isOffDay}
             >
               <div>
                 <h3 className={`text-xl font-bold flex items-start gap-2 mb-2 ${scheme.heading}`}>
@@ -684,9 +754,21 @@ export default function JavaScriptRoadmap() {
                 </div>
 
                 <div className="flex items-center justify-between mt-4 pt-1 border-t border-gray-100/80 dark:border-gray-700/80">
-                  <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
-                    ⏱️ ~45-90 min build
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                      ⏱️ ~45-90 min build
+                    </span>
+                    <button
+                      onClick={() => toggleSkipDay(originalIndex)}
+                      className={`text-xs px-2 py-1 rounded-full transition ${
+                        isOffDay
+                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
+                      }`}
+                    >
+                      {isOffDay ? '✅ Remove off day' : '⛔ Mark as off/practice day'}
+                    </button>
+                  </div>
                   <label className="flex items-center gap-2 cursor-pointer group bg-white/50 dark:bg-gray-700/50 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 px-3 py-1.5 rounded-full transition-all">
                     <span className={`text-sm font-medium text-gray-600 dark:text-gray-300 ${scheme.accent.replace('text-', 'group-hover:text-').replace('dark:text-', ' group-hover:dark:text-')}`}>
                       {isCompleted ? "Done ✓" : "Mark complete"}
@@ -706,7 +788,7 @@ export default function JavaScriptRoadmap() {
         })}
       </div>
 
-      {/* Mega Projects Section (only if all core completed) */}
+      {/* Mega Projects Section (unchanged) */}
       {allCoreCompleted && (
         <div className="mt-12">
           <div className="mb-6 text-center">
@@ -830,7 +912,7 @@ export default function JavaScriptRoadmap() {
         </div>
       )}
 
-      {/* Advanced Projects Section (only if all core completed) */}
+      {/* Advanced Projects Section (unchanged) */}
       {allCoreCompleted && (
         <div className="mt-12">
           <div className="mb-6 text-center">

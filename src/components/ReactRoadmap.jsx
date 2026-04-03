@@ -1,19 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 
 const TOTAL_PROJECTS = 15;
-const START_DATE_UTC = Date.UTC(2026, 2, 26); // March 26, 2026
+const DEFAULT_START_DATE = new Date(Date.UTC(2026, 2, 26)); // March 26, 2026
 
 function formatUTCDate(date) {
   return date.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function getUTCDateForDay(dayIndex) {
-  const date = new Date(START_DATE_UTC);
-  date.setUTCDate(date.getUTCDate() + dayIndex);
-  return date;
-}
-
-// 15 Core React Projects
+// 15 Core React Projects (unchanged)
 const reactProjectsData = [
   { day: 1, project: "Hello World", description: "Create your first React component that displays 'Hello, React!'", icon: "🌍", userActions: "Write a functional component, render it in App.", reactConcepts: "Functional components, JSX, rendering." },
   { day: 2, project: "Counter with useState", description: "A simple counter with increment, decrement, and reset buttons.", icon: "🔢", userActions: "Click buttons → number updates.", reactConcepts: "useState, event handlers, state updates." },
@@ -159,6 +153,7 @@ function useLocalStorage(key, initialValue) {
       if (item) {
         const parsed = JSON.parse(item);
         if (Array.isArray(parsed) && parsed.length === initialValue.length) return parsed;
+        return parsed;
       }
       return initialValue;
     } catch { return initialValue; }
@@ -179,8 +174,8 @@ function ProgressBar({ completed, total }) {
   );
 }
 
-// Card component
-function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false, isAdvanced = false }) {
+// Card component (enhanced with isOffDay)
+function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isToday, isMega = false, isAdvanced = false, isOffDay = false }) {
   return (
     <div className={`group rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 border ${colorScheme.border} ${colorScheme.bg} shadow-md hover:shadow-xl`}>
       <div className="flex justify-between items-start gap-3">
@@ -193,6 +188,7 @@ function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isTo
               <span className="text-xs font-mono bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full border border-gray-200/60 dark:border-gray-600/60">
                 📅 {dateStr}
                 {isToday && <span className="ml-1 text-emerald-500 font-bold">(Today)</span>}
+                {isOffDay && <span className="ml-1 text-amber-500 font-bold">⛔ Off Day</span>}
               </span>
             )}
             {completed && (
@@ -215,40 +211,136 @@ function Card({ children, completed, day, dateStr, colorScheme, previewUrl, isTo
 
 // Main component
 export default function ReactRoadmap() {
+  // Core state
   const [progress, setProgress] = useLocalStorage('react_roadmap_progress', new Array(TOTAL_PROJECTS).fill(false));
   const [notes, setNotes] = useLocalStorage('react_roadmap_notes', new Array(TOTAL_PROJECTS).fill(""));
   const [editNoteIndex, setEditNoteIndex] = useState(null);
   const [editingNoteText, setEditingNoteText] = useState("");
   const [expandedDetails, setExpandedDetails] = useState({});
-  
+
   // Mega projects state
   const [megaProgress, setMegaProgress] = useLocalStorage('react_roadmap_mega', new Array(megaProjectsData.length).fill(false));
   const [megaNotes, setMegaNotes] = useLocalStorage('react_roadmap_mega_notes', new Array(megaProjectsData.length).fill(""));
   const [editMegaNoteIndex, setEditMegaNoteIndex] = useState(null);
   const [editingMegaNoteText, setEditingMegaNoteText] = useState("");
-  
+
   // Advanced projects state
   const [advancedProgress, setAdvancedProgress] = useLocalStorage('react_roadmap_advanced', new Array(advancedProjectsData.length).fill(false));
   const [advancedNotes, setAdvancedNotes] = useLocalStorage('react_roadmap_advanced_notes', new Array(advancedProjectsData.length).fill(""));
   const [editAdvancedNoteIndex, setEditAdvancedNoteIndex] = useState(null);
   const [editingAdvancedNoteText, setEditingAdvancedNoteText] = useState("");
 
+  // Dynamic scheduling state
+  const [startDate, setStartDate] = useLocalStorage('react_roadmap_start_date', DEFAULT_START_DATE.getTime());
+  const [skippedDays, setSkippedDays] = useLocalStorage('react_roadmap_skipped', new Array(TOTAL_PROJECTS).fill(false));
+
+  // Auto-save indicator
+  const [saving, setSaving] = useState(false);
+
+  // Computed counts
+  const completedCount = progress.filter(Boolean).length;
+  const allCoreCompleted = completedCount === TOTAL_PROJECTS;
+
+  // Dynamic project dates based on startDate and skipped days
+  const projectDates = useMemo(() => {
+    const dates = [];
+    const start = new Date(startDate);
+    for (let i = 0; i < TOTAL_PROJECTS; i++) {
+      let offset = i;
+      for (let j = 0; j < i; j++) {
+        if (skippedDays[j]) offset++;
+      }
+      const date = new Date(start);
+      date.setUTCDate(date.getUTCDate() + offset);
+      dates.push(date);
+    }
+    return dates;
+  }, [startDate, skippedDays]);
+
+  // Toggle core project completion
   const toggleDay = (index) => {
     const updated = [...progress];
     updated[index] = !updated[index];
     setProgress(updated);
   };
 
+  // Toggle off/practice day
+  const toggleSkipDay = (index) => {
+    const updated = [...skippedDays];
+    updated[index] = !updated[index];
+    setSkippedDays(updated);
+    setSaving(true);
+    setTimeout(() => setSaving(false), 500);
+  };
+
+  // Reset all progress (including schedule)
   const resetProgress = () => {
-    if (window.confirm("Reset all React project progress? This will also reset mega and advanced projects progress.")) {
+    if (window.confirm("Reset all React project progress? This will also reset schedule, mega and advanced projects progress.")) {
       setProgress(new Array(TOTAL_PROJECTS).fill(false));
       setMegaProgress(new Array(megaProjectsData.length).fill(false));
       setAdvancedProgress(new Array(advancedProjectsData.length).fill(false));
       setMegaNotes(new Array(megaProjectsData.length).fill(""));
       setAdvancedNotes(new Array(advancedProjectsData.length).fill(""));
+      setSkippedDays(new Array(TOTAL_PROJECTS).fill(false));
+      setStartDate(DEFAULT_START_DATE.getTime());
     }
   };
 
+  // Reset only skipped days
+  const resetSkippedDays = () => {
+    if (window.confirm("Reset all off/practice days? This will restore the original schedule.")) {
+      setSkippedDays(new Array(TOTAL_PROJECTS).fill(false));
+    }
+  };
+
+  // Export data (includes schedule)
+  const exportData = () => {
+    const data = {
+      progress,
+      notes,
+      megaProgress,
+      megaNotes,
+      advancedProgress,
+      advancedNotes,
+      startDate,
+      skippedDays,
+      version: 2,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `react_roadmap_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Import data (includes schedule)
+  const importData = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.progress && data.progress.length === TOTAL_PROJECTS) setProgress(data.progress);
+        if (data.notes && data.notes.length === TOTAL_PROJECTS) setNotes(data.notes);
+        if (data.megaProgress && data.megaProgress.length === megaProjectsData.length) setMegaProgress(data.megaProgress);
+        if (data.megaNotes && data.megaNotes.length === megaProjectsData.length) setMegaNotes(data.megaNotes);
+        if (data.advancedProgress && data.advancedProgress.length === advancedProjectsData.length) setAdvancedProgress(data.advancedProgress);
+        if (data.advancedNotes && data.advancedNotes.length === advancedProjectsData.length) setAdvancedNotes(data.advancedNotes);
+        if (data.startDate !== undefined) setStartDate(data.startDate);
+        if (data.skippedDays && data.skippedDays.length === TOTAL_PROJECTS) setSkippedDays(data.skippedDays);
+        alert('Import successful!');
+      } catch (err) {
+        alert('Invalid file format');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
+  // Note handlers (unchanged)
   const startEditNote = (index, currentNote) => {
     setEditNoteIndex(index);
     setEditingNoteText(currentNote);
@@ -265,6 +357,8 @@ export default function ReactRoadmap() {
     setNotes(updatedNotes);
     setEditNoteIndex(null);
     setEditingNoteText("");
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
   };
 
   const toggleDetails = (index, type = 'core', id = null) => {
@@ -275,6 +369,7 @@ export default function ReactRoadmap() {
     setExpandedDetails(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  // Mega handlers
   const toggleMega = (idx) => {
     const updated = [...megaProgress];
     updated[idx] = !updated[idx];
@@ -297,8 +392,11 @@ export default function ReactRoadmap() {
     setMegaNotes(updated);
     setEditMegaNoteIndex(null);
     setEditingMegaNoteText("");
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
   };
 
+  // Advanced handlers
   const toggleAdvanced = (idx) => {
     const updated = [...advancedProgress];
     updated[idx] = !updated[idx];
@@ -321,21 +419,20 @@ export default function ReactRoadmap() {
     setAdvancedNotes(updated);
     setEditAdvancedNoteIndex(null);
     setEditingAdvancedNoteText("");
+    setSaving(true);
+    setTimeout(() => setSaving(false), 1000);
   };
 
-  const completedCount = progress.filter(Boolean).length;
-  const allCoreCompleted = completedCount === TOTAL_PROJECTS;
-
+  // Preview URLs
   const previewUrls = useMemo(() => reactProjectsData.map((item, idx) => getProjectPreview(item.icon, idx)), []);
-  const projectDates = useMemo(() => reactProjectsData.map((_, idx) => getUTCDateForDay(idx)), []);
   const megaPreviewUrls = useMemo(() => megaProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + idx)), []);
   const advancedPreviewUrls = useMemo(() => advancedProjectsData.map((item, idx) => getProjectPreview(item.icon, colorSchemes.length + megaProjectsData.length + idx)), []);
 
   const todayUTC = new Date();
   todayUTC.setUTCHours(0, 0, 0, 0);
   const todayStrUTC = formatUTCDate(todayUTC);
-  const startDateObj = getUTCDateForDay(0);
-  const endDateObj = getUTCDateForDay(TOTAL_PROJECTS - 1);
+  const startDateObj = new Date(startDate);
+  const endDateObj = projectDates[TOTAL_PROJECTS - 1] || startDateObj;
   const startDateStr = formatUTCDate(startDateObj);
   const endDateStr = formatUTCDate(endDateObj);
 
@@ -368,12 +465,64 @@ export default function ReactRoadmap() {
               <span className="font-bold text-indigo-800 dark:text-indigo-300">
                 📊 {completedCount}/{TOTAL_PROJECTS} completed
               </span>
-              <button onClick={resetProgress} className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full">
-                🔄 Reset
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={exportData}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                  title="Export progress & notes"
+                >
+                  📥 Export
+                </button>
+                <label className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full cursor-pointer">
+                  📤 Import
+                  <input type="file" accept=".json" onChange={importData} className="hidden" />
+                </label>
+                <button
+                  onClick={resetProgress}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                  title="Reset all progress"
+                >
+                  🔄 Reset
+                </button>
+              </div>
             </div>
           </div>
           <ProgressBar completed={completedCount} total={TOTAL_PROJECTS} />
+          {saving && (
+            <div className="text-xs text-emerald-500 animate-pulse flex items-center gap-1">
+              💾 Saving...
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Start Date & Skipped Days Controls */}
+      <div className="mb-6 flex flex-wrap gap-3 items-center justify-between p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 dark:border-gray-700/40">
+        <div className="flex items-center gap-3">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Start Date:</label>
+          <input
+            type="date"
+            value={startDateObj.toISOString().slice(0,10)}
+            onChange={(e) => {
+              const newDate = new Date(e.target.value + 'T00:00:00Z');
+              setStartDate(newDate.getTime());
+            }}
+            className="px-3 py-1 rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-sm"
+          />
+          <button
+            onClick={() => setStartDate(DEFAULT_START_DATE.getTime())}
+            className="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600"
+          >
+            Reset to default
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={resetSkippedDays}
+            className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full hover:bg-amber-200 dark:hover:bg-amber-800/40"
+          >
+            Reset all off days
+          </button>
         </div>
       </div>
 
@@ -385,8 +534,10 @@ export default function ReactRoadmap() {
           const isExpanded = expandedDetails[idx] || false;
           const scheme = colorSchemes[idx % colorSchemes.length];
           const previewUrl = previewUrls[idx];
-          const dateStr = formatUTCDate(projectDates[idx]);
+          const dateObj = projectDates[idx];
+          const dateStr = dateObj ? formatUTCDate(dateObj) : "Date TBD";
           const isToday = dateStr === todayStrUTC;
+          const isOffDay = skippedDays[idx] || false;
 
           return (
             <Card
@@ -397,6 +548,7 @@ export default function ReactRoadmap() {
               colorScheme={scheme}
               previewUrl={previewUrl}
               isToday={isToday}
+              isOffDay={isOffDay}
             >
               <div>
                 <h3 className={`text-xl font-bold flex items-start gap-2 mb-2 ${scheme.heading}`}>
@@ -473,9 +625,21 @@ export default function ReactRoadmap() {
                 </div>
 
                 <div className="flex items-center justify-between mt-4 pt-1 border-t border-gray-100/80 dark:border-gray-700/80">
-                  <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
-                    ⏱️ ~45-90 min build
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                      ⏱️ ~45-90 min build
+                    </span>
+                    <button
+                      onClick={() => toggleSkipDay(idx)}
+                      className={`text-xs px-2 py-1 rounded-full transition ${
+                        isOffDay
+                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
+                      }`}
+                    >
+                      {isOffDay ? '✅ Remove off day' : '⛔ Mark as off/practice day'}
+                    </button>
+                  </div>
                   <label className="flex items-center gap-2 cursor-pointer group bg-white/50 dark:bg-gray-700/50 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 px-3 py-1.5 rounded-full transition-all">
                     <span className={`text-sm font-medium text-gray-600 dark:text-gray-300 ${scheme.accent.replace('text-', 'group-hover:text-').replace('dark:text-', ' group-hover:dark:text-')}`}>
                       {isCompleted ? "Done ✓" : "Mark complete"}

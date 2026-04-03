@@ -165,6 +165,10 @@ const parseUTCDate = (dateString) => {
   return new Date(Date.UTC(year, month - 1, day));
 };
 
+const formatUTCDate = (date) => {
+  return date.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 const getLocalDateAsUTC = (date) => {
   const year = date.getFullYear();
   const month = date.getMonth();
@@ -194,7 +198,12 @@ function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
     try {
       const item = localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      if (item) {
+        const parsed = JSON.parse(item);
+        if (Array.isArray(parsed) && parsed.length === initialValue.length) return parsed;
+        return parsed;
+      }
+      return initialValue;
     } catch {
       return initialValue;
     }
@@ -215,8 +224,8 @@ function ProgressBar({ completed, total }) {
   );
 }
 
-// Card component
-function Card({ children, completed, day, icon, colorScheme, dateStr, isToday }) {
+// Card component (enhanced with isOffDay)
+function Card({ children, completed, day, icon, colorScheme, dateStr, isToday, isOffDay }) {
   return (
     <div className={`group rounded-2xl p-5 backdrop-blur-sm transition-all duration-300 card-hover border ${colorScheme.border} ${colorScheme.bg} shadow-md hover:shadow-xl ${isToday ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900' : ''}`}>
       <div className="flex justify-between items-start gap-3">
@@ -224,6 +233,7 @@ function Card({ children, completed, day, icon, colorScheme, dateStr, isToday })
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <span className="text-xs font-mono font-semibold bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full border border-gray-200/60 dark:border-gray-600/60">
               <i className="far fa-calendar-alt mr-1 text-emerald-400"></i> Day {day} – {dateStr}
+              {isOffDay && <span className="ml-1 text-amber-500 font-bold">⛔ Off Day</span>}
             </span>
             {completed && (
               <span className="text-xs bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
@@ -256,70 +266,134 @@ export default function EnglishRoadmap() {
   const [expandedDetails, setExpandedDetails] = useState({});
   const textareaRefs = useRef({});
 
+  // Scheduling state
   const [startDate, setStartDate] = useState(() => {
     const stored = localStorage.getItem('english_roadmap_start_date');
     if (stored) return getValidStartDate(stored);
     return '2026-03-26';
   });
+  const [skippedDays, setSkippedDays] = useLocalStorage('english_roadmap_skipped', new Array(15).fill(false));
+  const [saving, setSaving] = useState(false);
 
+  // Save start date to localStorage
   useEffect(() => {
     localStorage.setItem('english_roadmap_start_date', startDate);
   }, [startDate]);
 
-  const [currentUTCDate, setCurrentUTCDate] = useState(() => getLocalDateAsUTC(new Date()));
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = getLocalDateAsUTC(new Date());
-      setCurrentUTCDate(now);
-    }, 60000);
-    return () => clearInterval(interval);
-  }, []);
+  // Compute dynamic dates based on start date and skipped days
+  const projectDates = useMemo(() => {
+    const start = parseUTCDate(startDate);
+    if (!start || isNaN(start.getTime())) return new Array(15).fill(null);
+    const dates = [];
+    for (let i = 0; i < 15; i++) {
+      let offset = i;
+      for (let j = 0; j < i; j++) {
+        if (skippedDays[j]) offset++;
+      }
+      const date = new Date(start);
+      date.setUTCDate(start.getUTCDate() + offset);
+      dates.push(date);
+    }
+    return dates;
+  }, [startDate, skippedDays]);
 
-  const startUTCDate = useMemo(() => parseUTCDate(startDate), [startDate]);
-  const currentDayIndex = useMemo(() => {
-    if (!startUTCDate || isNaN(startUTCDate.getTime())) return -1;
-    const diff = daysBetweenUTC(startUTCDate, currentUTCDate);
-    if (diff >= 0 && diff < grammarTopicsData.length) return diff;
-    return -1;
-  }, [startUTCDate, currentUTCDate]);
+  const todayUTC = useMemo(() => getLocalDateAsUTC(new Date()), []);
 
-  const dates = useMemo(() => {
-    if (!startUTCDate || isNaN(startUTCDate.getTime())) return new Array(15).fill('Invalid date');
-    return grammarTopicsData.map((_, idx) => {
-      const targetDate = new Date(startUTCDate);
-      targetDate.setUTCDate(startUTCDate.getUTCDate() + idx);
-      return targetDate.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    });
-  }, [startUTCDate]);
+  // Reset all skipped days
+  const resetSkippedDays = () => {
+    if (window.confirm("Reset all off/practice days? This will restore the original schedule.")) {
+      setSkippedDays(new Array(15).fill(false));
+      setSaving(true);
+      setTimeout(() => setSaving(false), 500);
+    }
+  };
 
+  // Toggle off/practice day
+  const toggleSkipDay = (index) => {
+    const updated = [...skippedDays];
+    updated[index] = !updated[index];
+    setSkippedDays(updated);
+    setSaving(true);
+    setTimeout(() => setSaving(false), 500);
+  };
+
+  // Toggle progress
   const toggleDay = (index) => {
     const updated = [...progress];
     updated[index] = !updated[index];
     setProgress(updated);
   };
 
+  // Reset all progress (including schedule)
   const resetProgress = () => {
-    if (window.confirm('Reset all grammar progress?')) {
+    if (window.confirm("Reset all grammar progress? This will also reset schedule and notes.")) {
       setProgress(new Array(15).fill(false));
+      setNotes(new Array(15).fill(''));
+      setSkippedDays(new Array(15).fill(false));
+      setStartDate('2026-03-26');
+      setSaving(true);
+      setTimeout(() => setSaving(false), 500);
     }
   };
 
+  // Update note
   const updateNote = (index, value) => {
     const updatedNotes = [...notes];
     updatedNotes[index] = value;
     setNotes(updatedNotes);
     setEditNoteIndex(null);
+    setSaving(true);
+    setTimeout(() => setSaving(false), 500);
   };
 
+  // Toggle details
   const toggleDetails = (index) => {
     setExpandedDetails((prev) => ({ ...prev, [index]: !prev[index] }));
+  };
+
+  // Export data
+  const exportData = () => {
+    const data = {
+      progress,
+      notes,
+      startDate,
+      skippedDays,
+      version: 2,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `english_grammar_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Import data
+  const importData = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.progress && data.progress.length === 15) setProgress(data.progress);
+        if (data.notes && data.notes.length === 15) setNotes(data.notes);
+        if (data.startDate) setStartDate(getValidStartDate(data.startDate));
+        if (data.skippedDays && data.skippedDays.length === 15) setSkippedDays(data.skippedDays);
+        alert('Import successful!');
+      } catch (err) {
+        alert('Invalid file format');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
   };
 
   const completedCount = progress.filter(Boolean).length;
 
   const handleStartDateChange = (e) => {
-    const newDate = e.target.value;
-    setStartDate(getValidStartDate(newDate));
+    setStartDate(getValidStartDate(e.target.value));
   };
 
   return (
@@ -345,26 +419,60 @@ export default function EnglishRoadmap() {
               <span className="font-bold text-emerald-800 dark:text-emerald-300">
                 <i className="fas fa-sparkle mr-1 text-amber-500"></i> {completedCount}/15 topics done
               </span>
-              <button
-                onClick={resetProgress}
-                className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
-              >
-                <i className="fas fa-sync-alt"></i> Reset
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={exportData}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                  title="Export progress & notes"
+                >
+                  📥 Export
+                </button>
+                <label className="text-xs text-gray-400 dark:text-gray-500 hover:text-emerald-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full cursor-pointer">
+                  📤 Import
+                  <input type="file" accept=".json" onChange={importData} className="hidden" />
+                </label>
+                <button
+                  onClick={resetProgress}
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-rose-500 transition-all flex items-center gap-1 bg-gray-100/60 dark:bg-gray-700/60 px-3 py-1 rounded-full"
+                >
+                  🔄 Reset
+                </button>
+              </div>
             </div>
           </div>
           <ProgressBar completed={completedCount} total={15} />
-          <div className="flex items-center gap-2 mt-2">
-            <label className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-1">
-              <i className="fas fa-calendar-alt"></i> Start date:
-            </label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={handleStartDateChange}
-              className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none"
-            />
-          </div>
+          {saving && (
+            <div className="text-xs text-emerald-500 animate-pulse flex items-center gap-1">
+              💾 Saving...
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Schedule Controls */}
+      <div className="mb-6 flex flex-wrap gap-3 items-center justify-between p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 dark:border-gray-700/40">
+        <div className="flex items-center gap-3">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Start Date:</label>
+          <input
+            type="date"
+            value={startDate}
+            onChange={handleStartDateChange}
+            className="px-3 py-1 rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-sm"
+          />
+          <button
+            onClick={() => setStartDate('2026-03-26')}
+            className="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600"
+          >
+            Reset to default
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={resetSkippedDays}
+            className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full hover:bg-amber-200 dark:hover:bg-amber-800/40"
+          >
+            Reset all off days
+          </button>
         </div>
       </div>
 
@@ -375,8 +483,10 @@ export default function EnglishRoadmap() {
           const currentNote = notes[idx] || '';
           const isExpanded = expandedDetails[idx] || false;
           const scheme = colorSchemes[idx % colorSchemes.length];
-          const dateStr = dates[idx];
-          const isToday = idx === currentDayIndex;
+          const dateObj = projectDates[idx];
+          const dateStr = dateObj ? formatUTCDate(dateObj) : 'Invalid date';
+          const isToday = dateObj ? formatUTCDate(dateObj) === formatUTCDate(todayUTC) : false;
+          const isOffDay = skippedDays[idx] || false;
 
           return (
             <Card
@@ -387,6 +497,7 @@ export default function EnglishRoadmap() {
               colorScheme={scheme}
               dateStr={dateStr}
               isToday={isToday}
+              isOffDay={isOffDay}
             >
               <div>
                 <h3 className={`text-xl font-bold flex items-center gap-2 mb-2 ${scheme.heading}`}>
@@ -487,11 +598,23 @@ export default function EnglishRoadmap() {
                   )}
                 </div>
 
-                {/* Mark learned */}
+                {/* Mark learned + Off day toggle */}
                 <div className="flex items-center justify-between mt-4 pt-1 border-t border-gray-100/80 dark:border-gray-700/80">
-                  <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
-                    <i className="far fa-clock"></i> ~30 min study
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                      <i className="far fa-clock"></i> ~30 min study
+                    </span>
+                    <button
+                      onClick={() => toggleSkipDay(idx)}
+                      className={`text-xs px-2 py-1 rounded-full transition ${
+                        isOffDay
+                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
+                      }`}
+                    >
+                      {isOffDay ? '✅ Remove off day' : '⛔ Mark as off/practice day'}
+                    </button>
+                  </div>
                   <label className="flex items-center gap-2 cursor-pointer group bg-white/50 dark:bg-gray-700/50 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 px-3 py-1.5 rounded-full transition-all">
                     <span
                       className={`text-sm font-medium text-gray-600 dark:text-gray-300 ${

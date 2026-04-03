@@ -1,15 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import JavaScriptRoadmap from './components/JavaScriptRoadmap'; // your existing JS roadmap
-import ReactRoadmap from './components/ReactRoadmap';           // the new React roadmap
-import EnglishRoadmap from './components/EnglishRoadmap';
+
+// Import your roadmaps
+import JavaScriptRoadmap from './components/JavaScriptRoadmap';   // original JS roadmap
+import ThirtyDayPlanner from './components/ThirtyDayPlanner';     // 30‑day detailed planner
+import ReactRoadmap from './components/ReactRoadmap';             // React roadmap
+import EnglishRoadmap from './components/EnglishRoadmap';         // English roadmap
+import NotesContainer from './components/NotesContainer';         // Notes component (now active)
 
 function App() {
-  const [activeTab, setActiveTab] = useState('js'); // 'js', 'react', 'eng'
+  const [activeTab, setActiveTab] = useState(() => {
+    // Read from localStorage if you want to remember the last tab
+    const saved = localStorage.getItem('activeTab');
+    // Include 'notes' in the allowed tabs
+    return saved && ['js', '30day', 'react', 'eng', 'notes'].includes(saved) ? saved : 'js';
+  });
+  
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('theme');
+    // If saved, use it; else use system preference
     return saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
   });
 
+  // Apply dark mode class and save preference
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add('dark');
@@ -19,6 +31,11 @@ function App() {
       localStorage.setItem('theme', 'light');
     }
   }, [darkMode]);
+
+  // Save active tab when it changes
+  useEffect(() => {
+    localStorage.setItem('activeTab', activeTab);
+  }, [activeTab]);
 
   const toggleDarkMode = () => setDarkMode(prev => !prev);
 
@@ -64,10 +81,10 @@ function App() {
         </div>
       </div>
 
-      {/* Tabs (Navbar) */}
+      {/* Tabs – now includes the Notes tab */}
       <div className="sticky top-0 z-20 backdrop-blur-xl bg-white/70 dark:bg-gray-800/70 border-b border-white/40 dark:border-gray-700/40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex justify-center sm:justify-start space-x-3 py-3 overflow-x-auto">
+          <div className="flex justify-center sm:justify-start space-x-3 py-3 overflow-x-auto scrollbar-thin">
             <button
               onClick={() => setActiveTab('js')}
               className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
@@ -78,6 +95,17 @@ function App() {
             >
               <i className="fab fa-js text-sm"></i>
               <span>JavaScript</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('30day')}
+              className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
+                activeTab === '30day'
+                  ? 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-200/50 dark:shadow-purple-900/30 scale-[1.02]'
+                  : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-purple-600 dark:hover:text-purple-400 border border-gray-200/30 dark:border-gray-600/30'
+              }`}
+            >
+              <i className="fas fa-calendar-alt text-sm"></i>
+              <span>30‑Day Planner</span>
             </button>
             <button
               onClick={() => setActiveTab('react')}
@@ -101,6 +129,19 @@ function App() {
               <i className="fas fa-language text-sm"></i>
               <span>English Grammar</span>
             </button>
+
+            {/* Notes tab – now active */}
+            <button
+              onClick={() => setActiveTab('notes')}
+              className={`px-6 py-2.5 rounded-2xl text-sm md:text-base font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm ${
+                activeTab === 'notes'
+                  ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg shadow-orange-200/50 dark:shadow-orange-900/30 scale-[1.02]'
+                  : 'bg-white/40 dark:bg-gray-700/40 text-gray-600 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-gray-600/80 hover:text-orange-600 dark:hover:text-orange-400 border border-gray-200/30 dark:border-gray-600/30'
+              }`}
+            >
+              <i className="fas fa-book-open text-sm"></i>
+              <span>My Notes</span>
+            </button>
           </div>
         </div>
       </div>
@@ -108,8 +149,10 @@ function App() {
       {/* Main content */}
       <main>
         {activeTab === 'js' && <JavaScriptRoadmap />}
+        {activeTab === '30day' && <ThirtyDayPlanner />}
         {activeTab === 'react' && <ReactRoadmap />}
         {activeTab === 'eng' && <EnglishRoadmap />}
+        {activeTab === 'notes' && <NotesContainer />}
       </main>
 
       {/* Footer */}
